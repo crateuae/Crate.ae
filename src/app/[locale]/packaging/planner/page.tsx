@@ -1635,7 +1635,7 @@ function SeoSection({ isAr }: { isAr: boolean }) {
   const features = [
     { icon: Calculator, ar: 'حاسبة دقيقة ومجانية', en: 'Free & Accurate Calculator', dAr: 'احسب تكاليف التغليف الحقيقية بناءً على أبعاد الكرتون وعدد الوحدات وأسعار السوق.', dEn: 'Calculate real packaging costs based on carton dimensions, unit count, and market prices.' },
     { icon: Truck,      ar: 'من المصنع إلى المستهلك', en: 'Factory to Consumer',       dAr: 'نغطي كامل سلسلة التوريد: استيراد، إعادة تعبئة، تخزين، وتوزيع داخل الإمارات.',              dEn: 'We cover the full supply chain: import, repackaging, storage, and UAE distribution.' },
-    { icon: Shield,     ar: 'مطابقة لمتطلبات الإمارات', en: 'UAE Compliant',           dAr: 'تغليف مطابق لاشتراطات هيئة الغذاء والدواء الإماراتية ومواصفات المنافذ التجارية.',        dEn: 'Packaging compliant with UAE Food & Drug Authority and retail outlet specifications.' },
+    { icon: Shield,     ar: 'مطابقة لمتطلبات الإمارات', en: 'UAE Compliant',           dAr: 'تغليف وملصقات وفق UAE.S 9 (GSO 9) ومواصفات المنافذ التجارية.',        dEn: 'Packaging and labels set out to UAE.S 9 (GSO 9) and retail outlet specifications.' },
     { icon: Star,       ar: 'أكثر من 95 منتجاً جاهزاً', en: '95+ Ready Products',     dAr: 'مكتبة منتجات جاهزة للاستيراد والتعبئة الفورية، من المواد الغذائية إلى المنظفات.',         dEn: 'Ready product library for immediate import and packaging, from food to cleaning supplies.' },
   ]
 
@@ -1707,8 +1707,8 @@ function SeoSection({ isAr }: { isAr: boolean }) {
           {
             icon: Package, color:'orange',
             titleAr:'تغليف المنتجات الغذائية والاستهلاكية', titleEn:'Food & Consumer Product Packaging',
-            bodyAr:'نوفر تغليف أساسي بمواصفات دقيقة: أكياس مخصصة، زجاجات PET، برطمانات زجاجية، علب كرتون مع تصاميم طباعة باللغتين العربية والإنجليزية. نضمن مطابقة الملصقات لاشتراطات هيئة الغذاء والدواء الإماراتية.',
-            bodyEn:'We provide primary packaging with precise specifications: custom bags, PET bottles, glass jars, carton boxes with Arabic/English print designs. Labels comply with UAE Food & Drug Authority requirements.',
+            bodyAr:'نوفر تغليف أساسي بمواصفات دقيقة: أكياس مخصصة، زجاجات PET، برطمانات زجاجية، علب كرتون مع تصاميم طباعة باللغتين العربية والإنجليزية. نُعِدّ الملصقات وفق UAE.S 9 (GSO 9)، المواصفة التي تفحص عليها بلدية دبي وADAFSA.',
+            bodyEn:'We provide primary packaging with precise specifications: custom bags, PET bottles, glass jars, carton boxes with Arabic/English print designs. Labels are prepared to UAE.S 9 (GSO 9), the standard Dubai Municipality and ADAFSA check against.',
           },
           {
             icon: ShoppingBasket, color:'emerald',

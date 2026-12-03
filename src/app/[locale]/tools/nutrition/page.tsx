@@ -44,8 +44,8 @@ export default function NutritionCalculatorPage() {
     per100: isAr ? 'لكل 100غم' : 'Per 100g',
     dv: '%DV',
     note: isAr
-      ? 'القيم مرجعية للملصقات (قيم يومية بأساس 2000 سعرة). الجهة الملزمة للتسجيل هي ESMA.'
-      : 'Values are labelling references (Daily Values on a 2,000 kcal basis). ESMA is the binding registration authority.',
+      ? 'القيم مرجعية للملصقات (قيم يومية بأساس 2000 سعرة). يُسجَّل المنتج الغذائي لدى جهة الغذاء في إمارتكم (بلدية دبي عبر FIRS/ZAD، أو ADAFSA في أبوظبي) — راجعوا أداة «أين أسجّل منتجي؟».'
+      : 'Values are labelling references (Daily Values on a 2,000 kcal basis). Food products are registered with the food authority of your emirate (Dubai Municipality via FIRS/ZAD, or ADAFSA in Abu Dhabi) — see "Where do I register my product?".',
     ph: isAr ? 'مثال: صلصة طماطم' : 'e.g. tomato sauce',
   }
 

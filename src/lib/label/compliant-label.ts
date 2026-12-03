@@ -187,7 +187,7 @@ export function buildLabelSVG(d: LabelData, opts: { fluid?: boolean } = {}): str
 
   y += 6
   parts.push(`<line x1="${PAD}" y1="${y}" x2="${R}" y2="${y}" class="rule-soft"/>`); y += 18
-  parts.push(`<text direction="ltr" x="${W / 2}" y="${y}" text-anchor="middle" class="foot">UAE.S GSO 9 template — verify all fields before printing · قالب مطابق للمواصفة، تحقّق قبل الطباعة</text>`)
+  parts.push(`<text direction="ltr" x="${W / 2}" y="${y}" text-anchor="middle" class="foot">UAE.S 9 (GSO 9) template — verify all fields before printing · قالب مطابق للمواصفة، تحقّق قبل الطباعة</text>`)
   y += 24
 
   const H = Math.max(560, y + PAD)

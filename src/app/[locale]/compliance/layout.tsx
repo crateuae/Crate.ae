@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params
   const isAr = locale === 'ar'
-  const title = isAr ? 'فحص الملصق قبل التقديم لبلدية دبي — UAE.S / GSO 9 — مجاناً' : 'Dubai Municipality label pre-check — UAE.S / GSO 9 — free'
+  const title = isAr ? 'فحص الملصق قبل التقديم لبلدية دبي — UAE.S 9 / GSO 9 — مجاناً' : 'Dubai Municipality label pre-check — UAE.S 9 / GSO 9 — free'
   const description = isAr
     ? 'افحص ملصق منتجك الغذائي مجاناً قبل رفعه في FIRS أو منتاجي: كل نواقص المواصفة UAE.S 9 / GSO 9 دفعة واحدة (العربية، التواريخ، المكوّنات، الحقائق الغذائية، المنشأ) — بالكاميرا أو يدوياً.'
     : 'Pre-check your food label for free before filing with Dubai Municipality (FIRS / Montaji): every UAE.S 9 / GSO 9 gap at once (Arabic, dates, ingredients, nutrition, origin) — by camera or manually.'
