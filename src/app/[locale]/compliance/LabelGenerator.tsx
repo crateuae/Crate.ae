@@ -4,7 +4,7 @@
 // artwork laid out with the UAE.S 9:2019 mandatory sections. Deterministic, no AI
 // / no credit. Missing mandatory fields show as red placeholders so the importer
 // knows what to add. Downloadable as SVG (vector) or PNG.
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { FileText, Download, ImageDown, X } from 'lucide-react'
 import { buildLabelSVG, buildArabicStickerSVG, type LabelData } from '@/lib/label/compliant-label'
 import { answersToQuery, EMIRATES, type Answers, type Emirate } from '@/lib/portal-router/rules'
@@ -30,13 +30,13 @@ export default function LabelGenerator({ isAr, data }: { isAr: boolean; data: La
     title: 'ملصق مطابق (UAE.S 9:2019)', sub: 'الحقول الناقصة تظهر بالأحمر — أكملها قبل الطباعة.',
     svg: 'تنزيل SVG', png: 'تنزيل PNG', close: 'إغلاق',
     full: 'ملصق كامل', cond1: 'يلزمه اعتماد مسبق من الجهة', cond2: 'يُلصق قبل التصدير، وليس عند الوصول', cond3: 'لا تُكتب عليه التواريخ: تبقى مطبوعة على العبوة الأصلية (بحسب مصدر تجاري واحد، فالأحوط اتباعه)',
-    cond4: 'بعد الوصول: ليس مساراً معتاداً. قد يكون التصحيح في مستودع مرتبط جمركياً ممكناً بعد احتجاز الشحنة، فاسأل مخلّصاً جمركياً', condH: 'قبل أن تطبعه', route: 'اعرف جهة تسجيل منتجك وإمارتك', where: 'أين ستبيعه؟', sticker: 'ملصق عربي إضافي', stickerSub: 'الحقول العربية فقط، بلا تواريخ (تبقى على العبوة الأصلية). يلزمه اعتماد مسبق ويُلصق قبل التصدير. لا نترجم عنك: الناقص بالأحمر.',
+    cond4: 'بعد الوصول: ليس مساراً معتاداً. قد يكون التصحيح في مستودع مرتبط جمركياً ممكناً بعد احتجاز الشحنة، فاسأل مخلّصاً جمركياً', condH: 'قبل أن تطبعه', drag: 'اسحب المعاينة جانباً لرؤية الملصق كاملاً', route: 'اعرف جهة تسجيل منتجك وإمارتك', where: 'أين ستبيعه؟', sticker: 'ملصق عربي إضافي', stickerSub: 'الحقول العربية فقط، بلا تواريخ (تبقى على العبوة الأصلية). يلزمه اعتماد مسبق ويُلصق قبل التصدير. لا نترجم عنك: الناقص بالأحمر.',
   } : {
     cta: 'Generate a compliant label', hint: 'Produce print-ready label artwork with the mandatory UAE.S sections — free',
     title: 'Compliant label (UAE.S 9:2019)', sub: 'Missing fields show in red — complete them before printing.',
     svg: 'Download SVG', png: 'Download PNG', close: 'Close',
     full: 'Full label', cond1: 'It needs prior approval from the authority', cond2: 'It is applied before export, not on arrival', cond3: 'Dates are not written on it: they stay printed on the original pack (per one commercial source; safest to follow)',
-    cond4: 'After arrival: not a standard route. Correction in a bonded warehouse may be possible after a detention, so ask a customs broker', condH: 'Before you print it', route: 'Find out which authority registers your product', where: 'Where will you sell it?', sticker: 'Arabic add-on sticker', stickerSub: 'Arabic fields only, no dates (they stay on the original pack). Needs prior approval and is applied before export. We do not translate for you: missing fields show in red.',
+    cond4: 'After arrival: not a standard route. Correction in a bonded warehouse may be possible after a detention, so ask a customs broker', condH: 'Before you print it', drag: 'Drag the preview sideways to see the whole label', route: 'Find out which authority registers your product', where: 'Where will you sell it?', sticker: 'Arabic add-on sticker', stickerSub: 'Arabic fields only, no dates (they stay on the original pack). Needs prior approval and is applied before export. We do not translate for you: missing fields show in red.',
   }
   return (
     <>
@@ -59,6 +59,14 @@ export default function LabelGenerator({ isAr, data }: { isAr: boolean; data: La
 function LabelModal({ isAr, t, data, onClose }: { isAr: boolean; t: Record<string, string>; data: LabelData; onClose: () => void }) {
   const [mode, setMode] = useState<'full' | 'sticker'>('full')
   const [emirate, setEmirate] = useState<Emirate>('dubai')
+  // On a phone the preview is wider than the screen: open it centred, not pinned to one edge.
+  const scroller = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = scroller.current
+    if (!el) return
+    const max = el.scrollWidth - el.clientWidth
+    el.scrollLeft = (getComputedStyle(el).direction === 'rtl' ? -1 : 1) * max / 2
+  }, [mode])
   const build = mode === 'full' ? buildLabelSVG : buildArabicStickerSVG
   const svg = useMemo(() => build(data), [JSON.stringify(data), mode])
   // The same drawing, sized to its container for the preview; the download keeps the fixed size.
@@ -132,9 +140,10 @@ function LabelModal({ isAr, t, data, onClose }: { isAr: boolean; t: Record<strin
           {/* A print file is a fixed drawing: on a phone it scrolls sideways at a readable size
               instead of shrinking to 6 px type. The SVG pins its own direction, so the Arabic
               page's dir="rtl" cannot flip it. */}
-          <div className="rounded-2xl border border-stone-200 bg-stone-50 p-3 overflow-x-auto">
+          <div ref={scroller} className="rounded-2xl border border-stone-200 bg-stone-50 p-3 overflow-x-auto">
             <div className="mx-auto w-full min-w-[440px] sm:min-w-0 max-w-[480px]" dangerouslySetInnerHTML={{ __html: screenSvg }} />
           </div>
+          <p className="sm:hidden mt-1.5 text-center text-xs text-stone-500">{t.drag}</p>
           <div className="flex items-center gap-2 mt-4">
             <button onClick={() => download('svg')} className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-stone-800 text-white text-sm font-semibold py-2.5 hover:bg-stone-700"><Download className="w-4 h-4" />{t.svg}</button>
             <button onClick={() => download('png')} className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-orange-500 text-white text-sm font-semibold py-2.5 hover:bg-orange-600 shadow-sm shadow-orange-500/30"><ImageDown className="w-4 h-4" />{t.png}</button>
