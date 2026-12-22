@@ -6,7 +6,7 @@
 // knows what to add. Downloadable as SVG (vector) or PNG.
 import { useMemo, useState } from 'react'
 import { FileText, Download, ImageDown, X } from 'lucide-react'
-import { buildLabelSVG, type LabelData } from '@/lib/label/compliant-label'
+import { buildLabelSVG, buildArabicStickerSVG, type LabelData } from '@/lib/label/compliant-label'
 import { useLeadGate } from '@/components/leadgate/LeadGateProvider'
 
 export default function LabelGenerator({ isAr, data }: { isAr: boolean; data: LabelData }) {
@@ -15,10 +15,12 @@ export default function LabelGenerator({ isAr, data }: { isAr: boolean; data: La
     cta: 'أنشئ ملصقاً مطابقاً', hint: 'ولّد فن ملصق جاهز للطباعة بأقسام UAE.S الإلزامية — مجاناً',
     title: 'ملصق مطابق (UAE.S 9:2019)', sub: 'الحقول الناقصة تظهر بالأحمر — أكملها قبل الطباعة.',
     svg: 'تنزيل SVG', png: 'تنزيل PNG', close: 'إغلاق',
+    full: 'ملصق كامل', sticker: 'ملصق عربي إضافي', stickerSub: 'للمنتج الذي ملصقه أجنبي: الحقول العربية فقط. لا نترجم عنك، فالحقول الناقصة بالأحمر.',
   } : {
     cta: 'Generate a compliant label', hint: 'Produce print-ready label artwork with the mandatory UAE.S sections — free',
     title: 'Compliant label (UAE.S 9:2019)', sub: 'Missing fields show in red — complete them before printing.',
     svg: 'Download SVG', png: 'Download PNG', close: 'Close',
+    full: 'Full label', sticker: 'Arabic add-on sticker', stickerSub: 'For a product with a foreign label: Arabic fields only. We do not translate for you; missing fields show in red.',
   }
   return (
     <>
@@ -39,9 +41,11 @@ export default function LabelGenerator({ isAr, data }: { isAr: boolean; data: La
 }
 
 function LabelModal({ isAr, t, data, onClose }: { isAr: boolean; t: Record<string, string>; data: LabelData; onClose: () => void }) {
-  const svg = useMemo(() => buildLabelSVG(data), [JSON.stringify(data)])
+  const [mode, setMode] = useState<'full' | 'sticker'>('full')
+  const build = mode === 'full' ? buildLabelSVG : buildArabicStickerSVG
+  const svg = useMemo(() => build(data), [JSON.stringify(data), mode])
   // The same drawing, sized to its container for the preview; the download keeps the fixed size.
-  const screenSvg = useMemo(() => buildLabelSVG(data, { fluid: true }), [JSON.stringify(data)])
+  const screenSvg = useMemo(() => build(data, { fluid: true }), [JSON.stringify(data), mode])
   const { gate } = useLeadGate()
 
   // Every download passes through the site-wide lead gate (signed in → direct; else email first).
@@ -56,7 +60,7 @@ function LabelModal({ isAr, t, data, onClose }: { isAr: boolean; t: Record<strin
     if (kind === 'svg') {
       const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' })
       const url = URL.createObjectURL(blob)
-      const a = document.createElement('a'); a.href = url; a.download = 'compliant-label.svg'; a.click()
+      const a = document.createElement('a'); a.href = url; a.download = mode === 'full' ? 'compliant-label.svg' : 'arabic-sticker.svg'; a.click()
       setTimeout(() => URL.revokeObjectURL(url), 1000)
       return
     }
@@ -71,7 +75,7 @@ function LabelModal({ isAr, t, data, onClose }: { isAr: boolean; t: Record<strin
       ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height)
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
       URL.revokeObjectURL(url)
-      const a = document.createElement('a'); a.href = canvas.toDataURL('image/png'); a.download = 'compliant-label.png'; a.click()
+      const a = document.createElement('a'); a.href = canvas.toDataURL('image/png'); a.download = mode === 'full' ? 'compliant-label.png' : 'arabic-sticker.png'; a.click()
     }
     img.onerror = () => URL.revokeObjectURL(url)
     img.src = url
@@ -83,11 +87,16 @@ function LabelModal({ isAr, t, data, onClose }: { isAr: boolean; t: Record<strin
         <div className="sticky top-0 bg-white/90 backdrop-blur border-b border-stone-100 px-5 py-4 flex items-center justify-between">
           <div>
             <h3 className="text-base font-semibold text-stone-800">{t.title}</h3>
-            <p className="text-xs text-stone-500 mt-0.5">{t.sub}</p>
+            <p className="text-xs text-stone-500 mt-0.5">{mode === 'full' ? t.sub : t.stickerSub}</p>
           </div>
           <button onClick={onClose} className="text-stone-400 hover:text-stone-600 p-1"><X className="w-5 h-5" /></button>
         </div>
         <div className="p-5">
+          <div className="mb-3 grid grid-cols-2 gap-2">
+            {(['full', 'sticker'] as const).map(m => (
+              <button key={m} onClick={() => setMode(m)} className={`rounded-xl border px-3 py-2 text-sm ${mode === m ? 'border-orange-400 bg-orange-50 text-orange-700' : 'border-stone-200 text-stone-600 hover:border-orange-200'}`}>{m === 'full' ? t.full : t.sticker}</button>
+            ))}
+          </div>
           {/* A print file is a fixed drawing: on a phone it scrolls sideways at a readable size
               instead of shrinking to 6 px type. The SVG pins its own direction, so the Arabic
               page's dir="rtl" cannot flip it. */}

@@ -215,3 +215,70 @@ export function buildLabelSVG(d: LabelData, opts: { fluid?: boolean } = {}): str
   ${parts.join('\n  ')}
 </svg>`
 }
+
+/**
+ * Arabic ADD-ON sticker: only the Arabic mandatory fields, for an imported product whose own label
+ * is foreign. Arabic only and right-to-left. Nothing is translated here: a field with no Arabic
+ * value shows a red placeholder, so the importer supplies the Arabic text instead of the tool guessing it.
+ * Whether an over-sticker is accepted for a given product is the authority's call, not this tool's.
+ */
+export function buildArabicStickerSVG(d: LabelData, opts: { fluid?: boolean } = {}): string {
+  const W = 520, PAD = 24, R = W - PAD
+  const parts: string[] = []
+  let y = 44
+  const missing = (ar: string) => `<tspan class="missing">— ${esc(ar)} —</tspan>`
+  const arOnly = (v: unknown) => (v && hasAr(v) ? String(v).trim() : '')
+  // a bilingual value ("English · عربي") keeps only its Arabic part
+  const arPart = (v: unknown) => {
+    const s = String(v ?? '').trim()
+    if (!s) return ''
+    return s.split(' · ').map(x => x.trim()).find(hasAr) ?? (hasAr(s) ? s : '')
+  }
+  const block = (label: string, value: string, placeholder: string, big = false) => {
+    parts.push(`<text x="${R}" y="${y}" ${rtlAttrs} class="lbl ar">${esc(label)}</text>`)
+    y += 21
+    if (!value) { parts.push(`<text x="${R}" y="${y}" ${rtlAttrs} class="v ar">${missing(placeholder)}</text>`); y += 26; return }
+    const w = wrap(value, big ? 40 : 62, R, y, 22, { rtl: true, cls: big ? 'v ar big' : 'v ar' })
+    parts.push(w.svg); y += w.lines * 22 + 8
+  }
+
+  parts.push(`<text x="${R}" y="${y}" ${rtlAttrs} class="name-ar">${d.product_name_ar ? esc(d.product_name_ar) : missing('اسم المنتج بالعربية')}</text>`)
+  y += 14
+  parts.push(`<line x1="${PAD}" y1="${y}" x2="${R}" y2="${y}" class="rule"/>`); y += 26
+
+  block('المحتوى الصافي', String(d.net_content ?? '').trim(), 'الوزن أو الحجم الصافي')
+  block('المكوّنات', arOnly(d.ingredients_ar) || arOnly(d.ingredients), 'قائمة المكوّنات بالعربية')
+  const al = arOnly(d.allergens_ar) || arOnly(d.allergens)
+  if (al) {
+    parts.push(`<rect x="${PAD}" y="${y - 6}" width="${R - PAD}" height="32" class="warn"/>`)
+    parts.push(`<text x="${R - 8}" y="${y + 15}" ${rtlAttrs} class="warn-tx ar">${esc(al)}</text>`); y += 40
+  }
+  if (d.has_sulfites) {
+    parts.push(`<rect x="${PAD}" y="${y - 6}" width="${R - PAD}" height="32" class="warn"/>`)
+    parts.push(`<text x="${R - 8}" y="${y + 15}" ${rtlAttrs} class="warn-tx ar">يحتوي على سلفايت (E220–E228)</text>`); y += 40
+  }
+  block('تاريخ الإنتاج', String(d.production_date ?? '').trim(), 'تاريخ الإنتاج')
+  block('تاريخ الانتهاء', String(d.expiry_date ?? '').trim(), 'تاريخ الانتهاء')
+  block('ظروف التخزين', arOnly(d.storage), 'ظروف التخزين بالعربية')
+  block('بلد المنشأ', arOnly(d.origin_ar), 'بلد المنشأ بالعربية')
+  block('المستورد', arPart(d.importer), 'اسم وعنوان المستورد بالعربية')
+
+  y += 2
+  parts.push(`<text direction="ltr" x="${W / 2}" y="${y}" text-anchor="middle" class="foot">ملصق عربي إضافي — تحقّق من الحقول وقبول الجهة المسجِّلة قبل الطباعة</text>`)
+  y += 22
+  const H = y + PAD
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" direction="ltr" style="direction:ltr${opts.fluid ? ';width:100%;height:auto;display:block' : ''}" font-family="var(--font-ar), 'Noto Sans Arabic', 'Segoe UI', Tahoma, Arial, sans-serif">
+  <style>
+    .ar{font-family:var(--font-ar),'Noto Sans Arabic','Segoe UI',Tahoma,Arial,sans-serif}
+    .name-ar{font-size:24px;font-weight:700;fill:#111;font-family:var(--font-ar),'Noto Sans Arabic','Segoe UI',Tahoma,Arial,sans-serif}
+    .lbl{font-size:12px;fill:#6b7280}
+    .v{font-size:14px;fill:#111}
+    .missing{fill:#ef4444;font-style:italic}
+    .foot{font-size:10px;fill:#9ca3af}
+    .rule{stroke:#111;stroke-width:2}
+    .warn{fill:#fef2f2;stroke:#fecaca;stroke-width:1}.warn-tx{font-size:13px;font-weight:700;fill:#b91c1c}
+  </style>
+  <rect x="5" y="5" width="${W - 10}" height="${H - 10}" rx="8" fill="#fff" stroke="#111" stroke-width="1.5"/>
+  ${parts.join('\n  ')}
+</svg>`
+}
