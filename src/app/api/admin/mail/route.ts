@@ -14,6 +14,7 @@ import { adminClient } from '@/lib/supabase/admin'
 import { cleanEmail } from '@/lib/email/normalize'
 import { fillMissingBodies } from '@/lib/email/inbound-body'
 import { sendMail, textToHtml } from '@/lib/email/send'
+import { cleanOutboundHtml, htmlToPlain, wrapOutbound } from '@/lib/mail/html'
 import { MAILBOXES, SIGNATURE, isRefType, signatureHtml, signatureText, type Folder, type RefType } from '@/lib/mail/model'
 import { campaignReplies, getThread, listConversations, mailSetup, mailSummary, markConversation, relatedRecords } from '@/lib/mail/server'
 
@@ -63,7 +64,9 @@ export async function POST(req: NextRequest) {
   const to = split(b.to)
   const cc = split(b.cc)
   const subject = String(b.subject ?? '').trim()
-  const body = String(b.text ?? '').trim()
+  // Formatted body (dashboard editor) → cleaned HTML + derived text; or a plain-text body.
+  const bodyHtml = typeof b.html === 'string' && b.html.trim() ? cleanOutboundHtml(b.html) : ''
+  const body = bodyHtml ? htmlToPlain(bodyHtml).trim() : String(b.text ?? '').trim()
   if (!to.length) return NextResponse.json({ error: 'no_recipient' }, { status: 400 })
   if (!subject || !body) return NextResponse.json({ error: 'subject_and_text_required' }, { status: 400 })
   if (to.length + cc.length > 10) return NextResponse.json({ error: 'too_many_recipients' }, { status: 400 })
@@ -84,7 +87,9 @@ export async function POST(req: NextRequest) {
 
   const signed = b.signature !== false
   const text = signed ? `${body}\n\n${signatureText(from)}` : body
-  const html = signed ? textToHtml(body) + signatureHtml(from) : textToHtml(body)
+  const html = bodyHtml
+    ? wrapOutbound(bodyHtml, signed ? signatureHtml(from) : '')
+    : (signed ? textToHtml(body) + signatureHtml(from) : textToHtml(body))
   const r = await sendMail({
     from, fromName: `${SIGNATURE.name} | ${SIGNATURE.company}`, to, cc, subject, text, html,
     headers: Object.keys(headers).length ? headers : undefined,

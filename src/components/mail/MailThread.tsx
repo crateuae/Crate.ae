@@ -7,7 +7,9 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
-import { Loader2, Send, Paperclip, ArrowDownLeft, ArrowUpRight, ShieldAlert, AlertTriangle, ChevronDown, ChevronUp, ExternalLink, PenLine, X, Link2, Mail } from 'lucide-react'
+import { Loader2, Send, Paperclip, ArrowDownLeft, ArrowUpRight, ShieldAlert, AlertTriangle, ChevronDown, ChevronUp, ExternalLink, PenLine, X, Link2, Mail, Image as ImageIcon } from 'lucide-react'
+import SafeHtmlFrame from './SafeHtmlFrame'
+import MailEditor, { textToEditorHtml } from './MailEditor'
 import {
   MAILBOXES, KIND_LABEL, REF_META, RISK_LABEL, REASON_LABEL, mailHref, signatureHtml,
   type MailMessage, type MailSetup, type RefType, type RelatedRecord,
@@ -142,6 +144,10 @@ function MessageCard({ m, isAr, compact, initiallyOpen }: { m: MailMessage; isAr
   const risk = inbound && m.risk && m.risk.level !== 'low' ? m.risk : null
   const kind = !inbound && m.kind && m.kind !== 'manual' ? KIND_LABEL[m.kind] : null
   const long = m.text.length > 900
+  const hasHtml = !!m.html
+  // Formatted by default; plain text first when the message looks like phishing.
+  const [view, setView] = useState<'html' | 'text'>(hasHtml && m.risk?.level !== 'high' ? 'html' : 'text')
+  const [images, setImages] = useState(false)
 
   return (
     <div className={`min-w-0 rounded-2xl border ${inbound ? 'bg-white border-slate-200' : 'bg-orange-50/40 border-orange-100'} ${inbound && m.read === false ? 'ring-1 ring-orange-300' : ''}`}>
@@ -165,10 +171,28 @@ function MessageCard({ m, isAr, compact, initiallyOpen }: { m: MailMessage; isAr
               </div>
             </div>
           )}
-          <div dir="auto" className={`text-[13px] leading-relaxed text-slate-700 whitespace-pre-wrap break-words [overflow-wrap:anywhere] ${!full && long ? 'max-h-56 overflow-hidden' : ''}`}>
-            {m.text || (isAr ? '(لا نص)' : '(no text)')}
-          </div>
-          {!full && long && (
+          {hasHtml && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="inline-flex rounded-lg border border-slate-200 overflow-hidden text-[10px]">
+                <button type="button" onClick={() => setView('html')} className={`px-2 py-0.5 ${view === 'html' ? 'bg-orange-500 text-white' : 'bg-white text-slate-500 hover:bg-slate-50'}`}>{isAr ? 'منسّق' : 'Formatted'}</button>
+                <button type="button" onClick={() => setView('text')} className={`px-2 py-0.5 ${view === 'text' ? 'bg-orange-500 text-white' : 'bg-white text-slate-500 hover:bg-slate-50'}`}>{isAr ? 'نص فقط' : 'Plain text'}</button>
+              </span>
+              {view === 'html' && !!m.remote_images && !images && (
+                <button type="button" onClick={() => setImages(true)} className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50">
+                  <ImageIcon className="w-3 h-3" />{isAr ? `إظهار الصور (${m.remote_images})` : `Show images (${m.remote_images})`}
+                </button>
+              )}
+              {view === 'html' && !!m.remote_images && !images && <span className="text-[10px] text-slate-400">{isAr ? 'الصور الخارجية محجوبة — قد تُعلم المرسل أنك فتحت الرسالة.' : 'Remote images blocked — they can tell the sender you opened it.'}</span>}
+            </div>
+          )}
+          {hasHtml && view === 'html' ? (
+            <SafeHtmlFrame html={m.html!} allowImages={images} maxHeight={full ? 1400 : 420} />
+          ) : (
+            <div dir="auto" className={`text-[13px] leading-relaxed text-slate-700 whitespace-pre-wrap break-words [overflow-wrap:anywhere] ${!full && long ? 'max-h-56 overflow-hidden' : ''}`}>
+              {m.text || (isAr ? '(لا نص)' : '(no text)')}
+            </div>
+          )}
+          {!full && (long || (hasHtml && view === 'html')) && (
             <button type="button" onClick={() => setFull(true)} className="text-[11px] text-orange-600 hover:text-orange-700">{isAr ? 'عرض الرسالة كاملة' : 'Show the whole message'}</button>
           )}
           {!!m.attachments?.length && (
@@ -196,23 +220,25 @@ function Composer({ isAr, from0, to0, subject0, text0, replyToId, refType, refId
   const [cc, setCc] = useState('')
   const [showCc, setShowCc] = useState(false)
   const [subject, setSubject] = useState(subject0)
-  const [text, setText] = useState(text0)
+  const [html, setHtml] = useState('')
+  const [editorKey, setEditorKey] = useState(0)
+  const plain = html.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').trim()
   const [signature, setSignature] = useState(true)
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null)
   const inp = 'w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-orange-200 focus:border-orange-300'
 
   const send = async () => {
-    if (!to.trim() || !subject.trim() || !text.trim()) { setMsg({ ok: false, t: isAr ? 'أكمل: إلى، الموضوع، النص.' : 'Fill in To, Subject and the message.' }); return }
+    if (!to.trim() || !subject.trim() || !plain) { setMsg({ ok: false, t: isAr ? 'أكمل: إلى، الموضوع، النص.' : 'Fill in To, Subject and the message.' }); return }
     if (!window.confirm(isAr ? `إرسال الرسالة من ${from} إلى ${to}؟` : `Send from ${from} to ${to}?`)) return
     setBusy(true); setMsg(null)
     try {
       const r = await fetch('/api/admin/mail', {
         method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ from, to, cc, subject, text, signature, reply_to_id: replyToId, ref_type: refType, ref_id: refId }),
+        body: JSON.stringify({ from, to, cc, subject, html, signature, reply_to_id: replyToId, ref_type: refType, ref_id: refId }),
       })
       const j = await r.json().catch(() => ({}))
-      if (r.ok) { setText(''); setMsg({ ok: true, t: isAr ? 'أُرسلت الرسالة.' : 'Sent.' }); onSent() }
+      if (r.ok) { setHtml(''); setEditorKey(k => k + 1); setMsg({ ok: true, t: isAr ? 'أُرسلت الرسالة.' : 'Sent.' }); onSent() }
       else setMsg({ ok: false, t: (isAr ? 'لم تُرسل: ' : 'Not sent: ') + (j.error ?? r.status) })
     } finally { setBusy(false) }
   }
@@ -236,7 +262,7 @@ function Composer({ isAr, from0, to0, subject0, text0, replyToId, refType, refId
         <label className="text-[10px] text-slate-400 font-bold">{isAr ? 'الموضوع' : 'Subject'}</label>
         <input value={subject} onChange={e => setSubject(e.target.value)} className={inp} dir="auto" />
       </div>
-      <textarea value={text} onChange={e => setText(e.target.value)} rows={6} dir="auto" placeholder={isAr ? 'اكتب رسالتك…' : 'Write your message…'} className={`${inp} resize-y leading-relaxed text-[13px]`} />
+      <MailEditor key={editorKey} initialHtml={editorKey === 0 && text0 ? textToEditorHtml(text0) : ''} onChange={setHtml} isAr={isAr} />
       {signature && (
         // Our own generated signature (not inbound mail) — still isolated in a sandboxed frame, no scripts.
         <iframe title="signature" sandbox="" srcDoc={`<body style="margin:0;padding:0 4px 4px">${signatureHtml(from)}</body>`}

@@ -6,21 +6,10 @@ import {
   AlignLeft, AlignCenter, AlignRight, Palette, Type,
   Minus, Image, RotateCcw, Eye, Code,
 } from 'lucide-react'
+import { signatureHtml } from '@/lib/mail/model'
 
-const SIGNATURE_HTML = `
-<br/><br/>
-<table style="border-top:2px solid #e85d04;padding-top:10px;margin-top:8px;font-family:Arial,sans-serif;font-size:13px;color:#374151;width:100%;max-width:480px;">
-  <tr>
-    <td>
-      <strong style="font-size:15px;color:#111827;">Crate Team</strong><br/>
-      <span style="color:#e85d04;font-weight:600;">Crate.ae</span>
-      <span style="color:#6b7280;"> — UAE Smart Trade Platform</span><br/><br/>
-      <span>📞 <a href="tel:+971543000415" style="color:#374151;text-decoration:none;">+971 54 300 0415</a></span>&nbsp;&nbsp;
-      <span>✉️ <a href="mailto:uae@crate.ae" style="color:#e85d04;text-decoration:none;">uae@crate.ae</a></span>&nbsp;&nbsp;
-      <span>🌐 <a href="https://www.crate.ae" style="color:#374151;text-decoration:none;">www.crate.ae</a></span>
-    </td>
-  </tr>
-</table>`
+// Same signature as the Mail page (lib/mail/model) — one identity, no phone number in emails.
+const SIGNATURE_HTML = `<br/>${signatureHtml('uae@crate.ae')}`
 
 interface Props {
   value: string

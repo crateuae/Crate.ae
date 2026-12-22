@@ -49,6 +49,10 @@ export interface MailMessage {
   cc: string[]
   subject: string | null
   text: string
+  /** Cleaned HTML (server-side sanitised) — render ONLY through SafeHtmlFrame. */
+  html?: string | null
+  /** Remote images in html, blocked until the admin chooses to show them. */
+  remote_images?: number
   kind?: string
   status?: string
   error?: string | null
@@ -114,7 +118,6 @@ export const SIGNATURE = {
   tagline: 'Import & Supply Platform',
   areas: 'Import · Trade · Packaging',
   country: 'United Arab Emirates',
-  whatsapp: '+971543000415',
   web: 'www.crate.ae',
   logo: 'https://www.crate.ae/email/crate-mark.png',
 }
@@ -122,7 +125,7 @@ export const SIGNATURE = {
 /** Plain-text signature (text/plain part, and clients that block HTML). */
 export function signatureText(from: string) {
   const s = SIGNATURE
-  return ['--', s.name, `${s.company} | ${s.tagline}`, s.country, '', `WhatsApp: ${s.whatsapp}`, `Email: ${from}`, `Web: ${s.web}`].join('\n')
+  return ['--', s.name, `${s.company} | ${s.tagline}`, s.country, '', `Email: ${from}`, `Web: ${s.web}`].join('\n')
 }
 
 /**
@@ -144,7 +147,6 @@ export function signatureHtml(from: string) {
 <div style="${font}font-size:16px;line-height:1.3;color:#1f2430">${esc(s.name)}</div>
 <div style="${font}font-size:13px;line-height:1.5;color:#f97316">${esc(s.company)} <span style="color:#c9cbd1">|</span> <span style="color:#5b5f6b">${esc(s.tagline)}</span></div>
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:8px;border-collapse:collapse">
-${row('WhatsApp', s.whatsapp, `https://wa.me/${s.whatsapp.replace(/\D/g, '')}`)}
 ${row('Email', f, `mailto:${f}`)}
 ${row('Web', s.web, `https://${s.web}`)}
 </table>

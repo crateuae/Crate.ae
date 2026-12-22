@@ -8,6 +8,7 @@
 import { adminClient } from '@/lib/supabase/admin'
 import { cleanEmail } from '@/lib/email/normalize'
 import { assessInboundRisk, htmlToText } from '@/lib/security/inbound-risk'
+import { cleanInboundHtml } from '@/lib/mail/html'
 import { requestRef } from '@/lib/sourcing/model'
 import { offerRef } from '@/lib/supplier-offers/model'
 import {
@@ -148,12 +149,14 @@ export async function getThread(db: Db, setup: MailSetup, opts: { contact: strin
   for (const r of ((ins.data ?? []) as unknown) as Row[]) {
     const raw = (r.raw ?? {}) as Row
     const text = textOf(r)
+    const clean = cleanInboundHtml(s(r.body_html))
     const atts = Array.isArray(raw.attachments) ? (raw.attachments as Row[]) : []
     messages.push({
       id: s(r.id), dir: 'in', at: s(r.created_at),
       from: s(r.from_email), from_name: s(raw.from_name) || null, to: s(r.to_email),
       cc: Array.isArray(raw.cc) ? (raw.cc as unknown[]).map(s).filter(Boolean) : [],
       subject: s(r.subject) || null, text: text.slice(0, 100_000),
+      html: clean.html || null, remote_images: clean.remoteImages,
       read: setup.state ? !!r.read_at : true,
       ref_type: isRefType(r.ref_type) ? r.ref_type : null, ref_id: s(r.ref_id) || null,
       attachments: atts.slice(0, 30).map(a => ({ filename: s(a.filename), mime_type: s(a.mime_type) || s(a.content_type), size: Number(a.size) || 0 }) as Attachment),
@@ -165,6 +168,7 @@ export async function getThread(db: Db, setup: MailSetup, opts: { contact: strin
       id: s(r.id), dir: 'out', at: s(r.created_at),
       from: s(r.from_email), to: s(r.to_email), cc: Array.isArray(r.cc) ? (r.cc as unknown[]).map(s) : [],
       subject: s(r.subject) || null, text: textOf(r).slice(0, 100_000),
+      html: cleanInboundHtml(s(r.body_html)).html || null,
       kind: s(r.kind) || 'manual', status: s(r.status) || 'sent', error: s(r.error) || null,
       ref_type: isRefType(r.ref_type) ? r.ref_type : null, ref_id: s(r.ref_id) || null,
     })
