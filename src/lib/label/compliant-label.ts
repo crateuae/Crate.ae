@@ -152,17 +152,26 @@ export function buildLabelSVG(d: LabelData, opts: { fluid?: boolean } = {}): str
     y += 10
     const tx = PAD, tw = R - PAD, cols = Math.min(n.columns?.length || 1, 3)
     const rowH = 22
-    const colW = (tw - 220) / cols
+    // English name on the left edge, Arabic on the right edge, values centred between them.
+    // This holds whether a row has one language or both.
+    const side = 150, mid0 = tx + side, colW = (tw - side * 2) / cols
+    const cut = (t: string, m: number) => (t.length > m ? t.slice(0, m - 1) + '…' : t)
+    const split = (label: string) => {
+      const parts2 = String(label ?? '').split(/\s*\/\s*/).map(x => x.trim()).filter(Boolean)
+      return { ar: parts2.find(hasAr) ?? '', en: parts2.find(x => !hasAr(x)) ?? '' }
+    }
     parts.push(`<rect x="${tx}" y="${y}" width="${tw}" height="${rowH}" class="th"/>`)
     ;(n.columns || []).slice(0, cols).forEach((c, i) => {
-      parts.push(`<text direction="ltr" x="${tx + 220 + colW * i + colW / 2}" y="${y + 15}" text-anchor="middle" class="tv">${esc(c)}</text>`)
+      parts.push(`<text direction="ltr" x="${mid0 + colW * i + colW / 2}" y="${y + 15}" text-anchor="middle" class="tv">${esc(c)}</text>`)
     })
     y += rowH
     n.rows.slice(0, 14).forEach((r, ri) => {
       if (ri % 2) parts.push(`<rect x="${tx}" y="${y}" width="${tw}" height="${rowH}" class="tr"/>`)
-      parts.push(`<text direction="ltr" x="${tx + 8}" y="${y + 15}" class="tv">${esc(r.label)}</text>`)
+      const nm = split(r.label)
+      if (nm.en) parts.push(`<text direction="ltr" x="${tx + 8}" y="${y + 15}" class="tv">${esc(cut(nm.en, 20))}</text>`)
+      if (nm.ar) parts.push(`<text x="${R - 8}" y="${y + 15}" ${rtlAttrs} class="tv ar">${esc(cut(nm.ar, 18))}</text>`)
       ;(r.values || []).slice(0, cols).forEach((v, i) => {
-        parts.push(`<text direction="ltr" x="${tx + 220 + colW * i + colW / 2}" y="${y + 15}" text-anchor="middle" class="tv">${esc(v)}</text>`)
+        parts.push(`<text direction="ltr" x="${mid0 + colW * i + colW / 2}" y="${y + 15}" text-anchor="middle" class="tv">${esc(v)}</text>`)
       })
       y += rowH
     })
