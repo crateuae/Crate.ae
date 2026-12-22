@@ -52,6 +52,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...pair('/tools/landed-cost-uae', TOOLS_LASTMOD, 0.9, 'monthly'),
     ...pair('/tools/shelf-life-uae', TOOLS_LASTMOD, 0.7, 'monthly'),
     ...pair('/tools/plastic-ban-uae', TOOLS_LASTMOD, 0.7, 'monthly'),
+    ...pair('/tools/bags-uae', TOOLS_LASTMOD, 0.7, 'monthly'),
     ...pair('/tools/nutrition', TOOLS_LASTMOD, 0.6, 'monthly'),
     ...pair('/search', TOOLS_LASTMOD, 0.5, 'weekly'),
     ...pair('/about', TOOLS_LASTMOD, 0.7, 'monthly'),

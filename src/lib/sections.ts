@@ -34,6 +34,7 @@ export const SECTIONS: Section[] = [
       { href: '/tools/landed-cost-uae', label: { en: 'HS code & landed cost', ar: 'رمز HS والتكلفة الواصلة' }, hint: { en: 'Duty + excise + VAT and a suggested price', ar: 'جمارك + انتقائية + VAT وسعر بيع مقترح' } },
       { href: '/tools/shelf-life-uae', label: { en: 'Shelf life on arrival', ar: 'العمر المتبقي عند الوصول' }, hint: { en: 'Is enough shelf life left?', ar: 'هل يكفي العمر المتبقي؟' } },
       { href: '/tools/plastic-ban-uae', label: { en: 'Single-use plastics check', ar: 'كاشف حظر البلاستيك' }, hint: { en: 'Is this item restricted?', ar: 'هل هذا المنتج مقيَّد؟' } },
+      { href: '/tools/bags-uae', label: { en: 'Bags check', ar: 'كاشف الأكياس' }, hint: { en: 'Type, material, thickness', ar: 'النوع والمادة والسماكة' } },
       { href: '/tools/nutrition', label: { en: 'Nutrition facts calculator', ar: 'حاسبة الحقائق الغذائية' }, hint: { en: 'A submission-ready table per 100 g and per serving', ar: 'جدول جاهز للتقديم لكل 100 غ ولكل حصة' } },
       { href: '/insights', label: { en: 'Articles & import guides', ar: 'مقالات وأدلة الاستيراد' }, hint: { en: 'Brand-by-brand market and import guides', ar: 'أدلة السوق والاستيراد علامةً بعلامة' } },
     ],
