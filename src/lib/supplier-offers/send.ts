@@ -1,13 +1,11 @@
 /**
  * Sends the documents-request email for one supplier offer and moves it to
  * "docs_requested". Used right after a form submission and by the dashboard's
- * "Email documents request" action. Server-only.
+ * "Email documents request" action. Logged in the unified Mail against the offer. Server-only.
  */
-import { Resend } from 'resend'
+import { sendMail } from '@/lib/email/send'
 import { DOCUMENTS, offerRef, type OfferAnswers } from './model'
 import { docsRequestEmail } from './emails'
-
-const FROM = process.env.RESEND_FROM_EMAIL ?? 'uae@crate.ae'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export async function sendDocsRequest(db: any, row: { id: string; email: string | null; company: string | null; locale: string | null; answers: OfferAnswers }): Promise<{ ok: boolean; error?: string; answers?: OfferAnswers }> {
@@ -19,10 +17,11 @@ export async function sendDocsRequest(db: any, row: { id: string; email: string 
     ref, product: row.answers.product, company: row.company || 'there',
     locale: row.locale === 'ar' ? 'ar' : 'en', held: row.answers.documents ?? [], docs: DOCUMENTS,
   })
-  const r = await new Resend(process.env.RESEND_API_KEY).emails.send({
-    from: `Crate <${FROM}>`, to: [to], replyTo: FROM, subject: mail.subject, html: mail.html, text: mail.text,
+  const r = await sendMail({
+    to, subject: mail.subject, html: mail.html, text: mail.text,
+    kind: 'docs_request', refType: 'supplier_offer', refId: row.id,
   })
-  if (r.error) return { ok: false, error: r.error.message }
+  if (!r.ok) return { ok: false, error: r.error }
   const answers: OfferAnswers = {
     ...row.answers,
     _status: row.answers._status === 'new' || !row.answers._status ? 'docs_requested' : row.answers._status,

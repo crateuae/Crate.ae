@@ -5,7 +5,7 @@
  * into the shared contact graph (consent exactly as ticked — TDRA).
  */
 import { NextRequest, NextResponse } from 'next/server'
-import { Resend } from 'resend'
+import { sendMail } from '@/lib/email/send'
 import { adminClient } from '@/lib/supabase/admin'
 import { cleanEmail } from '@/lib/email/normalize'
 import { notifyAdmin } from '@/lib/email/notify-admin'
@@ -15,7 +15,6 @@ import { rateLimit, rejectCrossOrigin, readJsonObject, badBody, validEmail, esc 
 
 export const runtime = 'nodejs'
 
-const FROM = process.env.RESEND_FROM_EMAIL ?? 'uae@crate.ae'
 const clip = (v: unknown, n: number) => (typeof v === 'string' ? v.trim().slice(0, n) : '') || null
 
 export async function POST(req: NextRequest) {
@@ -61,9 +60,9 @@ export async function POST(req: NextRequest) {
   if (process.env.RESEND_API_KEY) {
     try {
       const { subject, html } = portalRouterEmail(result, answers, locale)
-      const r = await new Resend(process.env.RESEND_API_KEY).emails.send({ from: `Crate <${FROM}>`, to: [email], subject, html })
-      emailSent = !r.error
-      if (r.error) console.error('[portal-router] resend:', r.error)
+      const r = await sendMail({ to: email, subject, html, kind: 'tool_result' })
+      emailSent = r.ok
+      if (!r.ok) console.error('[portal-router] send:', r.error)
     } catch (e) { console.error('[portal-router] send:', e) }
     if (emailSent) db.from('tool_leads').update({ email_sent: true }).eq('id', lead.id).then(() => {})
   }

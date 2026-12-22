@@ -4,8 +4,11 @@
  * supplier offers that match it, so the reviewer can answer in one step: WhatsApp the buyer
  * the matching offers (text written for them) and move the status.
  */
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useParams } from 'next/navigation'
+import Link from 'next/link'
+import MailThread from '@/components/mail/MailThread'
+import { mailHref } from '@/lib/mail/model'
 import { Loader2, RefreshCw, ChevronDown, ChevronUp, MessageCircle, AlertTriangle, PackageSearch } from 'lucide-react'
 import { priceLine, offerRef, labelOf, CATEGORIES, type OfferAnswers } from '@/lib/supplier-offers/model'
 import { BR_STATUSES, DELIVERY, SERVICES, requestRef, riskyTerms, type RequestAnswers } from '@/lib/sourcing/model'
@@ -30,9 +33,13 @@ function offersText(r: Req, chosen: Match[], ar: boolean): string {
   return [head, ...lines, tail].join('\n')
 }
 
-function RequestCard({ r, isAr, onChanged }: { r: Req; isAr: boolean; onChanged: (id: string, a: RequestAnswers) => void }) {
+function RequestCard({ r, isAr, onChanged, focus }: { r: Req; isAr: boolean; onChanged: (id: string, a: RequestAnswers) => void; focus?: boolean }) {
   const a = r.answers
   const [open, setOpen] = useState(false)
+  const box = useRef<HTMLDivElement>(null)
+  // Opened from a link (?open=<id>, e.g. from Mail): expand and bring it into view.
+  useEffect(() => { if (focus) { setOpen(true); box.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) } }, [focus])
+  const locale = isAr ? 'ar' : 'en'
   const [notes, setNotes] = useState(a._admin_notes ?? '')
   const [busy, setBusy] = useState(false)
   const shareable = r.matches.filter(m => m.consent && m.answers._status !== 'rejected')
@@ -62,7 +69,7 @@ function RequestCard({ r, isAr, onChanged }: { r: Req; isAr: boolean; onChanged:
   }
 
   return (
-    <div className={`bg-white border-2 rounded-2xl shadow-sm ${(a._status || 'new') === 'new' ? 'border-orange-200' : 'border-slate-200'}`}>
+    <div ref={box} className={`bg-white border-2 rounded-2xl shadow-sm scroll-mt-20 ${(a._status || 'new') === 'new' ? 'border-orange-200' : 'border-slate-200'}`}>
       <button type="button" onClick={() => setOpen(v => !v)} className="w-full text-start px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-1.5">
         <span className="font-black text-slate-900 text-sm">{a.product}</span>
         {a.quantity ? <span className="text-xs font-bold text-orange-600 tabular-nums" dir="ltr">{a.quantity.toLocaleString('en-US')} {a.qty_unit}</span> : null}
@@ -83,7 +90,7 @@ function RequestCard({ r, isAr, onChanged }: { r: Req; isAr: boolean; onChanged:
             {a.target_price ? <div><span className="text-slate-400">{isAr ? 'السعر المستهدف:' : 'Target price:'}</span> <span dir="ltr">{a.currency} {a.target_price}</span></div> : null}
             {a.needed_by && <div><span className="text-slate-400">{isAr ? 'مطلوب بحلول:' : 'Needed by:'}</span> {a.needed_by}</div>}
             {!!a.services?.length && <div className="sm:col-span-2"><span className="text-slate-400">{isAr ? 'خدمات:' : 'Services:'}</span> {a.services.map(s => labelOf(SERVICES, s, isAr)).join(' · ')}</div>}
-            <div className="sm:col-span-2"><span className="text-slate-400">{isAr ? 'التواصل:' : 'Contact:'}</span> {r.name ?? ''} <span dir="ltr">{r.phone}</span>{r.email ? <> · <a href={`mailto:${r.email}`} className="text-blue-600" dir="ltr">{r.email}</a></> : null}</div>
+            <div className="sm:col-span-2"><span className="text-slate-400">{isAr ? 'التواصل:' : 'Contact:'}</span> {r.name ?? ''} <span dir="ltr">{r.phone}</span>{r.email ? <> · <Link href={mailHref(locale, r.email, { type: 'buyer_request', id: r.id })} className="text-orange-600 hover:underline" dir="ltr">{r.email}</Link></> : null}</div>
             {a.notes && <div className="sm:col-span-2 whitespace-pre-wrap text-slate-600 bg-slate-50 rounded-lg p-2">{a.notes}</div>}
           </div>
 
@@ -125,6 +132,17 @@ function RequestCard({ r, isAr, onChanged }: { r: Req; isAr: boolean; onChanged:
             <textarea value={notes} onChange={e => setNotes(e.target.value)} rows={2} placeholder={isAr ? 'ملاحظات داخلية' : 'Internal notes'} className="flex-1 border-2 border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-orange-400 resize-none" />
             <button type="button" onClick={() => patch({ admin_notes: notes })} disabled={busy} className="px-3 py-2 bg-slate-900 text-white text-xs font-bold rounded-xl hover:bg-slate-700 disabled:opacity-40">{isAr ? 'حفظ' : 'Save'}</button>
           </div>
+
+          {/* Mail about this request — with the buyer, and with any supplier or co-packer written to about it. */}
+          <div className="border-t border-slate-100 pt-4">
+            <MailThread
+              compact isAr={isAr} locale={locale}
+              contact={r.email || null}
+              refType="buyer_request" refId={r.id}
+              defaultSubject={`${requestRef(r.id)} — ${a.product}`}
+              onSent={() => { if ((a._status || 'new') === 'new') patch({ status: 'contacted' }) }}
+            />
+          </div>
         </div>
       )}
     </div>
@@ -145,6 +163,8 @@ export default function BuyerRequestsPage() {
     setLoading(false)
   }
   useEffect(() => { load() }, [])
+  const [openId, setOpenId] = useState<string | null>(null)
+  useEffect(() => { setOpenId(new URLSearchParams(window.location.search).get('open')) }, [])
   const counts = useMemo(() => Object.fromEntries(BR_STATUSES.map(s => [s.key, rows.filter(r => (r.answers._status || 'new') === s.key).length])), [rows])
   const list = status === 'all' ? rows : rows.filter(r => (r.answers._status || 'new') === status)
 
@@ -173,7 +193,7 @@ export default function BuyerRequestsPage() {
         <div className="space-y-2.5">
           {loading ? <div className="flex justify-center py-16"><Loader2 className="w-8 h-8 text-orange-400 animate-spin" /></div>
             : list.length === 0 ? <div className="bg-white border border-slate-200 rounded-2xl p-10 text-center text-sm text-slate-400">{isAr ? 'لا طلبات بعد.' : 'No requests yet.'}</div>
-            : list.map(r => <RequestCard key={r.id} r={r} isAr={isAr} onChanged={(id, answers) => setRows(prev => prev.map(x => (x.id === id ? { ...x, answers } : x)))} />)}
+            : list.map(r => <RequestCard key={r.id} r={r} isAr={isAr} focus={r.id === openId} onChanged={(id, answers) => setRows(prev => prev.map(x => (x.id === id ? { ...x, answers } : x)))} />)}
         </div>
       </div>
     </div>

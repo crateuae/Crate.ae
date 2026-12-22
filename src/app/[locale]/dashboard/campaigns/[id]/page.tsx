@@ -32,17 +32,22 @@ export default function CampaignDetailPage() {
   const [sending, setSending] = useState(false)
   const [sendMode, setSendMode] = useState<'new' | 'all' | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
+  // Recipients who wrote back after the campaign reached them (from the unified Mail).
+  const [replies, setReplies] = useState<Record<string, { count: number; last_at: string }>>({})
 
   const load = useCallback(async () => {
     setLoading(true)
     try {
-      const [cRes, sRes] = await Promise.all([
+      const [cRes, sRes, rRes] = await Promise.all([
         fetch('/api/admin/campaigns').then(r => r.json()),
         fetch(`/api/admin/campaigns/${id}/sends`).then(r => r.json()),
+        fetch(`/api/admin/mail?campaign=${encodeURIComponent(id)}`, { cache: 'no-store' })
+          .then(r => (r.ok ? r.json() : {})).catch(() => ({})) as Promise<{ replies?: Record<string, { count: number; last_at: string }> }>,
       ])
       const camp = (cRes.campaigns ?? []).find((c: Campaign) => c.id === id)
       setCampaign(camp ?? null)
       setSends(sRes.sends ?? [])
+      setReplies(rRes.replies ?? {})
     } finally { setLoading(false) }
   }, [id])
 
@@ -232,6 +237,11 @@ export default function CampaignDetailPage() {
             <Mail className="w-4 h-4 text-violet-500" />
             {isAr ? `سجل الإرسال (${sends.length})` : `Send Log (${sends.length})`}
           </h2>
+          {Object.keys(replies).length > 0 && (
+            <Link href={`/${locale}/dashboard/mail?f=all`} className="text-xs font-bold text-orange-600 hover:text-orange-700">
+              {isAr ? `${Object.keys(replies).length} ردّوا — فتح البريد` : `${Object.keys(replies).length} replied — open Mail`}
+            </Link>
+          )}
         </div>
         {sends.length === 0 ? (
           <div className="py-10 text-center text-xs text-slate-400">
@@ -246,6 +256,7 @@ export default function CampaignDetailPage() {
                   <th className="text-start px-4 py-2.5 font-bold text-slate-500">{isAr ? 'الاسم' : 'Name'}</th>
                   <th className="text-start px-4 py-2.5 font-bold text-slate-500">{isAr ? 'الحالة' : 'Status'}</th>
                   <th className="text-start px-4 py-2.5 font-bold text-slate-500">{isAr ? 'وقت الإرسال' : 'Sent At'}</th>
+                  <th className="text-start px-4 py-2.5 font-bold text-slate-500">{isAr ? 'الرد' : 'Reply'}</th>
                 </tr>
               </thead>
               <tbody>
@@ -260,6 +271,13 @@ export default function CampaignDetailPage() {
                     </td>
                     <td className="px-4 py-2.5 text-slate-400 whitespace-nowrap">
                       {new Date(s.created_at).toLocaleString(isAr ? 'ar-AE' : 'en-AE', { dateStyle: 'short', timeStyle: 'short' })}
+                    </td>
+                    <td className="px-4 py-2.5 whitespace-nowrap">
+                      {replies[s.email]
+                        ? <Link href={`/${locale}/dashboard/mail?f=all&c=${encodeURIComponent(s.email)}`} className="inline-flex items-center gap-1 text-orange-600 font-bold hover:underline">
+                            <Mail className="w-3 h-3" />{isAr ? `ردّ (${replies[s.email].count})` : `Replied (${replies[s.email].count})`}
+                          </Link>
+                        : <span className="text-slate-300">—</span>}
                     </td>
                   </tr>
                 ))}

@@ -4,8 +4,11 @@
  * WhatsApp or by email (added here by hand). Each offer: status pipeline, internal notes and
  * one-tap WhatsApp replies with the message already written (src/lib/supplier-offers/templates).
  */
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useParams } from 'next/navigation'
+import Link from 'next/link'
+import MailThread from '@/components/mail/MailThread'
+import { mailHref } from '@/lib/mail/model'
 import { Loader2, RefreshCw, ChevronDown, ChevronUp, MessageCircle, Copy, Check, Plus, AlertTriangle, Search, FileText, Send } from 'lucide-react'
 import {
   CATEGORIES, STATUSES, PAYMENT_TERMS, DOCUMENTS, INCOTERMS, PRICE_UNITS, CURRENCIES,
@@ -117,11 +120,16 @@ function AddOffer({ isAr, onAdded }: { isAr: boolean; onAdded: () => void }) {
   )
 }
 
-function OfferCard({ o, isAr, onChanged }: { o: Offer; isAr: boolean; onChanged: (id: string, answers: OfferAnswers) => void }) {
+function OfferCard({ o, isAr, onChanged, focus }: { o: Offer; isAr: boolean; onChanged: (id: string, answers: OfferAnswers) => void; focus?: boolean }) {
   const a = o.answers
   const [open, setOpen] = useState(false)
   const [notes, setNotes] = useState(a._admin_notes ?? '')
   const [busy, setBusy] = useState(false)
+  const [mailKey, setMailKey] = useState(0)
+  const box = useRef<HTMLDivElement>(null)
+  // Opened from a link (?open=<id>, e.g. from Mail): expand and bring it into view.
+  useEffect(() => { if (focus) { setOpen(true); box.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) } }, [focus])
+  const locale = isAr ? 'ar' : 'en'
   const ref = offerRef(o.id)
   const risky = PAYMENT_TERMS.find(p => p.key === a.payment_terms)?.risky
   const status = STATUSES.find(s => s.key === (a._status || 'new')) ?? STATUSES[0]
@@ -135,6 +143,7 @@ function OfferCard({ o, isAr, onChanged }: { o: Offer; isAr: boolean; onChanged:
     setBusy(false)
     if (r.ok && d.answers) onChanged(o.id, d.answers)
     else if (!r.ok) window.alert((isAr ? 'لم يتم: ' : 'Not done: ') + (d.error ?? r.status))
+    if (r.ok && body.action === 'email_docs') setMailKey(k => k + 1)
   }
   // Sending a reply moves the offer along the pipeline it belongs to.
   const NEXT: Partial<Record<string, string>> = { supplier_first: 'new', supplier_docs: 'docs_requested', supplier_verified: 'verified' }
@@ -146,7 +155,7 @@ function OfferCard({ o, isAr, onChanged }: { o: Offer; isAr: boolean; onChanged:
   }
 
   return (
-    <div className={`bg-white border-2 rounded-2xl shadow-sm ${a._status === 'new' || !a._status ? 'border-orange-200' : 'border-slate-200'}`}>
+    <div ref={box} className={`bg-white border-2 rounded-2xl shadow-sm scroll-mt-20 ${a._status === 'new' || !a._status ? 'border-orange-200' : 'border-slate-200'}`}>
       <button type="button" onClick={() => setOpen(v => !v)} className="w-full text-start px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-1.5">
         <span className="font-black text-slate-900 text-sm">{a.product}</span>
         <span className="text-xs text-slate-500">{a.origin} · {labelOf(CATEGORIES, a.category, isAr)}</span>
@@ -165,7 +174,7 @@ function OfferCard({ o, isAr, onChanged }: { o: Offer; isAr: boolean; onChanged:
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-xs">
             <div><span className="text-slate-400">{isAr ? 'المرجع:' : 'Ref:'}</span> <b dir="ltr">{ref}</b> · <span className="text-slate-400">{new Date(o.created_at).toLocaleString(isAr ? 'ar-AE' : 'en-AE', { dateStyle: 'medium', timeStyle: 'short' })}</span></div>
             <div><span className="text-slate-400">{isAr ? 'الشركة:' : 'Company:'}</span> <b>{o.company}</b>{o.name ? ` — ${o.name}` : ''}</div>
-            <div><span className="text-slate-400">{isAr ? 'واتساب:' : 'WhatsApp:'}</span> <span dir="ltr">{o.phone}</span>{o.email ? <> · <a href={`mailto:${o.email}`} className="text-blue-600" dir="ltr">{o.email}</a></> : null}</div>
+            <div><span className="text-slate-400">{isAr ? 'واتساب:' : 'WhatsApp:'}</span> <span dir="ltr">{o.phone}</span>{o.email ? <> · <Link href={mailHref(locale, o.email, { type: 'supplier_offer', id: o.id })} className="text-orange-600 hover:underline" dir="ltr">{o.email}</Link></> : null}</div>
             {a.grade && <div><span className="text-slate-400">{isAr ? 'المواصفات:' : 'Grade:'}</span> {a.grade}</div>}
             {a.packaging && <div><span className="text-slate-400">{isAr ? 'التعبئة:' : 'Packaging:'}</span> {a.packaging}</div>}
             {a.lead_time_days ? <div><span className="text-slate-400">{isAr ? 'التجهيز:' : 'Lead time:'}</span> {a.lead_time_days} {isAr ? 'يوماً' : 'days'}</div> : null}
@@ -223,6 +232,17 @@ function OfferCard({ o, isAr, onChanged }: { o: Offer; isAr: boolean; onChanged:
               <button type="button" onClick={() => patch({ admin_notes: notes })} disabled={busy} className="px-3 py-2 bg-slate-900 text-white text-xs font-bold rounded-xl hover:bg-slate-700 disabled:opacity-40">{isAr ? 'حفظ' : 'Save'}</button>
             </div>
           </div>
+
+          {/* Mail with this supplier — the documents request above appears here too. */}
+          <div className="border-t border-slate-100 pt-4">
+            <MailThread
+              compact isAr={isAr} locale={locale}
+              contact={o.email || null}
+              refType="supplier_offer" refId={o.id}
+              reloadKey={mailKey}
+              defaultSubject={`${ref} — ${a.product}`}
+            />
+          </div>
         </div>
       )}
     </div>
@@ -246,6 +266,8 @@ export default function SupplierOffersPage() {
     setLoading(false)
   }
   useEffect(() => { load() }, [])
+  const [openId, setOpenId] = useState<string | null>(null)
+  useEffect(() => { setOpenId(new URLSearchParams(window.location.search).get('open')) }, [])
 
   const counts = useMemo(() => Object.fromEntries(STATUSES.map(s => [s.key, offers.filter(o => (o.answers._status || 'new') === s.key).length])), [offers])
   const list = useMemo(() => {
@@ -305,7 +327,7 @@ export default function SupplierOffersPage() {
           ) : list.length === 0 ? (
             <div className="bg-white border border-slate-200 rounded-2xl p-10 text-center text-sm text-slate-400">{isAr ? 'لا توجد عروض بهذا التصفية.' : 'No offers match this filter.'}</div>
           ) : list.map(o => (
-            <OfferCard key={o.id} o={o} isAr={isAr} onChanged={(id, answers) => setOffers(prev => prev.map(x => (x.id === id ? { ...x, answers } : x)))} />
+            <OfferCard key={o.id} o={o} isAr={isAr} focus={o.id === openId} onChanged={(id, answers) => setOffers(prev => prev.map(x => (x.id === id ? { ...x, answers } : x)))} />
           ))}
         </div>
       </div>

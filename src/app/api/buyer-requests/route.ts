@@ -7,8 +7,8 @@
  * supplier's offer, or a buyer's details, stays the reviewer's decision.
  */
 import { NextRequest, NextResponse } from 'next/server'
-import { Resend } from 'resend'
 import { adminClient } from '@/lib/supabase/admin'
+import { sendMail } from '@/lib/email/send'
 import { notifyAdmin } from '@/lib/email/notify-admin'
 import { OFFER_TOOL, priceLine, offerRef, labelOf, CATEGORIES, PAYMENT_TERMS } from '@/lib/supplier-offers/model'
 import { rateLimit, rejectCrossOrigin, readJsonObject, badBody } from '@/lib/security/guard'
@@ -16,7 +16,6 @@ import { parseRequest, REQUEST_TOOL, requestRef, matchOffers, DELIVERY, SERVICES
 
 export const runtime = 'nodejs'
 
-const FROM = process.env.RESEND_FROM_EMAIL ?? 'uae@crate.ae'
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!))
 
 export async function POST(req: NextRequest) {
@@ -76,14 +75,14 @@ export async function POST(req: NextRequest) {
     const lines = ar
       ? [`شكراً لطلبك على Crate. رقم الطلب: ${ref}.`, `المنتج: ${a.product}${a.quantity ? ` · ${a.quantity} ${a.qty_unit}` : ''}.`, `نطابق طلبك مع عروض الموردين المتوفرة لدينا ونتواصل معك على واتساب أو البريد بالعروض المناسبة.`, `نصيحة: في الصفقة الأولى مع مورد جديد فضّل الاعتماد المستندي أو الدفع مقابل المستندات على التحويل المسبق، واطلب عينة وتحليلاً مخبرياً.`, `Crate — www.crate.ae`]
       : [`Thank you for your request on Crate. Reference: ${ref}.`, `Product: ${a.product}${a.quantity ? ` · ${a.quantity} ${a.qty_unit}` : ''}.`, `We match your request against the supplier offers we hold and contact you on WhatsApp or email with the ones that fit.`, `Tip: on a first deal with a new supplier, prefer a letter of credit or cash against documents to an advance transfer, and ask for a sample and a lab test.`, `Crate — www.crate.ae`]
-    try {
-      await new Resend(process.env.RESEND_API_KEY).emails.send({
-        from: `Crate <${FROM}>`, to: [r.email], replyTo: FROM,
-        subject: ar ? `استلمنا طلبك ${ref} — ${a.product}` : `Request ${ref} received — ${a.product}`,
-        html: `<div dir="${ar ? 'rtl' : 'ltr'}" style="font-family:Arial,sans-serif;font-size:14px;line-height:1.6;color:#1f2430">${lines.map(l => `<p style="margin:0 0 10px">${esc(l)}</p>`).join('')}</div>`,
-        text: lines.join('\n\n'),
-      })
-    } catch (e) { console.error('[buyer-requests] receipt:', e) }
+    const sent = await sendMail({
+      to: r.email,
+      subject: ar ? `استلمنا طلبك ${ref} — ${a.product}` : `Request ${ref} received — ${a.product}`,
+      html: `<div dir="${ar ? 'rtl' : 'ltr'}" style="font-family:Arial,sans-serif;font-size:14px;line-height:1.6;color:#1f2430">${lines.map(l => `<p style="margin:0 0 10px">${esc(l)}</p>`).join('')}</div>`,
+      text: lines.join('\n\n'),
+      kind: 'buyer_receipt', refType: 'buyer_request', refId: row.id,
+    })
+    if (!sent.ok) console.error('[buyer-requests] receipt:', sent.error)
   }
 
   return NextResponse.json({ ok: true, ref, matches: matches.length })

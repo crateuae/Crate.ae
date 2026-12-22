@@ -1,11 +1,11 @@
 /**
  * GET  /api/admin/basket-rfqs         → list all basket RFQ requests
  * PATCH /api/admin/basket-rfqs        → update status/notes for one request
- * POST /api/admin/basket-rfqs/reply   → send reply email to client
+ * POST /api/admin/basket-rfqs        → send reply email to client (logged in the unified Mail)
  */
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
-import { Resend } from 'resend'
+import { sendMail, DEFAULT_FROM as FROM } from '@/lib/email/send'
 
 function adminDb() {
   return createClient(
@@ -14,11 +14,6 @@ function adminDb() {
     { auth: { persistSession: false, autoRefreshToken: false } },
   )
 }
-
-function getResend() {
-  return new Resend(process.env.RESEND_API_KEY)
-}
-const FROM    = process.env.RESEND_FROM_EMAIL ?? 'uae@crate.ae'
 
 // ── GET ─────────────────────────────────────────────────────────────────────
 export async function GET(req: NextRequest) {
@@ -57,10 +52,11 @@ export async function POST(req: NextRequest) {
   const { id, to_email, to_name, subject, body, update_status } = await req.json()
   if (!to_email || !body) return NextResponse.json({ error: 'to_email and body required' }, { status: 400 })
 
-  const { error: emailErr } = await getResend().emails.send({
-    from: FROM,
+  const sent = await sendMail({
     to: to_email,
     subject: subject || 'متابعة طلبك — Crate.ae',
+    text: `${to_name ? `عزيزي ${to_name}،\n\n` : ''}${body}\n\nفريق Crate.ae · ${FROM}`,
+    kind: 'basket_reply', refType: id ? 'packaging' : null, refId: id ?? null,
     html: `
 <!DOCTYPE html><html dir="rtl" lang="ar">
 <head><meta charset="UTF-8"></head>
@@ -81,7 +77,7 @@ export async function POST(req: NextRequest) {
 </body></html>`,
   })
 
-  if (emailErr) return NextResponse.json({ error: String(emailErr) }, { status: 500 })
+  if (!sent.ok) return NextResponse.json({ error: sent.error }, { status: 500 })
 
   // Optionally update status after reply
   if (id && update_status) {

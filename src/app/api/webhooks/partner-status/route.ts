@@ -8,7 +8,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import crypto from 'node:crypto'
 import { adminClient } from '@/lib/supabase/admin'
-import { Resend } from 'resend'
+import { sendMail } from '@/lib/email/send'
 import { esc } from '@/lib/security/guard'
 
 export const runtime = 'nodejs'
@@ -54,20 +54,19 @@ export async function POST(req: NextRequest) {
   // Transactional buyer notification (best-effort).
   const msg = MSG[status]
   if (msg && order.buyer_email && process.env.RESEND_API_KEY) {
-    try {
-      await new Resend(process.env.RESEND_API_KEY).emails.send({
-        from: `Crate <${process.env.RESEND_FROM_EMAIL ?? 'uae@crate.ae'}>`,
-        to: [order.buyer_email],
-        subject: `تحديث طلب الملصقات ${afpRef} — Label order update`,
-        html: `<div dir="rtl" style="font-family:sans-serif;line-height:1.7;color:#1f2430">
+    const sent = await sendMail({
+      to: order.buyer_email,
+      subject: `تحديث طلب الملصقات ${afpRef} — Label order update`,
+      html: `<div dir="rtl" style="font-family:sans-serif;line-height:1.7;color:#1f2430">
           <p>${order.buyer_name ? `مرحباً ${esc(order.buyer_name)}،` : 'مرحباً،'}</p>
           <p>${msg.ar}</p>
           <p style="color:#888" dir="ltr">${msg.en}</p>
           <p>رقم الطلب / Ref: <b>${esc(afpRef)}</b></p>
           <hr><p style="color:#999;font-size:12px">Crate · uae@crate.ae</p>
         </div>`,
-      })
-    } catch (e) { console.error('[partner-status] buyer notify:', e) }
+      kind: 'order_update', refType: 'partner_order', refId: order.id,
+    })
+    if (!sent.ok) console.error('[partner-status] buyer notify:', sent.error)
   }
 
   return NextResponse.json({ ok: true, status })

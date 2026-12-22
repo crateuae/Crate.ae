@@ -9,11 +9,13 @@
  *
  * GET   ?section=all|trader|packaging|repack|basket  → normalized list + counts
  * PATCH { id, source, status?, admin_notes? }        → update the right table
- * POST  { id, source, to, subject, message }         → reply by email (Resend)
+ * PUT   { source, ... }                              → create a request by hand
+ *
+ * Replies by email go through the unified Mail (/api/admin/mail, ref rfq|packaging:<id>), so they
+ * are logged and shown in /dashboard/mail and in the request's own mail panel.
  */
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
-import { Resend } from 'resend'
 
 function db() {
   return createClient(
@@ -23,7 +25,6 @@ function db() {
   )
 }
 
-const FROM = process.env.RESEND_FROM_EMAIL ?? 'uae@crate.ae'
 
 export type ReqSource = 'trader' | 'packaging' | 'repack' | 'basket' | 'download'
 
@@ -174,27 +175,4 @@ export async function PUT(req: NextRequest) {
   }).select('id').single()
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
   return NextResponse.json({ ok: true, id: data.id })
-}
-
-// ── POST (reply by email) ────────────────────────────────────────────────────
-export async function POST(req: NextRequest) {
-  const { id, source, to, subject, message } = await req.json()
-  if (!to || !message) return NextResponse.json({ error: 'to and message required' }, { status: 400 })
-  if (!process.env.RESEND_API_KEY) return NextResponse.json({ error: 'email not configured' }, { status: 503 })
-
-  const resend = new Resend(process.env.RESEND_API_KEY)
-  const { error } = await resend.emails.send({
-    from: `Crate <${FROM}>`,
-    to: [to],
-    subject: subject || 'بخصوص طلبك عبر Crate',
-    html: `<div dir="rtl" style="font-family:sans-serif;line-height:1.8;color:#1e293b">${String(message).replace(/\n/g, '<br>')}</div>`,
-  })
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-
-  // Best-effort: mark as contacted + log the reply in admin_notes
-  if (id && source) {
-    const table = source === 'trader' || source === 'download' ? 'rfq_requests' : 'packaging_plans'
-    await db().from(table).update({ status: 'contacted' }).eq('id', id)
-  }
-  return NextResponse.json({ ok: true })
 }

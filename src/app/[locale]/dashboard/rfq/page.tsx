@@ -4,8 +4,9 @@ import { useState, useEffect, useCallback } from 'react'
 import { useParams } from 'next/navigation'
 import {
   Inbox, Store, Package, Repeat2, ShoppingBasket, Loader2, X, Plus,
-  Mail, Phone, Building2, FileText, Send, CheckCircle2, MessageSquare, Download,
+  Mail, Phone, Building2, FileText, CheckCircle2, MessageSquare, Download,
 } from 'lucide-react'
+import MailThread from '@/components/mail/MailThread'
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -62,6 +63,16 @@ export default function UnifiedRequestsPage() {
   }, [])
 
   useEffect(() => { load(tab) }, [tab, load])
+
+  // ?open=<id> (links from Mail and elsewhere) opens that request once the list is loaded.
+  const [openId, setOpenId] = useState<string | null>(null)
+  useEffect(() => { setOpenId(new URLSearchParams(window.location.search).get('open')) }, [])
+  useEffect(() => {
+    if (!openId || loading) return
+    const hit = items.find(x => x.id === openId)
+    if (hit) setSel(hit)
+    setOpenId(null)
+  }, [openId, loading, items])
 
   async function patch(r: Req, body: { status?: string; admin_notes?: string }) {
     await fetch('/api/admin/requests', {
@@ -143,7 +154,7 @@ export default function UnifiedRequestsPage() {
         </div>
 
         {/* Detail */}
-        {sel && <DetailPanel r={sel} isAr={isAr} onClose={() => setSel(null)} onPatch={patch} />}
+        {sel && <DetailPanel r={sel} isAr={isAr} locale={String(locale ?? 'ar')} onClose={() => setSel(null)} onPatch={patch} />}
       </div>
 
       {creating && <CreateModal isAr={isAr} onClose={() => setCreating(false)} onDone={() => { setCreating(false); load(tab) }} />}
@@ -153,33 +164,17 @@ export default function UnifiedRequestsPage() {
 
 // ─── Detail panel ────────────────────────────────────────────────────────────
 
-function DetailPanel({ r, isAr, onClose, onPatch }: {
-  r: Req; isAr: boolean; onClose: () => void; onPatch: (r: Req, b: { status?: string; admin_notes?: string }) => Promise<void>
+function DetailPanel({ r, isAr, locale, onClose, onPatch }: {
+  r: Req; isAr: boolean; locale: string; onClose: () => void; onPatch: (r: Req, b: { status?: string; admin_notes?: string }) => Promise<void>
 }) {
   const [notes, setNotes] = useState(r.admin_notes ?? '')
-  const [reply, setReply] = useState('')
-  const [subject, setSubject] = useState('')
-  const [sending, setSending] = useState(false)
-  const [sent, setSent] = useState(false)
   const [saving, setSaving] = useState(false)
   const m = sectionMeta(r.source)
 
-  useEffect(() => { setNotes(r.admin_notes ?? ''); setReply(''); setSubject(''); setSent(false) }, [r.id, r.admin_notes])
-
-  async function sendReply() {
-    if (!r.email || !reply.trim()) return
-    setSending(true)
-    try {
-      const res = await fetch('/api/admin/requests', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: r.id, source: r.source, to: r.email, subject, message: reply }),
-      })
-      if (res.ok) { setSent(true); onPatch(r, { status: 'contacted' }) }
-    } finally { setSending(false) }
-  }
+  useEffect(() => { setNotes(r.admin_notes ?? '') }, [r.id, r.admin_notes])
 
   return (
-    <div className="w-80 flex-shrink-0 bg-white border border-slate-200 rounded-2xl p-5 self-start sticky top-4">
+    <div className="w-96 flex-shrink-0 bg-white border border-slate-200 rounded-2xl p-5 self-start sticky top-4 max-h-[calc(100vh-90px)] overflow-y-auto">
       <div className="flex items-start justify-between mb-3">
         <div className="flex items-center gap-2">
           <m.Icon className={`w-4 h-4 ${m.color.split(' ')[0]}`} />
@@ -223,26 +218,18 @@ function DetailPanel({ r, isAr, onClose, onPatch }: {
         {saving ? <Loader2 className="w-3 h-3 animate-spin" /> : <CheckCircle2 className="w-3 h-3" />}{isAr ? 'حفظ الملاحظة' : 'Save note'}
       </button>
 
-      {/* Reply by email */}
-      {r.email && (
-        <div className="mt-4 pt-4 border-t border-slate-100">
-          <p className="text-[10px] text-slate-400 mb-1.5 font-bold">{isAr ? `ردّ على ${r.email}` : `Reply to ${r.email}`}</p>
-          {sent ? (
-            <div className="text-xs text-emerald-600 flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4" />{isAr ? 'أُرسل الرد' : 'Reply sent'}</div>
-          ) : (
-            <>
-              <input value={subject} onChange={e => setSubject(e.target.value)} placeholder={isAr ? 'الموضوع' : 'Subject'}
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs mb-2 focus:outline-none focus:ring-2 focus:ring-slate-300" />
-              <textarea value={reply} onChange={e => setReply(e.target.value)} rows={3} placeholder={isAr ? 'اكتب ردّك…' : 'Write your reply…'}
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-slate-300 resize-none" />
-              <button disabled={sending || !reply.trim()} onClick={sendReply}
-                className="mt-2 w-full py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 disabled:opacity-50 flex items-center justify-center gap-1.5">
-                {sending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}{isAr ? 'إرسال عبر Resend' : 'Send via Resend'}
-              </button>
-            </>
-          )}
-        </div>
-      )}
+      {/* Mail — the same conversation as in /dashboard/mail; a reply moves a new request to "contacted". */}
+      <div className="mt-4 pt-4 border-t border-slate-100">
+        <MailThread
+          key={r.id}
+          compact isAr={isAr} locale={locale}
+          contact={r.email}
+          refType={r.source === 'trader' || r.source === 'download' ? 'rfq' : 'packaging'}
+          refId={r.id}
+          defaultSubject={`${isAr ? 'بخصوص طلبك' : 'About your request'}: ${r.title}`}
+          onSent={() => { if (r.status === 'new') onPatch(r, { status: 'contacted' }) }}
+        />
+      </div>
     </div>
   )
 }

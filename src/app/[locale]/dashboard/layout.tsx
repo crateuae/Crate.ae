@@ -1,11 +1,12 @@
 'use client'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect } from 'react'
-import { Boxes, FolderTree, Package, ShieldCheck, LayoutDashboard, ArrowRight, LogOut, Store, LineChart, Activity, FileText, Megaphone, Telescope, UserCheck, Network, Handshake, PackageOpen, ShoppingCart } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Boxes, FolderTree, Package, ShieldCheck, LayoutDashboard, ArrowRight, LogOut, Store, LineChart, Activity, FileText, Megaphone, Telescope, UserCheck, Network, Handshake, PackageOpen, ShoppingCart, Mail } from 'lucide-react'
 
 const SIDEBAR_ITEMS = [
   { href: '/dashboard', icon: LayoutDashboard, label_ar: 'نظرة عامة', label_en: 'Overview', exact: true },
+  { href: '/dashboard/mail', icon: Mail, label_ar: 'البريد', label_en: 'Mail' },
   { href: '/dashboard/crm', icon: Network, label_ar: 'CRM الموحّد', label_en: 'Unified CRM' },
   { href: '/dashboard/organism', icon: Activity, label_ar: 'حالة الكائن', label_en: 'Organism' },
   { href: '/dashboard/rfq', icon: FileText, label_ar: 'صندوق الطلبات', label_en: 'Requests Inbox' },
@@ -29,6 +30,16 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const isAr = locale === 'ar'
   // Only the admin reaches the dashboard: from now on this browser is not counted as a visitor.
   useEffect(() => { try { localStorage.setItem('crate_owner', '1') } catch { /* storage blocked */ } }, [])
+  // Unread mail badge — refreshed on navigation and every 2 minutes while the dashboard is open.
+  const [unread, setUnread] = useState<number | null>(null)
+  useEffect(() => {
+    let live = true
+    const load = () => fetch('/api/admin/mail?summary=1', { cache: 'no-store' })
+      .then(r => (r.ok ? r.json() : null)).then(j => { if (live && j) setUnread(typeof j.unread === 'number' ? j.unread : null) }).catch(() => {})
+    load()
+    const t = setInterval(load, 120_000)
+    return () => { live = false; clearInterval(t) }
+  }, [pathname])
 
   return (
     <div className="min-h-screen bg-gray-50 flex">
@@ -52,7 +63,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 }`}>
                 <item.icon className="w-4 h-4 flex-shrink-0" />
                 {isAr ? item.label_ar : item.label_en}
-                {active && <ArrowRight className={`w-3.5 h-3.5 ms-auto ${isAr ? 'rotate-180' : ''}`} />}
+                {item.href === '/dashboard/mail' && !!unread && (
+                  <span className="ms-auto min-w-5 h-5 px-1.5 rounded-full bg-orange-500 text-white text-[10px] font-bold flex items-center justify-center">{unread > 99 ? '99+' : unread}</span>
+                )}
+                {active && !(item.href === '/dashboard/mail' && unread) && <ArrowRight className={`w-3.5 h-3.5 ms-auto ${isAr ? 'rotate-180' : ''}`} />}
               </Link>
             )
           })}
