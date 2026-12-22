@@ -15,12 +15,12 @@ export default function LabelGenerator({ isAr, data }: { isAr: boolean; data: La
     cta: 'أنشئ ملصقاً مطابقاً', hint: 'ولّد فن ملصق جاهز للطباعة بأقسام UAE.S الإلزامية — مجاناً',
     title: 'ملصق مطابق (UAE.S 9:2019)', sub: 'الحقول الناقصة تظهر بالأحمر — أكملها قبل الطباعة.',
     svg: 'تنزيل SVG', png: 'تنزيل PNG', close: 'إغلاق',
-    full: 'ملصق كامل', cond1: 'يلزمه اعتماد مسبق من الجهة', cond2: 'يُلصق قبل التصدير، لا عند الوصول إلى الإمارات', cond3: 'لا تُكتب عليه التواريخ: تبقى مطبوعة على العبوة الأصلية', condH: 'قبل أن تطبعه', sticker: 'ملصق عربي إضافي', stickerSub: 'الحقول العربية فقط، بلا تواريخ (تبقى على العبوة الأصلية). يلزمه اعتماد مسبق ويُلصق قبل التصدير. لا نترجم عنك: الناقص بالأحمر.',
+    full: 'ملصق كامل', cond1: 'يلزمه اعتماد مسبق من الجهة', cond2: 'يُلصق قبل التصدير، لا عند الوصول إلى الإمارات', cond3: 'لا تُكتب عليه التواريخ: تبقى مطبوعة على العبوة الأصلية', condH: 'قبل أن تطبعه', route: 'اعرف جهة تسجيل منتجك وإمارتك', sticker: 'ملصق عربي إضافي', stickerSub: 'الحقول العربية فقط، بلا تواريخ (تبقى على العبوة الأصلية). يلزمه اعتماد مسبق ويُلصق قبل التصدير. لا نترجم عنك: الناقص بالأحمر.',
   } : {
     cta: 'Generate a compliant label', hint: 'Produce print-ready label artwork with the mandatory UAE.S sections — free',
     title: 'Compliant label (UAE.S 9:2019)', sub: 'Missing fields show in red — complete them before printing.',
     svg: 'Download SVG', png: 'Download PNG', close: 'Close',
-    full: 'Full label', cond1: 'It needs prior approval from the authority', cond2: 'It is applied before export, not on arrival in the UAE', cond3: 'Dates are not written on it: they stay printed on the original pack', condH: 'Before you print it', sticker: 'Arabic add-on sticker', stickerSub: 'Arabic fields only, no dates (they stay on the original pack). Needs prior approval and is applied before export. We do not translate for you: missing fields show in red.',
+    full: 'Full label', cond1: 'It needs prior approval from the authority', cond2: 'It is applied before export, not on arrival in the UAE', cond3: 'Dates are not written on it: they stay printed on the original pack', condH: 'Before you print it', route: 'Find out which authority registers your product', sticker: 'Arabic add-on sticker', stickerSub: 'Arabic fields only, no dates (they stay on the original pack). Needs prior approval and is applied before export. We do not translate for you: missing fields show in red.',
   }
   return (
     <>
@@ -103,6 +103,7 @@ function LabelModal({ isAr, t, data, onClose }: { isAr: boolean; t: Record<strin
               <ul className="mt-1.5 list-disc space-y-1 ps-5">
                 <li>{t.cond1}</li><li>{t.cond2}</li><li>{t.cond3}</li>
               </ul>
+              <a href={`/${isAr ? 'ar' : 'en'}/tools/product-registration-uae`} className="mt-2.5 inline-block font-semibold text-orange-700 underline underline-offset-2 hover:text-orange-800">{t.route}</a>
             </div>
           )}
           {/* A print file is a fixed drawing: on a phone it scrolls sideways at a readable size
