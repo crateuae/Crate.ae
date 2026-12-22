@@ -111,13 +111,13 @@ export default function DashboardCategories() {
   )
 
   return (
-    <div className="px-8 py-8" dir={isAr ? 'rtl' : 'ltr'}>
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-2xl font-black text-gray-900 tracking-tight">{isAr ? 'تصنيفات المنتجات' : 'Product categories'}</h1>
+    <div className="p-4 sm:p-6 lg:p-8 min-w-0" dir={isAr ? 'rtl' : 'ltr'}>
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-2xl font-black text-gray-900 tracking-tight break-words">{isAr ? 'تصنيفات المنتجات' : 'Product categories'}</h1>
           <p className="text-gray-400 text-sm mt-0.5">{categories.length} {isAr ? 'تصنيف رئيسي' : 'main categories'} · {categories.reduce((a, c) => a + c.product_subcategories.length, 0)} {isAr ? 'فرعي' : 'subcategories'}</p>
         </div>
-        <button onClick={openAddMain} className="flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white font-bold px-4 py-2.5 rounded-xl transition-colors shadow-sm text-sm">
+        <button onClick={openAddMain} className="shrink-0 flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white font-bold px-4 py-2.5 rounded-xl transition-colors shadow-sm text-sm">
           <Plus className="w-4 h-4" /> {isAr ? 'تصنيف جديد' : 'New category'}
         </button>
       </div>
@@ -125,18 +125,18 @@ export default function DashboardCategories() {
       <div className="space-y-2">
         {categories.map(cat => (
           <div key={cat.id} className={`bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm ${!cat.is_active ? 'opacity-60' : ''}`}>
-            <div className="flex items-center gap-3 px-5 py-4">
-              <button onClick={() => toggle(cat.id)} className="text-gray-400 hover:text-gray-700">
-                {expanded.has(cat.id) ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+            <div className="flex flex-wrap items-center gap-3 px-4 sm:px-5 py-4">
+              <button onClick={() => toggle(cat.id)} className="shrink-0 text-gray-400 hover:text-gray-700">
+                {expanded.has(cat.id) ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4 rtl:rotate-180" />}
               </button>
-              <span className="text-xl">{cat.icon}</span>
-              <div className="flex-1">
-                <div className="font-bold text-gray-900">{isAr ? cat.name_ar : (cat.name_en || cat.name_ar)}</div>
-                <div className="text-xs text-gray-400">{isAr ? cat.name_en : cat.name_ar} · {cat.product_subcategories.length} {isAr ? 'تصنيف فرعي' : 'subcategories'}</div>
+              <span className="shrink-0 text-xl">{cat.icon}</span>
+              <div className="flex-1 min-w-[9rem]">
+                <div className="font-bold text-gray-900 break-words">{isAr ? cat.name_ar : (cat.name_en || cat.name_ar)}</div>
+                <div className="text-xs text-gray-400 break-words">{isAr ? cat.name_en : cat.name_ar} · {cat.product_subcategories.length} {isAr ? 'تصنيف فرعي' : 'subcategories'}</div>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 ms-auto shrink-0">
                 <button onClick={() => handleToggle(cat.id, cat.is_active)}
-                  className={`flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full ${cat.is_active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
+                  className={`flex items-center gap-1 whitespace-nowrap text-xs font-semibold px-2.5 py-1 rounded-full ${cat.is_active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
                   {cat.is_active ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
                   {cat.is_active ? (isAr ? 'نشط' : 'Active') : (isAr ? 'مخفي' : 'Hidden')}
                 </button>
@@ -147,17 +147,17 @@ export default function DashboardCategories() {
             </div>
 
             {expanded.has(cat.id) && (
-              <div className="border-t border-gray-100 bg-gray-50 px-5 py-3">
+              <div className="border-t border-gray-100 bg-gray-50 px-3 sm:px-5 py-3">
                 <div className="space-y-1 mb-3">
                   {cat.product_subcategories.map(sub => (
-                    <div key={sub.id} className="flex items-center gap-3 bg-white border border-gray-100 rounded-xl px-4 py-2.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-orange-400" />
-                      <div className="flex-1">
+                    <div key={sub.id} className="flex items-center gap-3 bg-white border border-gray-100 rounded-xl px-3 sm:px-4 py-2.5">
+                      <span className="shrink-0 w-1.5 h-1.5 rounded-full bg-orange-400" />
+                      <div className="flex-1 min-w-0 break-words">
                         <span className="text-sm font-medium text-gray-800">{isAr ? sub.name_ar : (sub.name_en || sub.name_ar)}</span>
                         <span className="text-xs text-gray-400 mx-2">·</span>
                         <span className="text-xs text-gray-400">{isAr ? sub.name_en : sub.name_ar}</span>
                       </div>
-                      <div className="flex gap-1">
+                      <div className="flex gap-1 shrink-0">
                         <button onClick={() => openEditSub(cat.id, sub)} className="text-gray-400 hover:text-orange-500 p-1 rounded-lg hover:bg-orange-50">
                           <Edit2 className="w-3.5 h-3.5" />
                         </button>
@@ -177,7 +177,7 @@ export default function DashboardCategories() {
           </div>
         ))}
         {categories.length === 0 && (
-          <div className="bg-white border border-dashed border-gray-200 rounded-2xl p-12 text-center">
+          <div className="bg-white border border-dashed border-gray-200 rounded-2xl p-8 sm:p-12 text-center">
             <p className="text-gray-400">{isAr ? 'لا توجد تصنيفات — اضغط "تصنيف جديد"' : 'No categories yet — click "New category"'}</p>
           </div>
         )}
@@ -185,23 +185,23 @@ export default function DashboardCategories() {
 
       {/* Modal */}
       {modalMode && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" onClick={e => e.target === e.currentTarget && setModalMode(null)}>
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md">
-            <div className="border-b border-gray-100 px-6 py-4 flex items-center justify-between">
-              <h2 className="text-lg font-black text-gray-900">
+        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-3 sm:p-4" onClick={e => e.target === e.currentTarget && setModalMode(null)}>
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto">
+            <div className="sticky top-0 z-10 bg-white border-b border-gray-100 px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
+              <h2 className="text-lg font-black text-gray-900 min-w-0 break-words">
                 {modalMode === 'add-main' && (isAr ? 'تصنيف رئيسي جديد' : 'New main category')}
                 {modalMode === 'edit-main' && (isAr ? 'تعديل التصنيف' : 'Edit category')}
                 {modalMode === 'add-sub' && (isAr ? 'تصنيف فرعي جديد' : 'New subcategory')}
                 {modalMode === 'edit-sub' && (isAr ? 'تعديل الفرعي' : 'Edit subcategory')}
               </h2>
-              <button onClick={() => setModalMode(null)}><X className="w-5 h-5 text-gray-400" /></button>
+              <button onClick={() => setModalMode(null)} className="shrink-0"><X className="w-5 h-5 text-gray-400" /></button>
             </div>
-            <div className="px-6 py-5 space-y-4">
+            <div className="px-4 sm:px-6 py-5 space-y-4">
               {(modalMode === 'add-main' || modalMode === 'edit-main') ? (
                 <>
                   <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 bg-orange-50 rounded-xl flex items-center justify-center text-2xl">{form.icon}</div>
-                    <div className="flex-1">
+                    <div className="shrink-0 w-12 h-12 bg-orange-50 rounded-xl flex items-center justify-center text-2xl">{form.icon}</div>
+                    <div className="flex-1 min-w-0">
                       <label className="block text-xs font-bold text-gray-500 mb-1.5">{isAr ? 'الأيقونة (Emoji)' : 'Icon (emoji)'}</label>
                       <input value={form.icon} onChange={e => setForm(p => ({ ...p, icon: e.target.value }))} className={`w-20 ${inputCls}`} />
                     </div>

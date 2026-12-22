@@ -26,7 +26,7 @@ function Field({ label, value, onChange, type = 'text', dir }: { label: string; 
 }
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-3">
+    <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-3 min-w-0">
       <h3 className="font-bold text-slate-700 text-sm">{title}</h3>{children}
     </div>
   )
@@ -34,7 +34,7 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
 function Toggle({ on, onClick, icon, label }: { on: boolean; onClick: () => void; icon: React.ReactNode; label: string }) {
   return (
     <label className="flex items-center gap-2 cursor-pointer select-none" onClick={onClick}>
-      <span className={`w-10 h-5 rounded-full transition-colors relative ${on ? 'bg-emerald-500' : 'bg-slate-200'}`}>
+      <span className={`w-10 h-5 shrink-0 rounded-full transition-colors relative ${on ? 'bg-emerald-500' : 'bg-slate-200'}`}>
         <span className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-all ${on ? 'start-5' : 'start-0.5'}`} />
       </span>
       <span className="text-sm font-semibold text-slate-700 inline-flex items-center gap-1">{icon}{label}</span>
@@ -122,17 +122,17 @@ export default function PartnerDetailPage() {
   if (!d) return <div className="p-20 flex justify-center text-slate-400"><Loader2 className="w-6 h-6 animate-spin" /></div>
 
   return (
-    <div className="p-6 max-w-5xl mx-auto space-y-5" dir={isAr ? 'rtl' : 'ltr'}>
-      <div className="flex items-center justify-between gap-4 flex-wrap">
-        <div>
+    <div className="p-4 sm:p-6 max-w-5xl mx-auto space-y-5 min-w-0" dir={isAr ? 'rtl' : 'ltr'}>
+      <div className="flex items-center justify-between gap-3 sm:gap-4 flex-wrap">
+        <div className="min-w-0">
           <Link href={`/${locale}/dashboard/partners`} className="text-xs text-slate-400 hover:text-orange-500 inline-flex items-center gap-1">
             <ArrowLeft className={`w-3.5 h-3.5 ${isAr ? 'rotate-180' : ''}`} />{T.back}
           </Link>
-          <h1 className="text-2xl font-black text-slate-900 mt-1 flex items-center gap-2">
-            {d.partner.is_fulfillment && <Truck className="w-5 h-5 text-orange-500" />}{d.partner.name_en}
+          <h1 className="text-xl sm:text-2xl font-black text-slate-900 mt-1 flex items-center gap-2">
+            {d.partner.is_fulfillment && <Truck className="w-5 h-5 text-orange-500 shrink-0" />}<span className="min-w-0 break-words">{d.partner.name_en}</span>
           </h1>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {d.partner.public_published && d.partner.slug && (
             <a href={`/${locale}/partners/${d.partner.slug}`} target="_blank" rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-xl border border-slate-200 text-sm px-4 py-2.5 text-slate-600 hover:bg-slate-50">
@@ -147,30 +147,30 @@ export default function PartnerDetailPage() {
       </div>
       {err && <p className="text-sm text-red-500">{err}</p>}
 
-      <div className="grid lg:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
         <Card title={T.identity}>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field label={T.nameEn} value={form.name_en} onChange={v => upd('name_en', v)} />
             <Field label={T.nameAr} value={form.name_ar} onChange={v => upd('name_ar', v)} dir="rtl" />
           </div>
           <Field label={T.slug} value={form.slug} onChange={v => upd('slug', v)} dir="ltr" />
         </Card>
         <Card title={T.legal}>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field label={T.licNo} value={form.trade_license_no} onChange={v => upd('trade_license_no', v)} dir="ltr" />
             <Field label={T.licType} value={form.trade_license_type} onChange={v => upd('trade_license_type', v)} />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field label={T.licExp} value={form.trade_license_expiry} onChange={v => upd('trade_license_expiry', v)} type="date" />
             <Field label={T.trn} value={form.trn} onChange={v => upd('trn', v)} dir="ltr" />
           </div>
         </Card>
         <Card title={T.contact}>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field label={T.phone} value={form.phone} onChange={v => upd('phone', v)} dir="ltr" />
             <Field label={T.email} value={form.email} onChange={v => upd('email', v)} dir="ltr" />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field label={T.website} value={form.website} onChange={v => upd('website', v)} dir="ltr" />
             <Field label={T.emirate} value={form.emirate} onChange={v => upd('emirate', v)} />
           </div>
@@ -184,7 +184,7 @@ export default function PartnerDetailPage() {
       </div>
 
       <Card title={T.relationship}>
-        <div className="grid sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="space-y-1">
             <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wide block">{T.status}</label>
             <select value={form.status ?? 'active'} onChange={e => upd('status', e.target.value)} className={INP}>
@@ -206,7 +206,7 @@ export default function PartnerDetailPage() {
       </Card>
 
       {d.partner.is_fulfillment && (
-        <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
+        <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <h3 className="font-bold text-slate-700 text-sm flex items-center gap-2"><Package className="w-4 h-4 text-orange-500" />{T.orders}</h3>
             <button onClick={refresh} disabled={refreshing} className="inline-flex items-center gap-2 text-xs rounded-xl border border-slate-200 px-3 py-1.5 text-slate-600 hover:bg-slate-50 disabled:opacity-60">
@@ -214,15 +214,15 @@ export default function PartnerDetailPage() {
             </button>
           </div>
           {d.summary && (
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3">
               {[
                 { icon: ListChecks, label: T.count, v: d.summary.count.toLocaleString(), c: 'text-slate-700' },
                 { icon: Package, label: T.value, v: `${money(d.summary.total_aed)} ${T.aed}`, c: 'text-blue-600' },
                 { icon: Coins, label: T.comm, v: `${money(d.summary.commission_aed)} ${T.aed}`, c: 'text-emerald-600' },
               ].map((c, i) => (
-                <div key={i} className="bg-slate-50 rounded-xl p-3">
+                <div key={i} className="bg-slate-50 rounded-xl p-3 min-w-0">
                   <c.icon className={`w-4 h-4 ${c.c}`} />
-                  <div className="text-lg font-black text-slate-900 mt-1 tabular-nums">{c.v}</div>
+                  <div className="text-lg font-black text-slate-900 mt-1 tabular-nums break-words">{c.v}</div>
                   <div className="text-[10px] text-slate-400">{c.label}</div>
                 </div>
               ))}
@@ -233,7 +233,7 @@ export default function PartnerDetailPage() {
             <div className="border border-slate-100 rounded-xl overflow-hidden">
               <div className="bg-slate-50 px-3 py-2 text-[11px] font-bold text-slate-500">{isAr ? 'التسوية الشهرية — العمولة المستحقّة لك' : 'Monthly settlement — commission owed to you'}</div>
               <div className="overflow-x-auto">
-                <table className="w-full text-xs">
+                <table className="w-full min-w-[420px] text-xs">
                   <thead><tr className="text-slate-400 text-[10px] uppercase">
                     <th className="text-start px-3 py-1.5 font-bold">{isAr ? 'الشهر' : 'Month'}</th>
                     <th className="text-center px-3 py-1.5 font-bold">{isAr ? 'طلبات' : 'Orders'}</th>
@@ -246,7 +246,7 @@ export default function PartnerDetailPage() {
                         <td className="px-3 py-1.5 font-mono text-slate-700 whitespace-nowrap">{m.month}</td>
                         <td className="px-3 py-1.5 text-center tabular-nums text-slate-500">{m.count}</td>
                         <td className="px-3 py-1.5 text-end tabular-nums text-slate-600">{money(m.total_aed)}</td>
-                        <td className="px-3 py-1.5 text-end tabular-nums text-emerald-600 font-semibold">{money(m.commission_aed)} {T.aed}</td>
+                        <td className="px-3 py-1.5 text-end tabular-nums text-emerald-600 font-semibold whitespace-nowrap">{money(m.commission_aed)} {T.aed}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -257,7 +257,7 @@ export default function PartnerDetailPage() {
 
           {!d.orders.length ? <p className="text-sm text-slate-400 py-4 text-center">{T.none}</p> : (
             <div className="overflow-x-auto">
-              <table className="w-full text-xs">
+              <table className="w-full min-w-[720px] text-xs [&_th]:px-2 [&_td]:px-2">
                 <thead><tr className="text-slate-400 text-[10px] uppercase">
                   <th className="text-start pb-2 font-bold">{T.ref}</th><th className="text-start pb-2 font-bold">{T.buyer}</th>
                   <th className="text-start pb-2 font-bold">{T.product}</th><th className="text-center pb-2 font-bold">{T.qty}</th>

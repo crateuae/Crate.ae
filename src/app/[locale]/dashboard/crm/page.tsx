@@ -33,18 +33,18 @@ export default function CrmPage() {
   ]
 
   return (
-    <div className="p-6 max-w-6xl mx-auto space-y-5" dir={isAr ? 'rtl' : 'ltr'}>
-      <div>
-        <h1 className="text-2xl font-black text-slate-900 flex items-center gap-2"><Activity className="w-6 h-6 text-orange-500" />{isAr ? 'CRM الموحّد' : 'Unified CRM'}</h1>
-        <p className="text-sm text-slate-400 mt-1">
+    <div className="p-4 sm:p-6 max-w-6xl mx-auto space-y-5 min-w-0" dir={isAr ? 'rtl' : 'ltr'}>
+      <div className="min-w-0">
+        <h1 className="text-xl sm:text-2xl font-black text-slate-900 flex items-center gap-2"><Activity className="w-6 h-6 text-orange-500 shrink-0" />{isAr ? 'CRM الموحّد' : 'Unified CRM'}</h1>
+        <p className="text-sm text-slate-400 mt-1 break-words">
           {isAr ? 'كل جهات الاتصال في مكان واحد — المصادر والموافقات والموردون، والاستيراد والمراجعة.' : 'Every contact in one place — sources, consent and suppliers, plus import and review.'}
         </p>
       </div>
 
-      <div className="flex gap-1 border-b border-slate-200">
+      <div className="flex gap-1 border-b border-slate-200 overflow-x-auto">
         {TABS.map(t => (
           <button key={t.key} type="button" onClick={() => pick(t.key)}
-            className={`inline-flex items-center gap-1.5 px-4 py-2.5 text-sm -mb-px border-b-2 transition-colors ${tab === t.key ? 'border-orange-500 text-orange-600 font-semibold' : 'border-transparent text-slate-500 hover:text-slate-800'}`}>
+            className={`inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap px-3 sm:px-4 py-2.5 text-sm -mb-px border-b-2 transition-colors ${tab === t.key ? 'border-orange-500 text-orange-600 font-semibold' : 'border-transparent text-slate-500 hover:text-slate-800'}`}>
             <t.icon className="w-4 h-4" />{isAr ? t.ar : t.en}
           </button>
         ))}

@@ -157,11 +157,11 @@ export default function UnifiedProductEditor({ isAr }: { isAr: boolean }) {
   // Editor open
   if (editor.product) {
     return (
-      <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-        <div className="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+      <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-3 sm:p-4">
+        <div className="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto overflow-x-hidden">
           {/* Header */}
-          <div className="sticky top-0 bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
-            <div>
+          <div className="sticky top-0 z-10 bg-white border-b border-gray-200 px-4 sm:px-6 py-4 flex items-start justify-between gap-3">
+            <div className="min-w-0">
               <h2 className="text-lg font-black text-gray-900">
                 {editor.product.id ? isAr ? 'تحرير المنتج' : 'Edit Product' : isAr ? 'منتج جديد' : 'New Product'}
               </h2>
@@ -169,17 +169,17 @@ export default function UnifiedProductEditor({ isAr }: { isAr: boolean }) {
                 <p className="text-xs text-amber-600 mt-1">🤖 {isAr ? 'من الكائن — أكمل البيانات' : 'From organism — complete data'}</p>
               )}
             </div>
-            <button onClick={closeEditor} className="text-gray-400 hover:text-gray-600">
+            <button onClick={closeEditor} className="shrink-0 text-gray-400 hover:text-gray-600">
               <X className="w-5 h-5" />
             </button>
           </div>
 
           {/* Tabs */}
-          <div className="flex border-b border-gray-200">
+          <div className="flex border-b border-gray-200 overflow-x-auto">
             {(['data', 'content', 'analytics', 'preview'] as const).map(t => (
               <button key={t}
                 onClick={() => setEditor(prev => ({ ...prev, tab: t }))}
-                className={`flex-1 px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
+                className={`flex-1 shrink-0 whitespace-nowrap px-3 sm:px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
                   editor.tab === t
                     ? 'text-blue-600 border-blue-600'
                     : 'text-gray-500 border-transparent hover:text-gray-700'
@@ -193,13 +193,13 @@ export default function UnifiedProductEditor({ isAr }: { isAr: boolean }) {
           </div>
 
           {/* Tab Content */}
-          <div className="p-6 space-y-4">
+          <div className="p-4 sm:p-6 space-y-4">
             {/* Validation Errors */}
             {editor.validationErrors.length > 0 && (
               <div className="bg-red-50 border border-red-200 rounded-lg p-3">
                 {editor.validationErrors.map((err, i) => (
-                  <p key={i} className="text-xs text-red-700 flex items-center gap-2">
-                    <AlertCircle className="w-3 h-3" /> {err}
+                  <p key={i} className="text-xs text-red-700 flex items-center gap-2 break-words">
+                    <AlertCircle className="w-3 h-3 shrink-0" /> {err}
                   </p>
                 ))}
               </div>
@@ -208,7 +208,7 @@ export default function UnifiedProductEditor({ isAr }: { isAr: boolean }) {
             {/* TAB: Commerce Data */}
             {editor.tab === 'data' && (
               <div className="space-y-3">
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="text-xs font-bold text-gray-700 block mb-1">{isAr ? 'الاسم EN' : 'Name EN'}</label>
                     <input type="text" value={editor.product.name_en || ''} onChange={e => setEditor(prev => ({ ...prev, product: { ...prev.product!, name_en: e.target.value }, isDirty: true }))}
@@ -221,7 +221,7 @@ export default function UnifiedProductEditor({ isAr }: { isAr: boolean }) {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="text-xs font-bold text-gray-700 block mb-1">{isAr ? 'العلامة التجارية' : 'Brand'}</label>
                     <input type="text" value={editor.product.brand || ''} onChange={e => setEditor(prev => ({ ...prev, product: { ...prev.product!, brand: e.target.value }, isDirty: true }))}
@@ -234,7 +234,7 @@ export default function UnifiedProductEditor({ isAr }: { isAr: boolean }) {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
                     <label className="text-xs font-bold text-gray-700 block mb-1">{isAr ? 'التجزئة' : 'Retail'}</label>
                     <input type="number" value={editor.product.price_retail_aed || ''} onChange={e => setEditor(prev => ({ ...prev, product: { ...prev.product!, price_retail_aed: Number(e.target.value) }, isDirty: true }))}
@@ -289,20 +289,20 @@ export default function UnifiedProductEditor({ isAr }: { isAr: boolean }) {
             {/* TAB: Preview */}
             {editor.tab === 'preview' && (
               <div className="bg-gray-50 rounded-lg p-4 space-y-3">
-                <h3 className="font-bold text-gray-900">{isAr ? editor.product.name_ar : editor.product.name_en}</h3>
-                <p className="text-sm text-gray-600 line-clamp-4">{isAr ? editor.product.content_ar : editor.product.content_en}</p>
+                <h3 className="font-bold text-gray-900 break-words">{isAr ? editor.product.name_ar : editor.product.name_en}</h3>
+                <p className="text-sm text-gray-600 line-clamp-4 break-words">{isAr ? editor.product.content_ar : editor.product.content_en}</p>
                 <p className="text-xs text-gray-400">{isAr ? 'المعاينة على الموقع الحيّ' : 'Live page preview'}</p>
               </div>
             )}
           </div>
 
           {/* Footer Actions */}
-          <div className="sticky bottom-0 bg-gray-50 border-t border-gray-200 px-6 py-4 flex items-center justify-between gap-2">
+          <div className="sticky bottom-0 bg-gray-50 border-t border-gray-200 px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2">
             <button onClick={closeEditor}
               className="px-4 py-2 text-gray-600 text-sm font-bold rounded-lg hover:bg-gray-100">
               {isAr ? 'إلغاء' : 'Cancel'}
             </button>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               {editor.product.id && !editor.product.is_published && (
                 <button onClick={publishProduct} disabled={editor.isSaving}
                   className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 disabled:opacity-60">
@@ -328,9 +328,9 @@ export default function UnifiedProductEditor({ isAr }: { isAr: boolean }) {
       {/* Filters */}
       <div className="flex gap-2 flex-wrap items-center">
         <input type="text" placeholder={isAr ? 'بحث...' : 'Search...'} value={search} onChange={e => setSearch(e.target.value)}
-          className="flex-1 min-w-48 px-3 py-2 border border-gray-200 rounded-lg text-sm" />
+          className="flex-1 min-w-0 basis-full sm:basis-48 w-full px-3 py-2 border border-gray-200 rounded-lg text-sm" />
         <select value={filter} onChange={e => setFilter(e.target.value as any)}
-          className="px-3 py-2 border border-gray-200 rounded-lg text-sm">
+          className="flex-1 sm:flex-none min-w-0 px-3 py-2 border border-gray-200 rounded-lg text-sm bg-white">
           <option value="all">{isAr ? 'الكل' : 'All'}</option>
           <option value="manual">{isAr ? 'يدوي' : 'Manual'}</option>
           <option value="organism_discovery">{isAr ? '🤖 من الكائن' : '🤖 Organism'}</option>
@@ -348,7 +348,7 @@ export default function UnifiedProductEditor({ isAr }: { isAr: boolean }) {
             published_at: null,
           } as Product
         }))}
-          className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-bold">
+          className="shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-bold">
           <Plus className="w-4 h-4" /> {isAr ? 'جديد' : 'New'}
         </button>
       </div>
@@ -359,15 +359,15 @@ export default function UnifiedProductEditor({ isAr }: { isAr: boolean }) {
       ) : products.length === 0 ? (
         <div className="text-center py-12 text-gray-400 text-sm">{isAr ? 'لا منتجات' : 'No products'}</div>
       ) : (
-        <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden">
-          <table className="w-full text-sm">
+        <div className="bg-white border border-gray-200 rounded-2xl overflow-x-auto">
+          <table className="w-full min-w-[640px] text-sm">
             <thead className="bg-gray-50 border-b border-gray-200">
               <tr>
-                <th className="px-4 py-2 text-left font-bold text-gray-700">{isAr ? 'المنتج' : 'Product'}</th>
-                <th className="px-4 py-2 text-left font-bold text-gray-700">{isAr ? 'المصدر' : 'Source'}</th>
-                <th className="px-4 py-2 text-left font-bold text-gray-700">{isAr ? 'الحالة' : 'Status'}</th>
-                <th className="px-4 py-2 text-left font-bold text-gray-700">{isAr ? 'الأداء' : 'Performance'}</th>
-                <th className="px-4 py-2 text-right font-bold text-gray-700">{isAr ? 'الإجراءات' : 'Actions'}</th>
+                <th className="px-4 py-2 text-start font-bold text-gray-700">{isAr ? 'المنتج' : 'Product'}</th>
+                <th className="px-4 py-2 text-start font-bold text-gray-700">{isAr ? 'المصدر' : 'Source'}</th>
+                <th className="px-4 py-2 text-start font-bold text-gray-700">{isAr ? 'الحالة' : 'Status'}</th>
+                <th className="px-4 py-2 text-start font-bold text-gray-700">{isAr ? 'الأداء' : 'Performance'}</th>
+                <th className="px-4 py-2 text-end font-bold text-gray-700">{isAr ? 'الإجراءات' : 'Actions'}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -377,9 +377,9 @@ export default function UnifiedProductEditor({ isAr }: { isAr: boolean }) {
 
                 return (
                 <tr key={p.id} className={`hover:bg-gray-50 ${missingData ? 'bg-yellow-50' : ''}`}>
-                  <td className="px-4 py-3">
-                    <div className="font-bold text-gray-900">{p.name_en}</div>
-                    <div className="text-xs text-gray-400">{p.name_ar}</div>
+                  <td className="px-4 py-3 max-w-[280px]">
+                    <div className="font-bold text-gray-900 break-words">{p.name_en}</div>
+                    <div className="text-xs text-gray-400 break-words">{p.name_ar}</div>
                     {missingData && (
                       <div className="text-xs text-orange-600 mt-1 flex items-center gap-1">
                         <AlertCircle className="w-3 h-3" />
@@ -389,26 +389,26 @@ export default function UnifiedProductEditor({ isAr }: { isAr: boolean }) {
                   </td>
                   <td className="px-4 py-3">
                     {p.source === 'organism_discovery' ? (
-                      <span className="text-xs bg-amber-100 text-amber-700 px-2 py-1 rounded">🤖 {isAr ? 'من الكائن' : 'Organism'}</span>
+                      <span className="inline-block whitespace-nowrap text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">🤖 {isAr ? 'من الكائن' : 'Organism'}</span>
                     ) : (
-                      <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded">{isAr ? 'يدوي' : 'Manual'}</span>
+                      <span className="inline-block whitespace-nowrap text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">{isAr ? 'يدوي' : 'Manual'}</span>
                     )}
                   </td>
                   <td className="px-4 py-3">
                     {p.is_published ? (
-                      <span className="text-xs bg-emerald-100 text-emerald-700 px-2 py-1 rounded flex items-center gap-1 w-fit">
+                      <span className="text-xs bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full flex items-center gap-1 w-fit whitespace-nowrap">
                         <Eye className="w-3 h-3" /> {isAr ? 'مُنشور' : 'Live'}
                       </span>
                     ) : (
-                      <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded flex items-center gap-1 w-fit">
+                      <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full flex items-center gap-1 w-fit whitespace-nowrap">
                         <EyeOff className="w-3 h-3" /> {isAr ? 'مسودة' : 'Draft'}
                       </span>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-xs text-gray-600">
+                  <td className="px-4 py-3 text-xs text-gray-600 whitespace-nowrap">
                     👁 {p.page_views ?? 0} · 📝 {p.rfq_count ?? 0}
                   </td>
-                  <td className="px-4 py-3 text-right">
+                  <td className="px-4 py-3 text-end">
                     <button onClick={() => setEditor(prev => ({ ...prev, product: p }))}
                       className="text-blue-600 hover:text-blue-700 font-bold text-xs">
                       {isAr ? 'تحرير' : 'Edit'}

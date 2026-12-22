@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import {
   Boxes, FolderTree, Package, ShieldCheck, LayoutDashboard, LogOut, Store, LineChart, Activity, FileText, Megaphone,
-  Telescope, Network, Handshake, PackageOpen, ShoppingCart, Mail, Inbox, Users, Library, Sparkles, ChevronDown,
+  Telescope, Network, Handshake, PackageOpen, ShoppingCart, Mail, Inbox, Users, Library, Sparkles, ChevronDown, Menu, X,
   type LucideIcon,
 } from 'lucide-react'
 import type { AttentionCounts } from '@/lib/dashboard/counts'
@@ -45,7 +45,7 @@ const GROUPS: Group[] = [
     ],
   },
   {
-    key: 'market', icon: Sparkles, ar: 'فرص السوق', en: 'Market opportunities', items: [
+    key: 'market', icon: Sparkles, ar: 'فرص السوق', en: 'Opportunities', items: [
       { href: '/dashboard/discovery', icon: Telescope, ar: 'اكتشاف الفرص', en: 'Discovery', count: 'discoveries' },
       { href: '/dashboard/organism', icon: Activity, ar: 'المحرك الآلي', en: 'Automation engine' },
     ],
@@ -92,13 +92,30 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   ) : null)
 
   const overviewActive = pathname === `/${locale}/dashboard`
+  const [drawer, setDrawer] = useState(false)
+  useEffect(() => { setDrawer(false) }, [pathname])
+  const totalWaiting = (['mail', 'requests', 'buyer_requests', 'supplier_offers'] as CountKey[]).reduce((s, k) => s + Number(counts[k] ?? 0), 0)
+  const currentTitle = overviewActive ? (isAr ? 'نظرة عامة' : 'Overview')
+    : (() => { const it = GROUPS.flatMap(g => g.items).find(i => isActive(i.href)); return it ? (isAr ? it.ar : it.en) : (isAr ? 'لوحة الإدارة' : 'Admin panel') })()
 
   return (
-    <div className="min-h-screen bg-gray-50 flex">
-      {/* Sidebar */}
-      <aside className="w-60 bg-white border-e border-gray-200 flex flex-col fixed top-[58px] bottom-0 z-40 start-0">
-        <div className="px-4 py-4 border-b border-gray-100">
+    <div className="min-h-screen bg-gray-50 flex" dir={isAr ? 'rtl' : 'ltr'}>
+      {/* Phones/tablets: a bar with the current page + a button that opens the menu as a drawer */}
+      <div className="lg:hidden fixed top-[58px] inset-x-0 z-30 h-12 bg-white/95 backdrop-blur border-b border-gray-200 flex items-center gap-2 px-3">
+        <button type="button" onClick={() => setDrawer(true)} aria-label={isAr ? 'القائمة' : 'Menu'}
+          className="relative w-9 h-9 rounded-xl border border-gray-200 flex items-center justify-center text-gray-700 hover:bg-gray-50">
+          <Menu className="w-4 h-4" />
+          {totalWaiting > 0 && <span className="absolute -top-1 -end-1 w-2.5 h-2.5 rounded-full bg-orange-500 ring-2 ring-white" />}
+        </button>
+        <span className="text-sm font-semibold text-gray-800 truncate">{currentTitle}</span>
+      </div>
+      {drawer && <div className="lg:hidden fixed inset-0 top-[58px] z-40 bg-black/30" onClick={() => setDrawer(false)} />}
+
+      {/* Sidebar: fixed on large screens, a drawer below that */}
+      <aside className={`w-64 lg:w-60 bg-white border-e border-gray-200 flex flex-col fixed top-[58px] bottom-0 z-50 lg:z-40 start-0 transition-transform duration-200 lg:translate-x-0 ${drawer ? 'translate-x-0 shadow-xl' : (isAr ? 'translate-x-full' : '-translate-x-full')}`}>
+        <div className="px-4 py-3.5 border-b border-gray-100 flex items-center justify-between">
           <div className="text-xs font-bold text-gray-400 uppercase tracking-wide">{isAr ? 'لوحة الإدارة' : 'Admin panel'}</div>
+          <button type="button" onClick={() => setDrawer(false)} className="lg:hidden p-1 rounded-lg text-gray-400 hover:bg-gray-50" aria-label={isAr ? 'إغلاق' : 'Close'}><X className="w-4 h-4" /></button>
         </div>
         <nav className="flex-1 px-3 py-3 space-y-1 overflow-y-auto">
           <Link href={`/${locale}/dashboard`}
@@ -147,7 +164,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       </aside>
 
       {/* Main */}
-      <main className="flex-1 min-h-screen overflow-hidden" style={{ marginInlineStart: '240px' }}>
+      <main className="flex-1 min-w-0 min-h-[calc(100vh-58px)] pt-12 lg:pt-0 lg:ms-60">
         {children}
       </main>
     </div>

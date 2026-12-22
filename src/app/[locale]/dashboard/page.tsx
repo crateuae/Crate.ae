@@ -39,7 +39,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
   ]
 
   return (
-    <div className="px-6 lg:px-8 py-8 space-y-8" dir={isAr ? 'rtl' : 'ltr'}>
+    <div className="p-4 sm:p-6 lg:p-8 space-y-6 sm:space-y-8 min-w-0" dir={isAr ? 'rtl' : 'ltr'}>
       <div>
         <h1 className="text-2xl font-black text-gray-900 tracking-tight">{isAr ? 'نظرة عامة' : 'Overview'}</h1>
         <p className="text-gray-400 text-sm mt-1">{isAr ? 'ما ينتظرك اليوم، ثم أرقام الكتالوج.' : 'What is waiting for you today, then the catalogue figures.'}</p>
@@ -54,13 +54,13 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
             const hot = !!n
             return (
               <Link key={a.key} href={`/${locale}${a.href}`}
-                className={`rounded-2xl border p-4 transition-all hover:shadow-md hover:-translate-y-0.5 ${hot ? 'bg-white border-orange-200' : 'bg-white border-gray-200'}`}>
+                className={`min-w-0 rounded-2xl border p-3.5 sm:p-4 transition-all hover:shadow-md hover:-translate-y-0.5 ${hot ? 'bg-white border-orange-200' : 'bg-white border-gray-200'}`}>
                 <div className="flex items-center justify-between">
                   <a.icon className={`w-5 h-5 ${hot ? 'text-orange-500' : 'text-gray-300'}`} />
-                  <ArrowUpRight className="w-3.5 h-3.5 text-gray-300" />
+                  <ArrowUpRight className="w-3.5 h-3.5 text-gray-300 rtl:-scale-x-100" />
                 </div>
-                <div className={`text-3xl font-black mt-2 tabular-nums ${hot ? 'text-gray-900' : 'text-gray-300'}`}>{n ?? '—'}</div>
-                <div className="text-xs text-gray-500 mt-0.5 leading-snug">{isAr ? a.ar : a.en}</div>
+                <div className={`text-2xl sm:text-3xl font-black mt-2 tabular-nums ${hot ? 'text-gray-900' : 'text-gray-300'}`}>{n ?? '—'}</div>
+                <div className="text-xs text-gray-500 mt-0.5 leading-snug break-words">{isAr ? a.ar : a.en}</div>
               </Link>
             )
           })}
@@ -72,10 +72,10 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
         <h2 className="text-sm font-bold text-gray-700 mb-3">{isAr ? 'الكتالوج' : 'Catalogue'}</h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {catalogue.map((s, i) => (
-            <Link key={i} href={`/${locale}${s.href}`} className="bg-white border border-gray-200 rounded-2xl p-5 hover:shadow-md hover:-translate-y-0.5 transition-all">
+            <Link key={i} href={`/${locale}${s.href}`} className="min-w-0 bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 hover:shadow-md hover:-translate-y-0.5 transition-all">
               <div className={`w-10 h-10 ${s.bg} rounded-xl flex items-center justify-center mb-3`}><s.icon className={`w-5 h-5 ${s.color}`} /></div>
-              <div className={`text-3xl font-black tabular-nums ${s.color}`}>{s.value ?? '—'}</div>
-              <div className="text-xs text-gray-400 mt-1">{isAr ? s.ar : s.en}</div>
+              <div className={`text-2xl sm:text-3xl font-black tabular-nums ${s.color}`}>{s.value ?? '—'}</div>
+              <div className="text-xs text-gray-400 mt-1 break-words">{isAr ? s.ar : s.en}</div>
             </Link>
           ))}
         </div>
@@ -83,28 +83,28 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
       </section>
 
       {/* Top opportunities */}
-      <section className="bg-white border border-gray-200 rounded-2xl p-6">
-        <div className="flex items-center justify-between mb-4">
+      <section className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <h2 className="text-sm font-bold text-gray-700">{isAr ? 'أعلى الفرص حالياً' : 'Top opportunities now'}</h2>
           <Link href={`/${locale}/market`} className="text-xs font-semibold text-orange-500 hover:underline">{isAr ? 'كل الفرص ←' : 'All opportunities →'}</Link>
         </div>
         {topOpportunities.length === 0 ? (
           <p className="text-sm text-gray-400 text-center py-4">{isAr ? 'لا توجد منتجات عليها إشارة سوق بعد.' : 'No products with a market signal yet.'}</p>
         ) : (
-          <div className="grid md:grid-cols-2 gap-1">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-1">
             {topOpportunities.map((p: Record<string, unknown>) => {
               const sig = String(p.market_signal || 'stable')
               const sigColors: Record<string, string> = { shortage: 'text-red-600 bg-red-50', rising: 'text-emerald-600 bg-emerald-50', arbitrage: 'text-amber-600 bg-amber-50', stable: 'text-gray-500 bg-gray-100' }
               const sigLabels: Record<string, string> = { shortage: isAr ? 'نقص' : 'Shortage', rising: isAr ? 'صاعد' : 'Rising', arbitrage: isAr ? 'فرق سعر' : 'Price gap', stable: isAr ? 'مستقر' : 'Stable' }
               return (
                 <div key={String(p.id)} className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-gray-50 transition-colors">
-                  <span className="text-xl">{String(p.image_emoji || '📦')}</span>
+                  <span className="text-xl shrink-0">{String(p.image_emoji || '📦')}</span>
                   <div className="flex-1 min-w-0">
                     <div className="text-sm font-semibold text-gray-800 truncate">{isAr ? String(p.name_ar ?? p.name_en ?? '') : String(p.name_en ?? p.name_ar ?? '')}</div>
-                    <div className="text-xs text-gray-400">{String(p.brand || '')}</div>
+                    <div className="text-xs text-gray-400 truncate">{String(p.brand || '')}</div>
                   </div>
-                  <span className="text-xs font-black text-orange-500 tabular-nums">{String(p.gap_score || 0)}</span>
-                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${sigColors[sig] || ''}`}>{sigLabels[sig] || sig}</span>
+                  <span className="shrink-0 text-xs font-black text-orange-500 tabular-nums">{String(p.gap_score || 0)}</span>
+                  <span className={`shrink-0 whitespace-nowrap text-[10px] font-bold px-2 py-0.5 rounded-full ${sigColors[sig] || ''}`}>{sigLabels[sig] || sig}</span>
                 </div>
               )
             })}

@@ -162,26 +162,26 @@ export default function CampaignsPage() {
   const inp = "w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-300"
 
   return (
-    <div className="p-6 max-w-6xl mx-auto" dir={isAr ? 'rtl' : 'ltr'}>
+    <div className="p-4 sm:p-6 max-w-6xl mx-auto min-w-0" dir={isAr ? 'rtl' : 'ltr'}>
       <div className="flex items-center gap-3 mb-5">
-        <Megaphone className="w-6 h-6 text-violet-600" />
-        <div>
+        <Megaphone className="w-6 h-6 text-violet-600 shrink-0" />
+        <div className="min-w-0">
           <h1 className="text-xl font-black text-slate-900">{isAr ? 'محرّك الحملات' : 'Campaign Engine'}</h1>
-          <p className="text-xs text-slate-500">{isAr ? 'استهدف عملاءك وشركاتك، ولّد إيميلات بالذكاء، وأرسل عبر Resend' : 'Target audiences, AI-generate emails, send via Resend'}</p>
+          <p className="text-xs text-slate-500 break-words">{isAr ? 'استهدف عملاءك وشركاتك، ولّد إيميلات بالذكاء، وأرسل عبر Resend' : 'Target audiences, AI-generate emails, send via Resend'}</p>
         </div>
       </div>
 
-      {msg && <div className="mb-4 text-xs bg-violet-50 text-violet-700 border border-violet-200 rounded-lg px-3 py-2">{msg}</div>}
+      {msg && <div className="mb-4 text-xs bg-violet-50 text-violet-700 border border-violet-200 rounded-xl px-3 py-2 break-words">{msg}</div>}
 
-      <div className="grid lg:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
         {/* Builder */}
-        <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
+        <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
           <h2 className="text-sm font-black text-slate-800 flex items-center gap-2"><Users className="w-4 h-4 text-violet-500" />{isAr ? '١. الجمهور المستهدف' : '1. Audience'}</h2>
           <div className="grid grid-cols-3 gap-2">
             {([['requesters', isAr ? 'عملاء سابقون' : 'Requesters', Mail], ['providers', isAr ? 'شركات الدليل' : 'Companies', Store], ['manual', isAr ? 'يدوي' : 'Manual', Plus]] as const).map(([k, lbl, Icon]) => (
               <button key={k} onClick={() => { setSrc(k as Src); setAudience(null) }}
-                className={`flex items-center justify-center gap-1.5 py-2 rounded-xl text-[11px] font-bold border transition-all ${src === k ? 'bg-violet-600 text-white border-violet-600' : 'bg-slate-50 text-slate-600 border-slate-200'}`}>
-                <Icon className="w-3.5 h-3.5" />{lbl}
+                className={`flex items-center justify-center gap-1.5 min-w-0 px-1 py-2 rounded-xl text-[11px] text-center font-bold border transition-all ${src === k ? 'bg-violet-600 text-white border-violet-600' : 'bg-slate-50 text-slate-600 border-slate-200'}`}>
+                <Icon className="w-3.5 h-3.5 shrink-0" /><span className="truncate">{lbl}</span>
               </button>
             ))}
           </div>
@@ -196,7 +196,7 @@ export default function CampaignsPage() {
             </div>
           )}
           {src === 'providers' && (
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <select value={provType} onChange={e => setProvType(e.target.value)} className={inp}>
                 <option value="">{isAr ? 'كل الأنواع' : 'All types'}</option>
                 <option value="trader">{isAr ? 'تجار' : 'Traders'}</option>
@@ -225,18 +225,18 @@ export default function CampaignsPage() {
           {audience && (
             <div className="text-xs bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-emerald-700">
               <b>{audience.count.toLocaleString()}</b> {isAr ? 'مستلِم بإيميل' : 'recipients'}
-              {audience.sample.length > 0 && <div className="text-[10px] text-emerald-600/70 mt-1 truncate">{audience.sample.map(s => s.email).join(' · ')}</div>}
+              {audience.sample.length > 0 && <div className="text-[10px] text-emerald-600/70 mt-1 truncate" dir="ltr">{audience.sample.map(s => s.email).join(' · ')}</div>}
             </div>
           )}
         </div>
 
         {/* Content */}
-        <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-3">
+        <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-3 min-w-0">
           <h2 className="text-sm font-black text-slate-800 flex items-center gap-2"><Package className="w-4 h-4 text-violet-500" />{isAr ? '٢. محتوى الإيميل' : '2. Email content'}</h2>
           <div className="flex gap-2">
-            <input value={brief} onChange={e => setBrief(e.target.value)} placeholder={isAr ? 'فكرة الحملة (لِيولّدها الذكاء)…' : 'Campaign brief for AI…'} className={inp} />
+            <input value={brief} onChange={e => setBrief(e.target.value)} placeholder={isAr ? 'فكرة الحملة (لِيولّدها الذكاء)…' : 'Campaign brief for AI…'} className={inp + ' min-w-0'} />
             <button onClick={generate} disabled={gen || !brief.trim()}
-              className="px-3 py-2 rounded-xl bg-violet-600 text-white text-xs font-bold hover:bg-violet-700 disabled:opacity-50 flex items-center gap-1.5 whitespace-nowrap">
+              className="shrink-0 px-3 py-2 rounded-xl bg-violet-600 text-white text-xs font-bold hover:bg-violet-700 disabled:opacity-50 flex items-center gap-1.5 whitespace-nowrap">
               {gen ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}{isAr ? 'ولّد' : 'Generate'}
             </button>
           </div>
@@ -264,7 +264,7 @@ export default function CampaignsPage() {
       </div>
 
       {/* Campaigns list */}
-      <div className="mt-6 bg-white border border-slate-200 rounded-2xl p-5">
+      <div className="mt-6 bg-white border border-slate-200 rounded-2xl p-4 sm:p-5">
         <h2 className="text-sm font-black text-slate-800 mb-3">{isAr ? 'الحملات' : 'Campaigns'}</h2>
         {loading ? (
           <div className="flex justify-center py-10"><Loader2 className="w-5 h-5 animate-spin text-slate-300" /></div>
@@ -275,8 +275,8 @@ export default function CampaignsPage() {
             {campaigns.map(c => {
               const pending = Math.max(0, c.total_recipients - c.sent_count)
               return (
-              <div key={c.id} className="flex items-center justify-between gap-3 border-b border-slate-50 last:border-0 py-2">
-                <div className="min-w-0 flex-1">
+              <div key={c.id} className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-3 gap-y-2 border-b border-slate-50 last:border-0 py-2">
+                <div className="min-w-0 flex-1 basis-full sm:basis-auto">
                   <Link href={`/${locale}/dashboard/campaigns/${c.id}`}
                     className="font-bold text-sm text-slate-900 hover:text-violet-700 flex items-center gap-1 truncate group">
                     <span className="truncate">{c.name}</span>
@@ -284,9 +284,9 @@ export default function CampaignsPage() {
                   </Link>
                   <div className="text-[11px] text-slate-400 truncate">{c.subject}</div>
                 </div>
-                <div className="flex items-center gap-2 flex-shrink-0">
+                <div className="flex flex-wrap items-center gap-2 flex-shrink-0">
                   {/* Sent counter badge */}
-                  <span className={`text-[10px] px-2 py-0.5 rounded-lg border font-bold ${
+                  <span className={`text-[10px] px-2 py-0.5 rounded-full border font-bold whitespace-nowrap ${
                     c.status === 'sent' ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                     : c.status === 'sending' ? 'bg-amber-50 text-amber-700 border-amber-200'
                     : c.status === 'failed' ? 'bg-red-50 text-red-600 border-red-200'

@@ -36,19 +36,19 @@ function ReplyLibrary({ isAr }: { isAr: boolean }) {
   const [open, setOpen] = useState(false)
   return (
     <div className="bg-white border border-slate-200 rounded-2xl shadow-sm">
-      <button type="button" onClick={() => setOpen(o => !o)} className="w-full flex items-center justify-between px-4 py-3 text-sm font-bold text-slate-800">
-        <span className="inline-flex items-center gap-2"><FileText className="w-4 h-4 text-orange-500" />{isAr ? 'ردود واتساب الجاهزة' : 'Ready WhatsApp replies'}</span>
+      <button type="button" onClick={() => setOpen(o => !o)} className="w-full flex items-center justify-between gap-2 px-4 py-3 text-sm font-bold text-slate-800 text-start">
+        <span className="inline-flex items-center gap-2 min-w-0"><FileText className="w-4 h-4 text-orange-500 shrink-0" />{isAr ? 'ردود واتساب الجاهزة' : 'Ready WhatsApp replies'}</span>
         {open ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
       </button>
       {open && (
         <div className="border-t border-slate-100 p-4 grid grid-cols-1 lg:grid-cols-2 gap-3">
           {REPLIES.map(r => (
-            <div key={r.key} className="border border-slate-200 rounded-xl p-3">
-              <div className="flex items-center justify-between gap-2 mb-2">
-                <span className="text-xs font-bold text-slate-700">{isAr ? r.title.ar : r.title.en}</span>
-                <span className="flex gap-1.5"><CopyBtn text={fillReply(r, 'ar')} label="AR" /><CopyBtn text={fillReply(r, 'en')} label="EN" /></span>
+            <div key={r.key} className="min-w-0 border border-slate-200 rounded-xl p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <span className="min-w-0 break-words text-xs font-bold text-slate-700">{isAr ? r.title.ar : r.title.en}</span>
+                <span className="flex shrink-0 gap-1.5"><CopyBtn text={fillReply(r, 'ar')} label="AR" /><CopyBtn text={fillReply(r, 'en')} label="EN" /></span>
               </div>
-              <pre dir={isAr ? 'rtl' : 'ltr'} className="whitespace-pre-wrap text-[12px] text-slate-600 font-sans leading-relaxed bg-slate-50 rounded-lg p-2 max-h-40 overflow-y-auto">{fillReply(r, isAr ? 'ar' : 'en')}</pre>
+              <pre dir={isAr ? 'rtl' : 'ltr'} className="whitespace-pre-wrap break-words text-[12px] text-slate-600 font-sans leading-relaxed bg-slate-50 rounded-lg p-2 max-h-40 overflow-y-auto">{fillReply(r, isAr ? 'ar' : 'en')}</pre>
             </div>
           ))}
         </div>
@@ -75,13 +75,13 @@ function AddOffer({ isAr, onAdded }: { isAr: boolean; onAdded: () => void }) {
     setF(blank); setOpen(false); onAdded()
   }
   if (!open) return (
-    <button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-bold hover:bg-slate-700">
-      <Plus className="w-4 h-4" />{isAr ? 'إضافة عرض من واتساب/إيميل' : 'Add offer from WhatsApp/email'}
+    <button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-bold hover:bg-slate-700 text-start">
+      <Plus className="w-4 h-4 shrink-0" />{isAr ? 'إضافة عرض من واتساب/إيميل' : 'Add offer from WhatsApp/email'}
     </button>
   )
   return (
-    <div className="bg-white border-2 border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+    <div className="w-full min-w-0 bg-white border-2 border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
         <input value={f.product} onChange={set('product')} placeholder={isAr ? 'المنتج *' : 'Product *'} className={inp} />
         <select value={f.category} onChange={set('category')} className={inp}>{CATEGORIES.map(c => <option key={c.key} value={c.key}>{isAr ? c.label.ar : c.label.en}</option>)}</select>
         <input value={f.origin} onChange={set('origin')} placeholder={isAr ? 'المنشأ *' : 'Origin *'} className={inp} />
@@ -109,10 +109,10 @@ function AddOffer({ isAr, onAdded }: { isAr: boolean; onAdded: () => void }) {
         <select value={f.channel} onChange={set('channel')} className={inp}>
           <option value="whatsapp">WhatsApp</option><option value="email">Email</option>
         </select>
-        <textarea value={f.notes} onChange={set('notes')} rows={2} placeholder={isAr ? 'ملاحظات (نص الرسالة الأصلية مثلاً)' : 'Notes (e.g. the original message)'} className={`${inp} sm:col-span-3 resize-none`} />
+        <textarea value={f.notes} onChange={set('notes')} rows={2} placeholder={isAr ? 'ملاحظات (نص الرسالة الأصلية مثلاً)' : 'Notes (e.g. the original message)'} className={`${inp} sm:col-span-2 lg:col-span-3 resize-none`} />
       </div>
       {err && <p className="text-xs text-red-600">{err}</p>}
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <button type="button" onClick={save} disabled={busy} className="px-4 py-2 rounded-xl bg-orange-500 text-white text-sm font-bold hover:bg-orange-600 disabled:opacity-50 inline-flex items-center gap-1.5">{busy && <Loader2 className="w-4 h-4 animate-spin" />}{isAr ? 'حفظ العرض' : 'Save offer'}</button>
         <button type="button" onClick={() => setOpen(false)} className="px-4 py-2 rounded-xl border border-slate-200 text-sm text-slate-600">{isAr ? 'إلغاء' : 'Cancel'}</button>
       </div>
@@ -155,26 +155,26 @@ function OfferCard({ o, isAr, onChanged, focus }: { o: Offer; isAr: boolean; onC
   }
 
   return (
-    <div ref={box} className={`bg-white border-2 rounded-2xl shadow-sm scroll-mt-20 ${a._status === 'new' || !a._status ? 'border-orange-200' : 'border-slate-200'}`}>
+    <div ref={box} className={`min-w-0 bg-white border-2 rounded-2xl shadow-sm scroll-mt-32 lg:scroll-mt-20 ${a._status === 'new' || !a._status ? 'border-orange-200' : 'border-slate-200'}`}>
       <button type="button" onClick={() => setOpen(v => !v)} className="w-full text-start px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-1.5">
-        <span className="font-black text-slate-900 text-sm">{a.product}</span>
-        <span className="text-xs text-slate-500">{a.origin} · {labelOf(CATEGORIES, a.category, isAr)}</span>
-        {a.price ? <span className="text-xs font-bold text-orange-600 tabular-nums" dir="ltr">{priceLine(a)}</span> : <span className="text-[11px] text-slate-400">{isAr ? 'بدون سعر' : 'no price'}</span>}
-        {a.moq ? <span className="text-[11px] text-slate-500" dir="ltr">MOQ {a.moq.toLocaleString('en-US')} {a.moq_unit}</span> : null}
-        {risky && <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-full px-2 py-0.5"><AlertTriangle className="w-3 h-3" />{isAr ? 'دفع مقدم 100%' : '100% advance'}</span>}
-        <span className="text-[10px] text-slate-400">{(a.documents?.length ?? 0)}/{DOCUMENTS.length} {isAr ? 'مستندات' : 'docs'}</span>
-        <span className="ms-auto flex items-center gap-2">
+        <span className="min-w-0 break-words font-black text-slate-900 text-sm">{a.product}</span>
+        <span className="min-w-0 break-words text-xs text-slate-500">{a.origin} · {labelOf(CATEGORIES, a.category, isAr)}</span>
+        {a.price ? <span className="whitespace-nowrap text-xs font-bold text-orange-600 tabular-nums" dir="ltr">{priceLine(a)}</span> : <span className="whitespace-nowrap text-[11px] text-slate-400">{isAr ? 'بدون سعر' : 'no price'}</span>}
+        {a.moq ? <span className="whitespace-nowrap text-[11px] text-slate-500" dir="ltr">MOQ {a.moq.toLocaleString('en-US')} {a.moq_unit}</span> : null}
+        {risky && <span className="inline-flex items-center gap-1 whitespace-nowrap text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-full px-2 py-0.5"><AlertTriangle className="w-3 h-3 shrink-0" />{isAr ? 'دفع مقدم 100%' : '100% advance'}</span>}
+        <span className="whitespace-nowrap text-[10px] text-slate-400">{(a.documents?.length ?? 0)}/{DOCUMENTS.length} {isAr ? 'مستندات' : 'docs'}</span>
+        <span className="ms-auto flex shrink-0 items-center gap-2">
           <span className="text-[10px] text-slate-400 uppercase">{a.channel}</span>
-          <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full ${status.tone}`}>{isAr ? status.label.ar : status.label.en}</span>
+          <span className={`whitespace-nowrap text-[10px] font-bold px-2.5 py-1 rounded-full ${status.tone}`}>{isAr ? status.label.ar : status.label.en}</span>
           {open ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
         </span>
       </button>
       {open && (
         <div className="border-t border-slate-100 p-4 space-y-4 text-sm">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-xs break-words [&>div]:min-w-0">
             <div><span className="text-slate-400">{isAr ? 'المرجع:' : 'Ref:'}</span> <b dir="ltr">{ref}</b> · <span className="text-slate-400">{new Date(o.created_at).toLocaleString(isAr ? 'ar-AE' : 'en-AE', { dateStyle: 'medium', timeStyle: 'short' })}</span></div>
             <div><span className="text-slate-400">{isAr ? 'الشركة:' : 'Company:'}</span> <b>{o.company}</b>{o.name ? ` — ${o.name}` : ''}</div>
-            <div><span className="text-slate-400">{isAr ? 'واتساب:' : 'WhatsApp:'}</span> <span dir="ltr">{o.phone}</span>{o.email ? <> · <Link href={mailHref(locale, o.email, { type: 'supplier_offer', id: o.id })} className="text-orange-600 hover:underline" dir="ltr">{o.email}</Link></> : null}</div>
+            <div><span className="text-slate-400">{isAr ? 'واتساب:' : 'WhatsApp:'}</span> <span dir="ltr">{o.phone}</span>{o.email ? <> · <Link href={mailHref(locale, o.email, { type: 'supplier_offer', id: o.id })} className="text-orange-600 hover:underline break-all" dir="ltr">{o.email}</Link></> : null}</div>
             {a.grade && <div><span className="text-slate-400">{isAr ? 'المواصفات:' : 'Grade:'}</span> {a.grade}</div>}
             {a.packaging && <div><span className="text-slate-400">{isAr ? 'التعبئة:' : 'Packaging:'}</span> {a.packaging}</div>}
             {a.lead_time_days ? <div><span className="text-slate-400">{isAr ? 'التجهيز:' : 'Lead time:'}</span> {a.lead_time_days} {isAr ? 'يوماً' : 'days'}</div> : null}
@@ -202,8 +202,8 @@ function OfferCard({ o, isAr, onChanged, focus }: { o: Offer; isAr: boolean; onC
           {o.email && (
             <div className="flex flex-wrap items-center gap-2">
               <button type="button" disabled={busy} onClick={() => { if (window.confirm(isAr ? `إرسال طلب المستندات بالبريد إلى ${o.email}؟` : `Email the documents request to ${o.email}?`)) patch({ action: 'email_docs' }) }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-2 border-blue-200 text-blue-700 text-xs font-bold hover:bg-blue-50 disabled:opacity-50">
-                <Send className="w-3 h-3" />{isAr ? 'إرسال طلب المستندات بالبريد' : 'Email documents request'}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-2 border-blue-200 text-blue-700 text-xs font-bold hover:bg-blue-50 disabled:opacity-50 text-start">
+                <Send className="w-3 h-3 shrink-0" />{isAr ? 'إرسال طلب المستندات بالبريد' : 'Email documents request'}
               </button>
               {a._docs_requested_at && <span className="text-[11px] text-slate-400">{isAr ? 'أُرسل في ' : 'Sent '}{new Date(a._docs_requested_at).toLocaleString(isAr ? 'ar-AE' : 'en-AE', { dateStyle: 'medium', timeStyle: 'short' })}</span>}
             </div>
@@ -214,8 +214,8 @@ function OfferCard({ o, isAr, onChanged, focus }: { o: Offer; isAr: boolean; onC
               <p className="text-[10px] font-black text-slate-400 mb-1.5 uppercase tracking-wider">{isAr ? 'رد واتساب (يُفتح جاهزاً)' : 'WhatsApp reply (opens pre-written)'}</p>
               <div className="flex flex-wrap gap-1.5">
                 {supplierReplies.map(r => (
-                  <span key={r.key} className="inline-flex rounded-xl overflow-hidden border border-emerald-200">
-                    <span className="px-2.5 py-1.5 text-[11px] font-semibold text-emerald-800 bg-emerald-50 inline-flex items-center gap-1"><MessageCircle className="w-3 h-3" />{isAr ? r.title.ar.replace('مورّد · ', '') : r.title.en.replace('Supplier · ', '')}</span>
+                  <span key={r.key} className="inline-flex max-w-full rounded-xl overflow-hidden border border-emerald-200">
+                    <span className="min-w-0 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-800 bg-emerald-50 inline-flex items-center gap-1"><MessageCircle className="w-3 h-3 shrink-0" />{isAr ? r.title.ar.replace('مورّد · ', '') : r.title.en.replace('Supplier · ', '')}</span>
                     <button type="button" onClick={() => reply(r, 'ar')} className="px-2 text-[11px] font-bold text-emerald-700 hover:bg-emerald-100 border-s border-emerald-200">AR</button>
                     <button type="button" onClick={() => reply(r, 'en')} className="px-2 text-[11px] font-bold text-emerald-700 hover:bg-emerald-100 border-s border-emerald-200">EN</button>
                   </span>
@@ -227,9 +227,9 @@ function OfferCard({ o, isAr, onChanged, focus }: { o: Offer; isAr: boolean; onC
 
           <div>
             <p className="text-[10px] font-black text-slate-400 mb-1.5 uppercase tracking-wider">{isAr ? 'ملاحظات داخلية' : 'Internal notes'}</p>
-            <div className="flex gap-2">
-              <textarea value={notes} onChange={e => setNotes(e.target.value)} rows={2} className="flex-1 border-2 border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-orange-400 resize-none" />
-              <button type="button" onClick={() => patch({ admin_notes: notes })} disabled={busy} className="px-3 py-2 bg-slate-900 text-white text-xs font-bold rounded-xl hover:bg-slate-700 disabled:opacity-40">{isAr ? 'حفظ' : 'Save'}</button>
+            <div className="flex gap-2 items-start">
+              <textarea value={notes} onChange={e => setNotes(e.target.value)} rows={2} className="flex-1 min-w-0 border-2 border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-orange-400 resize-none" />
+              <button type="button" onClick={() => patch({ admin_notes: notes })} disabled={busy} className="shrink-0 px-3 py-2 bg-slate-900 text-white text-xs font-bold rounded-xl hover:bg-slate-700 disabled:opacity-40">{isAr ? 'حفظ' : 'Save'}</button>
             </div>
           </div>
 
@@ -279,15 +279,15 @@ export default function SupplierOffersPage() {
   }, [offers, status, cat, q])
 
   return (
-    <div className="min-h-screen bg-slate-50 p-4 sm:p-6" dir={isAr ? 'rtl' : 'ltr'}>
+    <div className="p-4 sm:p-6 min-w-0" dir={isAr ? 'rtl' : 'ltr'}>
       <div className="max-w-5xl mx-auto space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
+          <div className="min-w-0 flex-1 basis-64">
             <p className="text-[10px] font-bold text-orange-500 tracking-wider uppercase">Crate Admin</p>
-            <h1 className="text-2xl font-black text-slate-900">{isAr ? 'عروض الموردين' : 'Supplier offers'}</h1>
+            <h1 className="text-xl sm:text-2xl font-black text-slate-900">{isAr ? 'عروض الموردين' : 'Supplier offers'}</h1>
             <p className="text-sm text-slate-400 mt-0.5">{isAr ? 'من نموذج «بِع للمستوردين» ومن واتساب والإيميل — راجع، وثّق، ثم شارك مع المستوردين.' : 'From the "Sell to UAE importers" form, WhatsApp and email — review, verify, then share with importers.'}</p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <a href={`/${isAr ? 'ar' : 'en'}/sell-to-uae`} target="_blank" rel="noopener" className="px-3 py-2 border border-slate-200 rounded-xl text-sm text-slate-600 hover:bg-white">{isAr ? 'فتح النموذج' : 'Open the form'}</a>
             <button type="button" onClick={load} disabled={loading} className="inline-flex items-center gap-1.5 px-3 py-2 border border-slate-200 rounded-xl text-sm text-slate-600 hover:bg-white">
               {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}{isAr ? 'تحديث' : 'Refresh'}
@@ -295,10 +295,10 @@ export default function SupplierOffersPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
           {STATUSES.map(s => (
             <button key={s.key} type="button" onClick={() => setStatus(status === s.key ? 'all' : s.key)}
-              className={`rounded-2xl border-2 p-3 text-center bg-white ${status === s.key ? 'border-orange-400' : 'border-slate-200'}`}>
+              className={`min-w-0 rounded-2xl border-2 p-3 text-center bg-white ${status === s.key ? 'border-orange-400' : 'border-slate-200'}`}>
               <div className="text-xl font-black text-slate-900 tabular-nums">{counts[s.key] ?? 0}</div>
               <div className="text-[11px] text-slate-500">{isAr ? s.label.ar : s.label.en}</div>
             </button>
@@ -309,14 +309,14 @@ export default function SupplierOffersPage() {
 
         <div className="flex flex-wrap items-center gap-2">
           <AddOffer isAr={isAr} onAdded={load} />
-          <div className="ms-auto flex flex-wrap gap-2">
-            <select value={cat} onChange={e => setCat(e.target.value)} className="border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white">
+          <div className="ms-auto flex flex-wrap gap-2 w-full sm:w-auto">
+            <select value={cat} onChange={e => setCat(e.target.value)} className="flex-1 sm:flex-none min-w-0 border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white">
               <option value="all">{isAr ? 'كل الفئات' : 'All categories'}</option>
               {CATEGORIES.map(c => <option key={c.key} value={c.key}>{isAr ? c.label.ar : c.label.en}</option>)}
             </select>
-            <label className="relative">
-              <Search className="w-4 h-4 text-slate-400 absolute top-2.5 start-2.5" />
-              <input value={q} onChange={e => setQ(e.target.value)} placeholder={isAr ? 'بحث: منتج، شركة، رقم' : 'Search: product, company, number'} className="border border-slate-200 rounded-xl ps-8 pe-3 py-2 text-sm bg-white w-56" />
+            <label className="relative flex-1 sm:flex-none min-w-[12rem]">
+              <Search className="w-4 h-4 text-slate-400 absolute top-2.5 start-2.5 pointer-events-none" />
+              <input value={q} onChange={e => setQ(e.target.value)} placeholder={isAr ? 'بحث: منتج، شركة، رقم' : 'Search: product, company, number'} className="border border-slate-200 rounded-xl ps-8 pe-3 py-2 text-sm bg-white w-full sm:w-56" />
             </label>
           </div>
         </div>

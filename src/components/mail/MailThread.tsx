@@ -70,7 +70,7 @@ export default function MailThread(p: Props) {
   const otherRelated = (d?.related ?? []).filter(r => !(r.type === p.refType && r.id === p.refId))
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 min-w-0">
       {compact && (
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1.5 text-[10px] font-black text-slate-400 uppercase tracking-wider"><Mail className="w-3.5 h-3.5" />{isAr ? 'البريد' : 'Mail'} {d ? `(${msgs.length})` : ''}</span>
@@ -109,7 +109,7 @@ export default function MailThread(p: Props) {
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-[10px] text-slate-400 inline-flex items-center gap-1"><Link2 className="w-3 h-3" />{isAr ? 'مرتبط أيضاً:' : 'Also linked:'}</span>
           {otherRelated.slice(0, 6).map(r => (
-            <Link key={`${r.type}:${r.id}`} href={`/${locale}${r.path}`} className={`text-[10px] px-2 py-0.5 rounded-full border ${REF_META[r.type].tone} hover:opacity-80`}>
+            <Link key={`${r.type}:${r.id}`} href={`/${locale}${r.path}`} className={`max-w-full truncate text-[10px] px-2 py-0.5 rounded-full border ${REF_META[r.type].tone} hover:opacity-80`}>
               {isAr ? REF_META[r.type].ar : REF_META[r.type].en}: {r.title}
             </Link>
           ))}
@@ -144,28 +144,28 @@ function MessageCard({ m, isAr, compact, initiallyOpen }: { m: MailMessage; isAr
   const long = m.text.length > 900
 
   return (
-    <div className={`rounded-2xl border ${inbound ? 'bg-white border-slate-200' : 'bg-orange-50/40 border-orange-100'} ${inbound && m.read === false ? 'ring-1 ring-orange-300' : ''}`}>
+    <div className={`min-w-0 rounded-2xl border ${inbound ? 'bg-white border-slate-200' : 'bg-orange-50/40 border-orange-100'} ${inbound && m.read === false ? 'ring-1 ring-orange-300' : ''}`}>
       <button type="button" onClick={() => setOpen(v => !v)} className="w-full text-start px-3.5 py-2.5 flex flex-wrap items-center gap-x-2 gap-y-1">
         {inbound ? <ArrowDownLeft className="w-3.5 h-3.5 text-sky-600 shrink-0" /> : <ArrowUpRight className="w-3.5 h-3.5 text-orange-600 shrink-0" />}
-        <span className="text-[11px] font-bold text-slate-700" dir="ltr">{inbound ? (m.from_name ? `${m.from_name} <${m.from}>` : m.from) : m.from}</span>
-        <span className="text-[11px] text-slate-400" dir="ltr">→ {m.to}{m.cc.length ? ` +${m.cc.length}` : ''}</span>
-        {kind && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-500">{isAr ? kind.ar : kind.en}</span>}
-        {m.status === 'failed' && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-red-100 text-red-700" title={m.error ?? ''}>{isAr ? 'فشل الإرسال' : 'Failed'}</span>}
-        {risk && <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${RISK_LABEL[risk.level].badge}`}>{isAr ? RISK_LABEL[risk.level].ar : RISK_LABEL[risk.level].en}</span>}
+        <span className="min-w-0 break-all text-[11px] font-bold text-slate-700" dir="ltr">{inbound ? (m.from_name ? `${m.from_name} <${m.from}>` : m.from) : m.from}</span>
+        <span className="min-w-0 break-all text-[11px] text-slate-400" dir="ltr">→ {m.to}{m.cc.length ? ` +${m.cc.length}` : ''}</span>
+        {kind && <span className="whitespace-nowrap text-[10px] px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-500">{isAr ? kind.ar : kind.en}</span>}
+        {m.status === 'failed' && <span className="whitespace-nowrap text-[10px] px-1.5 py-0.5 rounded-full bg-red-100 text-red-700" title={m.error ?? ''}>{isAr ? 'فشل الإرسال' : 'Failed'}</span>}
+        {risk && <span className={`whitespace-nowrap text-[10px] px-1.5 py-0.5 rounded-full ${RISK_LABEL[risk.level].badge}`}>{isAr ? RISK_LABEL[risk.level].ar : RISK_LABEL[risk.level].en}</span>}
         <span className="ms-auto text-[10px] text-slate-400 whitespace-nowrap">{fmt(m.at, isAr)}</span>
-        <span className="basis-full text-[13px] font-bold text-slate-900" dir="auto">{m.subject || (isAr ? '(بلا موضوع)' : '(no subject)')}</span>
+        <span className="basis-full min-w-0 break-words text-[13px] font-bold text-slate-900" dir="auto">{m.subject || (isAr ? '(بلا موضوع)' : '(no subject)')}</span>
       </button>
       {open && (
         <div className="px-3.5 pb-3 space-y-2">
           {risk && (
             <div className="rounded-lg bg-red-50 border border-red-100 px-3 py-2 text-[11px] text-red-700 space-y-1.5">
-              {risk.level === 'high' && <div className="flex items-start gap-1.5"><ShieldAlert className="w-3.5 h-3.5 shrink-0 mt-0.5" />{isAr ? 'مؤشّرات تصيّد — لا تفتح المرفقات أو الروابط، ولا تدفع أي رسوم.' : 'Phishing signals — do not open attachments or links, and pay no fees.'}</div>}
+              {risk.level === 'high' && <div className="flex items-start gap-1.5 break-words"><ShieldAlert className="w-3.5 h-3.5 shrink-0 mt-0.5" />{isAr ? 'مؤشّرات تصيّد — لا تفتح المرفقات أو الروابط، ولا تدفع أي رسوم.' : 'Phishing signals — do not open attachments or links, and pay no fees.'}</div>}
               <div className="flex flex-wrap gap-1">
                 {risk.reasons.map(k => <span key={k} className="inline-flex items-center gap-1 bg-white border border-red-100 rounded-full px-2 py-0.5 text-[10px]"><AlertTriangle className="w-2.5 h-2.5 text-amber-500" />{REASON_LABEL[k] ? (isAr ? REASON_LABEL[k].ar : REASON_LABEL[k].en) : k}</span>)}
               </div>
             </div>
           )}
-          <div dir="auto" className={`text-[13px] leading-relaxed text-slate-700 whitespace-pre-wrap break-words ${!full && long ? 'max-h-56 overflow-hidden' : ''}`}>
+          <div dir="auto" className={`text-[13px] leading-relaxed text-slate-700 whitespace-pre-wrap break-words [overflow-wrap:anywhere] ${!full && long ? 'max-h-56 overflow-hidden' : ''}`}>
             {m.text || (isAr ? '(لا نص)' : '(no text)')}
           </div>
           {!full && long && (
@@ -174,8 +174,8 @@ function MessageCard({ m, isAr, compact, initiallyOpen }: { m: MailMessage; isAr
           {!!m.attachments?.length && (
             <div className="flex flex-wrap items-center gap-1.5 pt-1">
               {m.attachments.map((a, i) => (
-                <span key={i} className="inline-flex items-center gap-1 text-[10px] bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-slate-600" dir="ltr">
-                  <Paperclip className="w-3 h-3" />{a.filename || 'file'}{a.size ? ` · ${kb(a.size)}` : ''}
+                <span key={i} className="inline-flex max-w-full items-center gap-1 text-[10px] bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-slate-600 break-all" dir="ltr">
+                  <Paperclip className="w-3 h-3 shrink-0" />{a.filename || 'file'}{a.size ? ` · ${kb(a.size)}` : ''}
                 </span>
               ))}
               <span className="text-[10px] text-slate-400">{isAr ? 'المرفقات نفسها في Gmail (crateuae@gmail.com).' : 'The files themselves are in Gmail (crateuae@gmail.com).'}</span>
@@ -218,16 +218,16 @@ function Composer({ isAr, from0, to0, subject0, text0, replyToId, refType, refId
   }
 
   return (
-    <div className="rounded-2xl border-2 border-orange-100 bg-white p-3 space-y-2">
-      <div className="grid grid-cols-1 sm:grid-cols-[auto_1fr] gap-2 items-center">
+    <div className="min-w-0 rounded-2xl border-2 border-orange-100 bg-white p-3 space-y-2">
+      <div className="grid grid-cols-1 sm:grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-1.5 sm:gap-y-2 items-center">
         <label className="text-[10px] text-slate-400 font-bold">{isAr ? 'من' : 'From'}</label>
         <select value={from} onChange={e => setFrom(e.target.value)} className={inp} dir="ltr">
           {MAILBOXES.map(b => <option key={b} value={b}>{b}</option>)}
         </select>
         <label className="text-[10px] text-slate-400 font-bold">{isAr ? 'إلى' : 'To'}</label>
-        <div className="flex gap-2">
-          <input value={to} onChange={e => setTo(e.target.value)} placeholder="name@company.com" className={inp} dir="ltr" />
-          {!showCc && <button type="button" onClick={() => setShowCc(true)} className="text-[11px] text-slate-500 hover:text-slate-800 px-2">Cc</button>}
+        <div className="flex gap-2 min-w-0">
+          <input value={to} onChange={e => setTo(e.target.value)} placeholder="name@company.com" className={`${inp} min-w-0`} dir="ltr" />
+          {!showCc && <button type="button" onClick={() => setShowCc(true)} className="shrink-0 text-[11px] text-slate-500 hover:text-slate-800 px-2">Cc</button>}
         </div>
         {showCc && <>
           <label className="text-[10px] text-slate-400 font-bold">Cc</label>
@@ -243,7 +243,7 @@ function Composer({ isAr, from0, to0, subject0, text0, replyToId, refType, refId
           {isAr ? 'إضافة التوقيع' : 'Add signature'}
         </label>
         {refType && <span className={`text-[10px] px-2 py-0.5 rounded-full border ${REF_META[refType].tone}`}>{isAr ? 'تُربط بـ: ' : 'Linked to: '}{isAr ? REF_META[refType].ar : REF_META[refType].en}</span>}
-        {msg && <span className={`text-[11px] ${msg.ok ? 'text-emerald-600' : 'text-red-600'}`}>{msg.t}</span>}
+        {msg && <span className={`min-w-0 break-words text-[11px] ${msg.ok ? 'text-emerald-600' : 'text-red-600'}`}>{msg.t}</span>}
         <span className="ms-auto flex gap-2">
           {onCancel && <button type="button" onClick={onCancel} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-slate-200 text-xs text-slate-600 hover:bg-slate-50"><X className="w-3.5 h-3.5" />{isAr ? 'إلغاء' : 'Cancel'}</button>}
           <button type="button" onClick={send} disabled={busy} className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-orange-500 text-white text-xs font-bold hover:bg-orange-600 disabled:opacity-50">

@@ -41,19 +41,19 @@ export default function PartnersListPage() {
   if (!partners) return <div className="p-20 flex justify-center text-slate-400"><Loader2 className="w-6 h-6 animate-spin" /></div>
 
   return (
-    <div className="p-6 max-w-5xl mx-auto space-y-6" dir={isAr ? 'rtl' : 'ltr'}>
-      <div>
-        <h1 className="text-2xl font-black text-slate-900 flex items-center gap-2"><Handshake className="w-6 h-6 text-orange-500" />{T.title}</h1>
-        <p className="text-sm text-slate-400 mt-1">{T.sub}</p>
+    <div className="p-4 sm:p-6 max-w-5xl mx-auto space-y-6 min-w-0" dir={isAr ? 'rtl' : 'ltr'}>
+      <div className="min-w-0">
+        <h1 className="text-xl sm:text-2xl font-black text-slate-900 flex items-center gap-2"><Handshake className="w-6 h-6 text-orange-500 shrink-0" />{T.title}</h1>
+        <p className="text-sm text-slate-400 mt-1 break-words">{T.sub}</p>
       </div>
 
       {partners.length === 0 ? (
-        <div className="bg-white border border-dashed border-slate-200 rounded-2xl p-10 text-center text-sm text-slate-400">{T.none}</div>
+        <div className="bg-white border border-dashed border-slate-200 rounded-2xl p-6 sm:p-10 text-center text-sm text-slate-400 break-words">{T.none}</div>
       ) : (
-        <div className="grid sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {partners.map(p => (
             <Link key={p.id} href={`/${locale}/dashboard/partners/${p.id}`}
-              className="group bg-white border border-slate-200 rounded-2xl p-5 hover:border-orange-200 hover:shadow-sm transition-all">
+              className="group bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 min-w-0 hover:border-orange-200 hover:shadow-sm transition-all">
               <div className="flex items-start gap-3">
                 <div className={`w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0 ${p.is_fulfillment ? 'bg-orange-500 text-white' : 'bg-slate-100 text-slate-500'}`}>
                   {p.is_fulfillment ? <Truck className="w-5 h-5" /> : <Store className="w-5 h-5" />}

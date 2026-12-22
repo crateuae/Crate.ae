@@ -157,30 +157,30 @@ export default function DashboardPackaging() {
       : (isAr ? ' خيار' : ' option')
 
   return (
-    <div className="px-8 py-8" dir={isAr ? 'rtl' : 'ltr'}>
+    <div className="p-4 sm:p-6 lg:p-8 min-w-0" dir={isAr ? 'rtl' : 'ltr'}>
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-2xl font-black text-gray-900 tracking-tight">{isAr ? 'مواصفات التعبئة والتغليف' : 'Packaging specs'}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-2xl font-black text-gray-900 tracking-tight break-words">{isAr ? 'مواصفات التعبئة والتغليف' : 'Packaging specs'}</h1>
           <p className="text-gray-400 text-sm mt-0.5">{isAr ? 'بيانات ديناميكية — تظهر مباشرة في حاسبة التغليف العامة' : 'Live data — shown straight away in the public packaging calculator'}</p>
         </div>
-        <button onClick={load} className="flex items-center gap-2 border border-gray-200 text-gray-500 px-3 py-2 rounded-xl text-sm hover:bg-gray-50 transition-colors">
+        <button onClick={load} className="shrink-0 flex items-center gap-2 border border-gray-200 text-gray-500 px-3 py-2 rounded-xl text-sm hover:bg-gray-50 transition-colors">
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} /> {isAr ? 'تحديث' : 'Refresh'}
         </button>
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-1 mb-6 bg-gray-100 p-1 rounded-2xl w-fit">
+      <div className="flex gap-1 mb-6 bg-gray-100 p-1 rounded-2xl w-fit max-w-full overflow-x-auto">
         {tabs.map(t => (
           <button key={t.key} onClick={() => setTab(t.key)}
-            className={`px-4 py-2 rounded-xl text-sm font-bold transition-all ${tab === t.key ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}>
+            className={`shrink-0 whitespace-nowrap px-3 sm:px-4 py-2 rounded-xl text-sm font-bold transition-all ${tab === t.key ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}>
             {t.label}
             <span className={`ms-1.5 text-[10px] px-1.5 py-0.5 rounded-full ${tab === t.key ? 'bg-orange-100 text-orange-600' : 'bg-gray-200 text-gray-500'}`}>{t.count}</span>
           </button>
         ))}
       </div>
 
-      {err && <div className="mb-4 bg-red-50 border border-red-200 text-red-600 text-sm px-4 py-3 rounded-xl">{err}</div>}
+      {err && <div className="mb-4 bg-red-50 border border-red-200 text-red-600 text-sm px-4 py-3 rounded-xl break-words">{err}</div>}
 
       {loading ? (
         <div className="flex items-center justify-center h-40 text-gray-400 text-sm">{isAr ? 'جاري التحميل...' : 'Loading...'}</div>
@@ -212,18 +212,18 @@ export default function DashboardPackaging() {
 
       {/* ── Modals ── */}
       {modal && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4"
+        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-3 sm:p-4"
           onClick={e => e.target === e.currentTarget && setModal(null)}>
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
-            <div className="sticky top-0 bg-white border-b border-gray-100 px-6 py-4 flex items-center justify-between">
-              <h2 className="text-lg font-black text-gray-900">
+            <div className="sticky top-0 z-10 bg-white border-b border-gray-100 px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
+              <h2 className="text-lg font-black text-gray-900 min-w-0 break-words">
                 {modal.isNew ? (isAr ? 'إضافة' : 'Add') : (isAr ? 'تعديل' : 'Edit')}
                 {kindLabel}
               </h2>
-              <button onClick={() => setModal(null)} className="text-gray-400 hover:text-gray-700"><X className="w-5 h-5" /></button>
+              <button onClick={() => setModal(null)} className="shrink-0 text-gray-400 hover:text-gray-700"><X className="w-5 h-5" /></button>
             </div>
 
-            <div className="px-6 py-5">
+            <div className="px-4 sm:px-6 py-5">
               {modal.kind === 'packs' && (
                 <PackForm item={modal.item as PrimaryPack} isAr={isAr} onChange={item => setModal(m => m ? { ...m, item } : m)}
                   onSave={() => {
@@ -264,36 +264,36 @@ function PacksTab({ packs, isAr, onAdd, onEdit, onDelete }: {
 }) {
   return (
     <>
-      <div className="flex justify-end mb-4">
+      <div className="flex flex-wrap justify-end gap-2 mb-4">
         <button onClick={onAdd} className="flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white font-bold px-4 py-2.5 rounded-xl text-sm shadow-sm transition-colors">
           <Plus className="w-4 h-4" /> {isAr ? 'إضافة تغليف' : 'Add pack'}
         </button>
       </div>
-      <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
         {packs.map(p => {
           const typeName = isAr ? p.type_ar : (p.type_en || p.type_ar)
           const material = isAr ? p.material_ar : (p.material_en || p.material_ar)
           const suitable = isAr ? p.suitable_for_ar : (p.suitable_for_en || p.suitable_for_ar)
           return (
-          <div key={p.id} className={`bg-white border border-gray-200 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all ${!p.is_active ? 'opacity-60' : ''}`}>
-            <div className="flex items-start justify-between mb-3">
-              <div className="flex items-center gap-3">
+          <div key={p.id} className={`bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 shadow-sm hover:shadow-md transition-all ${!p.is_active ? 'opacity-60' : ''}`}>
+            <div className="flex items-start justify-between gap-2 mb-3">
+              <div className="flex items-center gap-3 min-w-0">
                 <div className="w-12 h-12 bg-orange-50 rounded-2xl flex items-center justify-center text-2xl flex-shrink-0">{p.icon}</div>
-                <div>
-                  <span className="text-[10px] bg-orange-100 text-orange-700 rounded-full px-2.5 py-0.5 font-bold">{typeName}</span>
-                  <h3 className="font-black text-gray-900 text-lg mt-1">{p.size_label}</h3>
+                <div className="min-w-0">
+                  <span className="inline-block text-[10px] bg-orange-100 text-orange-700 rounded-full px-2.5 py-0.5 font-bold">{typeName}</span>
+                  <h3 className="font-black text-gray-900 text-lg mt-1 break-words">{p.size_label}</h3>
                 </div>
               </div>
-              <div className="flex gap-1.5">
+              <div className="flex gap-1.5 shrink-0">
                 <button onClick={() => onEdit(p)} className="p-1.5 text-gray-400 hover:text-orange-500 hover:bg-orange-50 rounded-lg transition-colors"><Edit2 className="w-3.5 h-3.5" /></button>
                 <button onClick={() => onDelete(p.id)} className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"><Trash2 className="w-3.5 h-3.5" /></button>
               </div>
             </div>
             <div className="space-y-1.5 text-xs">
-              <div className="flex justify-between"><span className="text-gray-400">{isAr ? 'الحجم' : 'Size'}</span><span className="font-semibold">{p.size_value} {p.unit}</span></div>
-              <div className="flex justify-between"><span className="text-gray-400">{isAr ? 'المادة' : 'Material'}</span><span className="font-semibold">{material}</span></div>
-              <div className="flex justify-between"><span className="text-gray-400">{isAr ? 'التكلفة' : 'Cost'}</span><span className="font-bold text-orange-500">{p.cost_aed} AED</span></div>
-              {!!p.weight_kg && <div className="flex justify-between"><span className="text-gray-400">{isAr ? 'وزن فارغ' : 'Empty weight'}</span><span className="font-semibold">{p.weight_kg} {isAr ? 'كجم' : 'kg'}</span></div>}
+              <div className="flex justify-between gap-3"><span className="text-gray-400 shrink-0">{isAr ? 'الحجم' : 'Size'}</span><span className="min-w-0 text-end break-words font-semibold">{p.size_value} {p.unit}</span></div>
+              <div className="flex justify-between gap-3"><span className="text-gray-400 shrink-0">{isAr ? 'المادة' : 'Material'}</span><span className="min-w-0 text-end break-words font-semibold">{material}</span></div>
+              <div className="flex justify-between gap-3"><span className="text-gray-400 shrink-0">{isAr ? 'التكلفة' : 'Cost'}</span><span className="min-w-0 text-end break-words font-bold text-orange-500">{p.cost_aed} AED</span></div>
+              {!!p.weight_kg && <div className="flex justify-between gap-3"><span className="text-gray-400 shrink-0">{isAr ? 'وزن فارغ' : 'Empty weight'}</span><span className="min-w-0 text-end break-words font-semibold">{p.weight_kg} {isAr ? 'كجم' : 'kg'}</span></div>}
             </div>
             {p.image_url && (
               <div className="mt-3 pt-3 border-t border-gray-100">
@@ -301,7 +301,7 @@ function PacksTab({ packs, isAr, onAdd, onEdit, onDelete }: {
                   className="w-full h-24 object-contain rounded-xl bg-gray-50" />
               </div>
             )}
-            {suitable && <div className="mt-2 text-[10px] text-gray-400">{suitable}</div>}
+            {suitable && <div className="mt-2 text-[10px] text-gray-400 break-words">{suitable}</div>}
           </div>
           )
         })}
@@ -322,40 +322,40 @@ function CartonsTab({ cartons, isAr, onAdd, onEdit, onDelete }: {
   const kg = isAr ? 'كجم' : 'kg'
   return (
     <>
-      <div className="flex justify-end mb-4">
+      <div className="flex flex-wrap justify-end gap-2 mb-4">
         <button onClick={onAdd} className="flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white font-bold px-4 py-2.5 rounded-xl text-sm shadow-sm transition-colors">
           <Plus className="w-4 h-4" /> {isAr ? 'إضافة كرتون' : 'Add carton'}
         </button>
       </div>
-      <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
         {cartons.map(c => {
           const primaryName = isAr ? c.name_ar : (c.name_en || c.name_ar)
           const secondaryName = isAr ? c.name_en : c.name_ar
           const flute = isAr ? c.flute_ar : (c.flute_en || c.flute_ar)
           const suitable = isAr ? c.suitable_for_ar : (c.suitable_for_en || c.suitable_for_ar)
           return (
-          <div key={c.id} className={`bg-white border border-gray-200 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all ${!c.is_active ? 'opacity-60' : ''}`}>
-            <div className="flex items-start justify-between mb-3">
-              <div className="flex items-center gap-3">
+          <div key={c.id} className={`bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 shadow-sm hover:shadow-md transition-all ${!c.is_active ? 'opacity-60' : ''}`}>
+            <div className="flex items-start justify-between gap-2 mb-3">
+              <div className="flex items-center gap-3 min-w-0">
                 <div className="w-12 h-12 bg-indigo-50 rounded-2xl flex items-center justify-center text-2xl flex-shrink-0">{c.icon}</div>
-                <div>
-                  <h3 className="font-black text-gray-900 leading-tight">{primaryName}</h3>
-                  <p className="text-[10px] text-gray-400 mt-0.5">{secondaryName}</p>
+                <div className="min-w-0">
+                  <h3 className="font-black text-gray-900 leading-tight break-words">{primaryName}</h3>
+                  <p className="text-[10px] text-gray-400 mt-0.5 break-words">{secondaryName}</p>
                 </div>
               </div>
-              <div className="flex gap-1.5">
+              <div className="flex gap-1.5 shrink-0">
                 <button onClick={() => onEdit(c)} className="p-1.5 text-gray-400 hover:text-indigo-500 hover:bg-indigo-50 rounded-lg transition-colors"><Edit2 className="w-3.5 h-3.5" /></button>
                 <button onClick={() => onDelete(c.id)} className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"><Trash2 className="w-3.5 h-3.5" /></button>
               </div>
             </div>
             <div className="space-y-1.5 text-xs">
-              <div className="flex justify-between"><span className="text-gray-400">{isAr ? 'الأبعاد' : 'Dimensions'}</span><span className="font-semibold tabular-nums">{c.l_cm}×{c.w_cm}×{c.h_cm} {isAr ? 'سم' : 'cm'}</span></div>
-              <div className="flex justify-between"><span className="text-gray-400">{isAr ? 'وزن أقصى' : 'Max weight'}</span><span className="font-semibold">{c.max_weight_kg} {kg}</span></div>
-              {!!c.empty_weight_kg && <div className="flex justify-between"><span className="text-gray-400">{isAr ? 'وزن فارغ' : 'Empty weight'}</span><span className="font-semibold">{c.empty_weight_kg} {kg}</span></div>}
-              <div className="flex justify-between"><span className="text-gray-400">{isAr ? 'وحدة/كرتون' : 'Units/carton'}</span><span className="font-semibold">{c.default_units}</span></div>
-              <div className="flex justify-between"><span className="text-gray-400">{isAr ? 'كرتون/باليت' : 'Cartons/pallet'}</span><span className="font-semibold">{c.cartons_per_pallet}</span></div>
-              <div className="flex justify-between"><span className="text-gray-400">{isAr ? 'النوع' : 'Type'}</span><span className="font-semibold">{flute}</span></div>
-              <div className="flex justify-between"><span className="text-gray-400">{isAr ? 'التكلفة' : 'Cost'}</span><span className="font-bold text-indigo-500">{c.cost_aed} AED</span></div>
+              <div className="flex justify-between gap-3"><span className="text-gray-400 shrink-0">{isAr ? 'الأبعاد' : 'Dimensions'}</span><span className="min-w-0 text-end break-words font-semibold tabular-nums">{c.l_cm}×{c.w_cm}×{c.h_cm} {isAr ? 'سم' : 'cm'}</span></div>
+              <div className="flex justify-between gap-3"><span className="text-gray-400 shrink-0">{isAr ? 'وزن أقصى' : 'Max weight'}</span><span className="min-w-0 text-end break-words font-semibold">{c.max_weight_kg} {kg}</span></div>
+              {!!c.empty_weight_kg && <div className="flex justify-between gap-3"><span className="text-gray-400 shrink-0">{isAr ? 'وزن فارغ' : 'Empty weight'}</span><span className="min-w-0 text-end break-words font-semibold">{c.empty_weight_kg} {kg}</span></div>}
+              <div className="flex justify-between gap-3"><span className="text-gray-400 shrink-0">{isAr ? 'وحدة/كرتون' : 'Units/carton'}</span><span className="min-w-0 text-end break-words font-semibold">{c.default_units}</span></div>
+              <div className="flex justify-between gap-3"><span className="text-gray-400 shrink-0">{isAr ? 'كرتون/باليت' : 'Cartons/pallet'}</span><span className="min-w-0 text-end break-words font-semibold">{c.cartons_per_pallet}</span></div>
+              <div className="flex justify-between gap-3"><span className="text-gray-400 shrink-0">{isAr ? 'النوع' : 'Type'}</span><span className="min-w-0 text-end break-words font-semibold">{flute}</span></div>
+              <div className="flex justify-between gap-3"><span className="text-gray-400 shrink-0">{isAr ? 'التكلفة' : 'Cost'}</span><span className="min-w-0 text-end break-words font-bold text-indigo-500">{c.cost_aed} AED</span></div>
             </div>
             {c.image_url && (
               <div className="mt-3 pt-3 border-t border-gray-100">
@@ -363,7 +363,7 @@ function CartonsTab({ cartons, isAr, onAdd, onEdit, onDelete }: {
                   className="w-full h-28 object-contain rounded-xl bg-gray-50" />
               </div>
             )}
-            {suitable && <div className="mt-2 text-[10px] text-gray-400">{suitable}</div>}
+            {suitable && <div className="mt-2 text-[10px] text-gray-400 break-words">{suitable}</div>}
           </div>
           )
         })}
@@ -383,24 +383,24 @@ function OptionsTab({ options, isAr, onAdd, onEdit, onDelete }: {
 }) {
   return (
     <>
-      <div className="flex justify-end mb-4">
+      <div className="flex flex-wrap justify-end gap-2 mb-4">
         <button onClick={onAdd} className="flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white font-bold px-4 py-2.5 rounded-xl text-sm shadow-sm transition-colors">
           <Plus className="w-4 h-4" /> {isAr ? 'إضافة خيار' : 'Add option'}
         </button>
       </div>
       <div className="space-y-3">
         {options.map(o => (
-          <div key={o.id} className={`bg-white border border-gray-200 rounded-2xl px-5 py-4 flex items-center gap-4 ${!o.is_active ? 'opacity-60' : ''}`}>
-            <div className="flex-1">
-              <div className="font-bold text-gray-900 text-sm">{isAr ? o.label_ar : (o.label_en || o.label_ar)}</div>
-              <div className="text-xs text-gray-400 mt-0.5">{isAr ? o.label_en : o.label_ar}</div>
+          <div key={o.id} className={`bg-white border border-gray-200 rounded-2xl px-4 sm:px-5 py-4 flex flex-wrap items-center gap-x-4 gap-y-2 ${!o.is_active ? 'opacity-60' : ''}`}>
+            <div className="flex-1 min-w-[10rem]">
+              <div className="font-bold text-gray-900 text-sm break-words">{isAr ? o.label_ar : (o.label_en || o.label_ar)}</div>
+              <div className="text-xs text-gray-400 mt-0.5 break-words">{isAr ? o.label_en : o.label_ar}</div>
             </div>
-            <div className="flex gap-6 text-xs text-gray-600 tabular-nums">
+            <div className="flex flex-wrap gap-x-6 gap-y-1 text-xs text-gray-600 tabular-nums">
               <span title={isAr ? 'معامل الكرتون' : 'Carton multiplier'}>×{Number(o.carton_mult).toFixed(2)}</span>
               {o.per_unit_add > 0 && <span title={isAr ? 'إضافة لكل وحدة' : 'Add-on per unit'}>+{o.per_unit_add} {isAr ? 'AED/وحدة' : 'AED/unit'}</span>}
               {o.setup_aed > 0 && <span title={isAr ? 'رسوم إعداد' : 'Setup fee'}>{o.setup_aed} {isAr ? 'AED إعداد' : 'AED setup'}</span>}
             </div>
-            <div className="flex gap-1.5">
+            <div className="flex gap-1.5 shrink-0">
               <button onClick={() => onEdit(o)} className="p-1.5 text-gray-400 hover:text-orange-500 hover:bg-orange-50 rounded-lg transition-colors"><Edit2 className="w-3.5 h-3.5" /></button>
               <button onClick={() => onDelete(o.id)} className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"><Trash2 className="w-3.5 h-3.5" /></button>
             </div>
@@ -424,13 +424,13 @@ function PackForm({ item, isAr, onChange, onSave, saving }: {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-4">
-        <div className="w-16 h-16 bg-orange-50 rounded-2xl flex items-center justify-center text-3xl">{item.icon}</div>
+        <div className="shrink-0 w-16 h-16 bg-orange-50 rounded-2xl flex items-center justify-center text-3xl">{item.icon}</div>
         <Field label={isAr ? 'الأيقونة' : 'Icon'}>
           <input value={item.icon} onChange={e => set('icon', e.target.value)}
             className="w-20 border border-gray-200 rounded-xl px-3 py-2.5 text-xl text-center focus:outline-none focus:border-orange-400" />
         </Field>
       </div>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <Field label={isAr ? 'النوع' : 'Type'}>
           <select value={item.type} onChange={e => {
             const t = PACK_TYPES.find(x => x.en === e.target.value) ?? PACK_TYPES[0]
@@ -446,7 +446,7 @@ function PackForm({ item, isAr, onChange, onSave, saving }: {
           </select>
         </Field>
       </div>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <Field label={isAr ? 'تسمية الحجم *' : 'Size label *'}>
           <input value={item.size_label} onChange={e => set('size_label', e.target.value)}
             placeholder={isAr ? 'مثال: 1kg' : 'e.g. 1kg'} dir="ltr" className={inp} />
@@ -456,7 +456,7 @@ function PackForm({ item, isAr, onChange, onSave, saving }: {
             className={numInp} dir="ltr" />
         </Field>
       </div>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <Field label={isAr ? 'المادة (AR)' : 'Material (AR)'}>
           <input value={item.material_ar} onChange={e => set('material_ar', e.target.value)} className={inp} />
         </Field>
@@ -464,7 +464,7 @@ function PackForm({ item, isAr, onChange, onSave, saving }: {
           <input value={item.material_en} onChange={e => set('material_en', e.target.value)} dir="ltr" className={inp} />
         </Field>
       </div>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <Field label={isAr ? 'التكلفة (AED)' : 'Cost (AED)'}>
           <input type="number" step="0.01" value={item.cost_aed} onChange={e => set('cost_aed', +e.target.value)}
             className={numInp} dir="ltr" />
@@ -492,11 +492,11 @@ function PackForm({ item, isAr, onChange, onSave, saving }: {
       <Field label={isAr ? 'مناسب لـ (EN)' : 'Suitable for (EN)'}>
         <input value={item.suitable_for_en} onChange={e => set('suitable_for_en', e.target.value)} dir="ltr" className={inp} />
       </Field>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <Field label={isAr ? 'الترتيب' : 'Sort order'}>
           <input type="number" value={item.sort_order} onChange={e => set('sort_order', +e.target.value)} className={numInp} dir="ltr" />
         </Field>
-        <div className="flex items-end pb-1">
+        <div className="flex items-end sm:pb-1">
           <label className="flex items-center gap-2 cursor-pointer text-sm text-gray-700">
             <input type="checkbox" checked={item.is_active} onChange={e => set('is_active', e.target.checked)} className="w-4 h-4 accent-orange-500" />
             {isAr ? 'نشط' : 'Active'}
@@ -525,13 +525,13 @@ function CartonForm({ item, isAr, onChange, onSave, saving }: {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-4">
-        <div className="w-16 h-16 bg-indigo-50 rounded-2xl flex items-center justify-center text-3xl">{item.icon}</div>
+        <div className="shrink-0 w-16 h-16 bg-indigo-50 rounded-2xl flex items-center justify-center text-3xl">{item.icon}</div>
         <Field label={isAr ? 'الأيقونة' : 'Icon'}>
           <input value={item.icon} onChange={e => set('icon', e.target.value)}
             className="w-20 border border-gray-200 rounded-xl px-3 py-2.5 text-xl text-center focus:outline-none focus:border-orange-400" />
         </Field>
       </div>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <Field label={isAr ? 'الاسم بالعربية *' : 'Name in Arabic *'}>
           <input value={item.name_ar} onChange={e => set('name_ar', e.target.value)} className={inp} />
         </Field>
@@ -550,7 +550,7 @@ function CartonForm({ item, isAr, onChange, onSave, saving }: {
           ))}
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <Field label={isAr ? 'وزن تحمل أقصى (كجم)' : 'Max load (kg)'}>
           <input type="number" step="0.5" value={item.max_weight_kg} onChange={e => set('max_weight_kg', +e.target.value)} className={numInp} dir="ltr" />
         </Field>
@@ -564,7 +564,7 @@ function CartonForm({ item, isAr, onChange, onSave, saving }: {
           <input type="number" value={item.cartons_per_pallet} onChange={e => set('cartons_per_pallet', +e.target.value)} className={numInp} dir="ltr" />
         </Field>
       </div>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <Field label={isAr ? 'نوع الكرتون (AR)' : 'Carton type (AR)'}>
           <input value={item.flute_ar} onChange={e => set('flute_ar', e.target.value)} className={inp} placeholder={isAr ? 'مثال: مموج BC (جدار مزدوج)' : 'e.g. BC-flute (double wall), in Arabic'} />
         </Field>
@@ -593,11 +593,11 @@ function CartonForm({ item, isAr, onChange, onSave, saving }: {
       <Field label={isAr ? 'مناسب لـ (EN)' : 'Suitable for (EN)'}>
         <input value={item.suitable_for_en} onChange={e => set('suitable_for_en', e.target.value)} dir="ltr" className={inp} />
       </Field>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <Field label={isAr ? 'الترتيب' : 'Sort order'}>
           <input type="number" value={item.sort_order} onChange={e => set('sort_order', +e.target.value)} className={numInp} dir="ltr" />
         </Field>
-        <div className="flex items-end pb-1">
+        <div className="flex items-end sm:pb-1">
           <label className="flex items-center gap-2 cursor-pointer text-sm text-gray-700">
             <input type="checkbox" checked={item.is_active} onChange={e => set('is_active', e.target.checked)} className="w-4 h-4 accent-orange-500" />
             {isAr ? 'نشط' : 'Active'}
@@ -621,7 +621,7 @@ function OptionForm({ item, isAr, onChange, onSave, saving }: {
   const set = (k: keyof PackOption, v: unknown) => onChange({ ...item, [k]: v })
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <Field label={isAr ? 'الاسم بالعربية *' : 'Name in Arabic *'}>
           <input value={item.label_ar} onChange={e => set('label_ar', e.target.value)} className={inp} />
         </Field>
@@ -629,7 +629,7 @@ function OptionForm({ item, isAr, onChange, onSave, saving }: {
           <input value={item.label_en} onChange={e => set('label_en', e.target.value)} dir="ltr" className={inp} />
         </Field>
       </div>
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <Field label={isAr ? 'معامل الكرتون (×)' : 'Carton multiplier (×)'}>
           <input type="number" step="0.01" value={item.carton_mult} onChange={e => set('carton_mult', +e.target.value)} className={numInp} dir="ltr" />
         </Field>
@@ -655,11 +655,11 @@ function OptionForm({ item, isAr, onChange, onSave, saving }: {
           </>
         )}
       </div>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <Field label={isAr ? 'الترتيب' : 'Sort order'}>
           <input type="number" value={item.sort_order} onChange={e => set('sort_order', +e.target.value)} className={numInp} dir="ltr" />
         </Field>
-        <div className="flex items-end pb-1">
+        <div className="flex items-end sm:pb-1">
           <label className="flex items-center gap-2 cursor-pointer text-sm text-gray-700">
             <input type="checkbox" checked={item.is_active} onChange={e => set('is_active', e.target.checked)} className="w-4 h-4 accent-orange-500" />
             {isAr ? 'نشط' : 'Active'}
@@ -675,7 +675,7 @@ function OptionForm({ item, isAr, onChange, onSave, saving }: {
 
 function SaveBar({ onSave, saving, isAr }: { onSave: () => void; saving: boolean; isAr: boolean }) {
   return (
-    <div className="sticky bottom-0 bg-white border-t border-gray-100 pt-4 flex gap-3">
+    <div className="sticky bottom-0 bg-white border-t border-gray-100 pt-4 pb-1 flex gap-3">
       <button onClick={onSave} disabled={saving}
         className="flex-1 flex items-center justify-center gap-2 bg-orange-500 hover:bg-orange-600 disabled:opacity-50 text-white font-bold py-2.5 rounded-xl transition-colors text-sm">
         <Save className="w-4 h-4" />

@@ -104,18 +104,18 @@ function ProviderForm({ item, onSave, onClose, isAr }: {
   const sel = "w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-orange-400 bg-white"
 
   return (
-    <div className="fixed inset-0 bg-black/50 z-50 flex items-start justify-center p-4 overflow-y-auto" dir={isAr ? 'rtl' : 'ltr'}>
-      <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl my-6">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
-          <h2 className="font-black text-slate-800">{item.id ? (isAr ? 'تعديل مورد' : 'Edit Provider') : (isAr ? 'إضافة مورد' : 'Add Provider')}</h2>
-          <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-xl hover:bg-slate-100 transition-colors">
+    <div className="fixed inset-0 bg-black/50 z-50 flex items-start justify-center p-3 sm:p-4 overflow-y-auto" dir={isAr ? 'rtl' : 'ltr'}>
+      <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl my-4 sm:my-6">
+        <div className="flex items-center justify-between gap-3 px-4 sm:px-5 py-4 border-b border-slate-100">
+          <h2 className="font-black text-slate-800 min-w-0 truncate">{item.id ? (isAr ? 'تعديل مورد' : 'Edit Provider') : (isAr ? 'إضافة مورد' : 'Add Provider')}</h2>
+          <button onClick={onClose} className="w-8 h-8 shrink-0 flex items-center justify-center rounded-xl hover:bg-slate-100 transition-colors">
             <X className="w-4 h-4 text-slate-500"/>
           </button>
         </div>
-        <div className="p-5 space-y-4">
+        <div className="p-4 sm:p-5 space-y-4">
 
           {/* Names */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field label={isAr ? 'الاسم بالإنجليزية *' : 'English name *'}>
               <input value={form.name_en} onChange={e => { upd('name_en', e.target.value); if (!form.id) upd('slug', autoSlug(e.target.value)) }}
                 placeholder="e.g. Gulf Food Trading LLC" className={inp}/>
@@ -127,7 +127,7 @@ function ProviderForm({ item, onSave, onClose, isAr }: {
           </div>
 
           {/* Slug + Type */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field label="Slug (URL)">
               <input value={form.slug} onChange={e => upd('slug', e.target.value.toLowerCase().replace(/[^a-z0-9-]/g,''))}
                 placeholder="gulf-food-trading" className={inp} dir="ltr"/>
@@ -141,7 +141,7 @@ function ProviderForm({ item, onSave, onClose, isAr }: {
           </div>
 
           {/* Category + Emirate */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field label={isAr ? 'التصنيف' : 'Category'}>
               <select value={form.category} onChange={e => upd('category', e.target.value)} className={sel}>
                 {CAT_OPTIONS.map(c => <option key={c} value={c}>{c}</option>)}
@@ -156,7 +156,7 @@ function ProviderForm({ item, onSave, onClose, isAr }: {
           </div>
 
           {/* License */}
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <Field label={isAr ? 'رقم الرخصة' : 'License no.'}>
               <input value={form.license_no ?? ''} onChange={e => upd('license_no', e.target.value || null)}
                 placeholder="CN-1234567" className={inp} dir="ltr"/>
@@ -171,7 +171,7 @@ function ProviderForm({ item, onSave, onClose, isAr }: {
           </div>
 
           {/* Contact */}
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <Field label={isAr ? 'الهاتف' : 'Phone'}>
               <input value={form.phone ?? ''} onChange={e => upd('phone', e.target.value || null)}
                 placeholder="+971 4 123 4567" className={inp} dir="ltr"/>
@@ -193,7 +193,7 @@ function ProviderForm({ item, onSave, onClose, isAr }: {
           </Field>
 
           {/* Toggles */}
-          <div className="flex items-center gap-6 pt-1">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3 pt-1">
             {([
               { k: 'is_active'   as const, ar: 'نشط',    en: 'Active' },
               { k: 'is_verified' as const, ar: 'موثق',   en: 'Verified' },
@@ -210,7 +210,7 @@ function ProviderForm({ item, onSave, onClose, isAr }: {
 
           {err && <p className="text-xs text-red-500 bg-red-50 rounded-xl px-3 py-2">{err}</p>}
         </div>
-        <div className="px-5 py-4 border-t border-slate-100 flex justify-end gap-2">
+        <div className="px-4 sm:px-5 py-4 border-t border-slate-100 flex flex-wrap justify-end gap-2">
           <button onClick={onClose} className="px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition-colors">
             {isAr ? 'إلغاء' : 'Cancel'}
           </button>
@@ -252,20 +252,20 @@ function ActivityLog({ provider, isAr, onClose }: { provider: Provider; isAr: bo
   }, [provider.id])
 
   return (
-    <div className="fixed inset-0 bg-black/50 z-50 flex items-start justify-center p-4 overflow-y-auto" dir={isAr ? 'rtl' : 'ltr'}>
-      <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl my-6">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
-          <div>
-            <h2 className="font-black text-slate-800 text-sm">{provider.name_en}</h2>
-            {provider.name_ar && <p className="text-xs text-slate-400" dir="rtl">{provider.name_ar}</p>}
+    <div className="fixed inset-0 bg-black/50 z-50 flex items-start justify-center p-3 sm:p-4 overflow-y-auto" dir={isAr ? 'rtl' : 'ltr'}>
+      <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl my-4 sm:my-6">
+        <div className="flex items-center justify-between gap-3 px-4 sm:px-5 py-4 border-b border-slate-100">
+          <div className="min-w-0">
+            <h2 className="font-black text-slate-800 text-sm break-words">{provider.name_en}</h2>
+            {provider.name_ar && <p className="text-xs text-slate-400 break-words" dir="rtl">{provider.name_ar}</p>}
           </div>
-          <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-xl hover:bg-slate-100">
+          <button onClick={onClose} className="w-8 h-8 shrink-0 flex items-center justify-center rounded-xl hover:bg-slate-100">
             <X className="w-4 h-4 text-slate-500" />
           </button>
         </div>
 
         {/* Counters */}
-        <div className="grid grid-cols-4 gap-2 p-4 border-b border-slate-100">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-4 border-b border-slate-100">
           {[
             { Icon: Eye,   v: provider.views_count ?? 0,         l: isAr ? 'مشاهدات' : 'Views' },
             { Icon: Inbox, v: provider.rfq_received_count ?? 0,  l: isAr ? 'طلبات واردة' : 'RFQ in' },
@@ -280,7 +280,7 @@ function ActivityLog({ provider, isAr, onClose }: { provider: Provider; isAr: bo
           ))}
         </div>
 
-        <div className="p-5 max-h-[50vh] overflow-y-auto">
+        <div className="p-4 sm:p-5 max-h-[50vh] overflow-y-auto">
           {loading ? (
             <div className="flex justify-center py-10"><RefreshCw className="w-5 h-5 animate-spin text-slate-300" /></div>
           ) : (
@@ -294,7 +294,7 @@ function ActivityLog({ provider, isAr, onClose }: { provider: Provider; isAr: bo
                       <div key={r.id} className="flex items-start justify-between gap-2 text-xs bg-slate-50 rounded-xl px-3 py-2">
                         <div className="min-w-0">
                           <div className="font-semibold text-slate-700 truncate">{r.product_name}</div>
-                          <div className="text-slate-400">{r.contact_name}{r.notes ? ` · ${r.notes}` : ''}</div>
+                          <div className="text-slate-400 break-words">{r.contact_name}{r.notes ? ` · ${r.notes}` : ''}</div>
                         </div>
                         <span className="text-[10px] px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-slate-500 flex-shrink-0">{r.status}</span>
                       </div>
@@ -311,8 +311,8 @@ function ActivityLog({ provider, isAr, onClose }: { provider: Provider; isAr: bo
                 <div className="space-y-1">
                   {events.map(e => (
                     <div key={e.id} className="flex items-center justify-between gap-2 text-xs py-1.5 border-b border-slate-50 last:border-0">
-                      <span className="text-slate-600">{(isAr ? EVENT_AR : EVENT_EN)[e.event_type] ?? e.event_type}</span>
-                      <span className="text-[10px] text-slate-400">{new Date(e.created_at).toLocaleString(isAr ? 'ar-AE' : 'en-AE')}</span>
+                      <span className="text-slate-600 min-w-0 truncate">{(isAr ? EVENT_AR : EVENT_EN)[e.event_type] ?? e.event_type}</span>
+                      <span className="text-[10px] text-slate-400 shrink-0 whitespace-nowrap">{new Date(e.created_at).toLocaleString(isAr ? 'ar-AE' : 'en-AE')}</span>
                     </div>
                   ))}
                 </div>
@@ -418,15 +418,15 @@ export default function ProvidersAdminPage() {
   const filtered = providers
 
   return (
-    <div className="p-6 space-y-5" dir={isAr ? 'rtl' : 'ltr'}>
+    <div className="p-4 sm:p-6 space-y-5 min-w-0" dir={isAr ? 'rtl' : 'ltr'}>
 
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
           <h1 className="text-xl font-black text-slate-800">{isAr ? 'إدارة الموردين' : 'Providers'}</h1>
           <p className="text-sm text-slate-400 mt-0.5">{total.toLocaleString()} {isAr ? 'مورد إجمالي' : 'providers total'}</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button onClick={load} className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold text-slate-600 hover:bg-slate-50 transition-colors">
             <RefreshCw className="w-3.5 h-3.5"/>
             {isAr ? 'تحديث' : 'Refresh'}
@@ -440,7 +440,7 @@ export default function ProvidersAdminPage() {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-3 lg:grid-cols-6 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         {[
           { label: isAr ? 'الإجمالي' : 'Total',    v: stats.total,    c: 'text-slate-700' },
           { label: isAr ? 'نشط' : 'Active',         v: stats.active,   c: 'text-emerald-600' },
@@ -449,37 +449,37 @@ export default function ProvidersAdminPage() {
           { label: isAr ? 'معبئون' : 'Repackers',   v: stats.repack,   c: 'text-purple-600' },
           { label: isAr ? 'بانتظار التوثيق' : 'Pending', v: stats.pending, c: 'text-amber-600' },
         ].map((s, i) => (
-          <div key={i} className="bg-white border border-slate-200 rounded-2xl p-3 text-center">
+          <div key={i} className="bg-white border border-slate-200 rounded-2xl p-3 text-center min-w-0">
             <div className={`text-2xl font-black tabular-nums ${s.c}`}>{s.v.toLocaleString()}</div>
-            <div className="text-[10px] text-slate-400 mt-0.5">{s.label}</div>
+            <div className="text-[10px] text-slate-400 mt-0.5 truncate">{s.label}</div>
           </div>
         ))}
       </div>
 
       {/* Filters */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-4 flex flex-wrap gap-3">
-        <div className="flex items-center gap-2 flex-1 min-w-[200px] border border-slate-200 rounded-xl px-3">
+      <div className="bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 flex flex-wrap gap-2 sm:gap-3">
+        <div className="flex items-center gap-2 flex-1 basis-full sm:basis-auto min-w-0 sm:min-w-[200px] border border-slate-200 rounded-xl px-3">
           <Search className="w-4 h-4 text-slate-400 flex-shrink-0"/>
           <input value={search} onChange={e => onSearch(e.target.value)}
             placeholder={isAr ? 'بحث بالاسم أو رقم الرخصة...' : 'Search by name or license...'}
-            className="flex-1 py-2 text-sm focus:outline-none" dir={isAr ? 'rtl' : 'ltr'}/>
+            className="flex-1 min-w-0 py-2 text-sm focus:outline-none" dir={isAr ? 'rtl' : 'ltr'}/>
           {search && <button onClick={() => onSearch('')}><X className="w-3.5 h-3.5 text-slate-400"/></button>}
         </div>
         <select value={typeFilter} onChange={e => onType(e.target.value as typeof typeFilter)}
-          className="border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none bg-white">
+          className="flex-1 sm:flex-none min-w-0 max-w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none bg-white">
           <option value="all">{isAr ? 'كل الأنواع' : 'All types'}</option>
           <option value="trader">{isAr ? 'تجار' : 'Traders'}</option>
           <option value="repackager">{isAr ? 'معبئون' : 'Repackers'}</option>
         </select>
         <select value={statusFilter} onChange={e => onStatus(e.target.value as typeof statusFilter)}
-          className="border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none bg-white">
+          className="flex-1 sm:flex-none min-w-0 max-w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none bg-white">
           <option value="all">{isAr ? 'كل الحالات' : 'All status'}</option>
           <option value="active">{isAr ? 'نشط' : 'Active'}</option>
           <option value="inactive">{isAr ? 'غير نشط' : 'Inactive'}</option>
           <option value="pending">{isAr ? 'بانتظار التوثيق' : 'Pending verification'}</option>
         </select>
         <select value={categoryFilter} onChange={e => onCategory(e.target.value)}
-          className="border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none bg-white">
+          className="flex-1 sm:flex-none min-w-0 max-w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none bg-white">
           <option value="all">{isAr ? 'كل التصنيفات' : 'All categories'}</option>
           {CAT_OPTIONS.map(c => <option key={c} value={c}>{c}</option>)}
         </select>
@@ -497,7 +497,7 @@ export default function ProvidersAdminPage() {
           <div className="text-center py-16 text-slate-400 text-sm">{isAr ? 'لا توجد نتائج' : 'No results'}</div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full min-w-[820px] text-sm">
               <thead>
                 <tr className="border-b border-slate-100 bg-slate-50">
                   {[
@@ -516,10 +516,10 @@ export default function ProvidersAdminPage() {
               <tbody className="divide-y divide-slate-50">
                 {filtered.map(p => (
                   <tr key={p.id} className={`hover:bg-slate-50 transition-colors ${!p.is_active ? 'opacity-50' : ''}`}>
-                    <td className="px-4 py-3">
-                      <div className="font-semibold text-slate-800 text-sm leading-tight">{p.name_en}</div>
+                    <td className="px-4 py-3 max-w-[260px]">
+                      <div className="font-semibold text-slate-800 text-sm leading-tight break-words">{p.name_en}</div>
                       {p.name_ar && <div className="text-xs text-slate-400 mt-0.5" dir="rtl">{p.name_ar}</div>}
-                      {p.slug && <div className="text-[10px] text-slate-300 font-mono mt-0.5">/{p.slug}</div>}
+                      {p.slug && <div className="text-[10px] text-slate-300 font-mono mt-0.5 truncate" dir="ltr">/{p.slug}</div>}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">
                       {p.type === 'trader'
@@ -582,7 +582,7 @@ export default function ProvidersAdminPage() {
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-center gap-2">
+        <div className="flex flex-wrap items-center justify-center gap-2">
           <button disabled={page <= 1} onClick={() => goPage(page - 1)}
             className="px-3 py-1.5 rounded-xl border border-slate-200 text-sm font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
             {isAr ? 'السابق' : 'Prev'}

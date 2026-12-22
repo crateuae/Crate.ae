@@ -89,15 +89,15 @@ function MailInner() {
   const newTo = sp.get('to')
 
   return (
-    <div className="p-4 lg:p-6 space-y-4" dir={isAr ? 'rtl' : 'ltr'}>
+    <div className="p-4 sm:p-6 space-y-4 min-w-0" dir={isAr ? 'rtl' : 'ltr'}>
       {/* Header */}
       <div className="flex flex-wrap items-center gap-3">
-        <div className="w-10 h-10 rounded-2xl bg-orange-50 flex items-center justify-center"><Mail className="w-5 h-5 text-orange-500" /></div>
-        <div>
+        <div className="w-10 h-10 shrink-0 rounded-2xl bg-orange-50 flex items-center justify-center"><Mail className="w-5 h-5 text-orange-500" /></div>
+        <div className="min-w-0 flex-1 basis-56">
           <h1 className="text-xl font-black text-gray-900">{isAr ? 'البريد' : 'Mail'}</h1>
-          <p className="text-xs text-gray-500">{isAr ? 'وارد وصادر uae@ و info@crate.ae في مكان واحد، مربوط بالطلبات والعروض والحملات.' : 'Incoming and outgoing mail for uae@ and info@crate.ae in one place, linked to requests, offers and campaigns.'}</p>
+          <p className="text-xs text-gray-500 break-words">{isAr ? 'وارد وصادر uae@ و info@crate.ae في مكان واحد، مربوط بالطلبات والعروض والحملات.' : 'Incoming and outgoing mail for uae@ and info@crate.ae in one place, linked to requests, offers and campaigns.'}</p>
         </div>
-        <div className="ms-auto flex items-center gap-2">
+        <div className="ms-auto flex flex-wrap items-center gap-2">
           <button type="button" onClick={() => { load(); setReloadKey(k => k + 1) }} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-gray-200 bg-white text-xs text-gray-600 hover:bg-gray-50">
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />{isAr ? 'تحديث' : 'Refresh'}
           </button>
@@ -110,7 +110,7 @@ function MailInner() {
       {setup && (!setup.outbound || !setup.state) && (
         <div className="flex items-start gap-2 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800">
           <Database className="w-4 h-4 shrink-0 mt-0.5" />
-          <span>{isAr
+          <span className="min-w-0 break-words">{isAr
             ? 'خطوة إعداد واحدة: شغّل ملف supabase/mail_unified.sql في Supabase لتفعيل سجل المرسل وحالة المقروء/الأرشيف. الوارد يعمل الآن.'
             : 'One setup step: run supabase/mail_unified.sql in Supabase to turn on the sent log and read/archive state. Incoming mail already works.'}</span>
         </div>
@@ -120,7 +120,7 @@ function MailInner() {
       <div className="flex flex-wrap items-center gap-2">
         {FOLDERS.map(f => (
           <button key={f.key} type="button" onClick={() => setParams({ f: f.key === 'inbox' ? null : f.key })}
-            className={`px-3 py-1.5 rounded-xl text-xs border transition-colors ${folder === f.key ? 'bg-orange-500 text-white border-orange-500 font-bold' : 'bg-white text-gray-600 border-gray-200 hover:border-orange-300'}`}>
+            className={`px-3 py-1.5 rounded-xl text-xs border whitespace-nowrap transition-colors ${folder === f.key ? 'bg-orange-500 text-white border-orange-500 font-bold' : 'bg-white text-gray-600 border-gray-200 hover:border-orange-300'}`}>
             {isAr ? f.ar : f.en}{counts ? <span className={`ms-1.5 ${folder === f.key ? 'text-orange-100' : 'text-gray-400'}`}>{counts[f.key]}</span> : null}
           </button>
         ))}
@@ -131,9 +131,9 @@ function MailInner() {
         </form>
       </div>
 
-      <div className={`grid gap-4 ${showThread ? 'lg:grid-cols-[340px_1fr] xl:grid-cols-[360px_1fr_280px]' : 'grid-cols-1'}`}>
+      <div className={`grid grid-cols-1 gap-4 items-start ${showThread ? 'lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)] xl:grid-cols-[minmax(0,340px)_minmax(0,1fr)_260px] 2xl:grid-cols-[minmax(0,360px)_minmax(0,1fr)_280px]' : ''}`}>
         {/* Conversation list */}
-        <div className={`bg-white rounded-2xl border border-gray-200 overflow-hidden ${showThread ? 'hidden lg:block' : ''}`}>
+        <div className={`min-w-0 bg-white rounded-2xl border border-gray-200 overflow-hidden ${showThread ? 'hidden lg:block' : ''}`}>
           {loading && !list.length ? (
             <div className="p-10 flex justify-center"><Loader2 className="w-5 h-5 animate-spin text-gray-300" /></div>
           ) : !list.length ? (
@@ -148,10 +148,10 @@ function MailInner() {
                       className={`w-full text-start px-4 py-3 flex gap-3 transition-colors ${active ? 'bg-orange-50' : 'hover:bg-gray-50'}`}>
                       <span className={`mt-1.5 w-2 h-2 rounded-full shrink-0 ${c.unread ? 'bg-orange-500' : 'bg-transparent'}`} />
                       <span className="min-w-0 flex-1 space-y-0.5">
-                        <span className="flex items-center gap-2">
-                          <span className={`truncate text-[13px] ${c.unread ? 'font-bold text-gray-900' : 'text-gray-700'}`} dir="auto">{c.name || c.contact}</span>
-                          {c.risk !== 'low' && <span className={`text-[9px] px-1.5 py-0.5 rounded-full ${RISK_LABEL[c.risk].badge}`}>{isAr ? RISK_LABEL[c.risk].ar : RISK_LABEL[c.risk].en}</span>}
-                          <span className="ms-auto text-[10px] text-gray-400 whitespace-nowrap">{fmt(c.last_at)}</span>
+                        <span className="flex items-center gap-2 min-w-0">
+                          <span className={`min-w-0 truncate text-[13px] ${c.unread ? 'font-bold text-gray-900' : 'text-gray-700'}`} dir="auto">{c.name || c.contact}</span>
+                          {c.risk !== 'low' && <span className={`shrink-0 whitespace-nowrap text-[9px] px-1.5 py-0.5 rounded-full ${RISK_LABEL[c.risk].badge}`}>{isAr ? RISK_LABEL[c.risk].ar : RISK_LABEL[c.risk].en}</span>}
+                          <span className="ms-auto shrink-0 text-[10px] text-gray-400 whitespace-nowrap">{fmt(c.last_at)}</span>
                         </span>
                         {c.name && <span className="block truncate text-[10px] text-gray-400" dir="ltr">{c.contact}</span>}
                         <span className={`block truncate text-xs ${c.unread ? 'text-gray-800' : 'text-gray-600'}`} dir="auto">
@@ -160,9 +160,9 @@ function MailInner() {
                         {c.snippet && <span className="block truncate text-[11px] text-gray-400" dir="auto">{c.snippet}</span>}
                         <span className="flex flex-wrap items-center gap-1 pt-0.5">
                           <span className="text-[10px] text-gray-400">{c.count} {isAr ? 'رسالة' : c.count === 1 ? 'message' : 'messages'}</span>
-                          {c.unread > 1 && <span className="text-[10px] px-1.5 rounded-full bg-orange-500 text-white">{c.unread}</span>}
+                          {c.unread > 1 && <span className="min-w-4 text-center text-[10px] px-1.5 rounded-full bg-orange-500 text-white tabular-nums">{c.unread}</span>}
                           {c.refs.slice(0, 3).map(r => (
-                            <span key={`${r.type}:${r.id}`} className={`text-[9px] px-1.5 py-0.5 rounded-full border ${REF_META[r.type].tone}`}>{isAr ? REF_META[r.type].ar : REF_META[r.type].en}</span>
+                            <span key={`${r.type}:${r.id}`} className={`whitespace-nowrap text-[9px] px-1.5 py-0.5 rounded-full border ${REF_META[r.type].tone}`}>{isAr ? REF_META[r.type].ar : REF_META[r.type].en}</span>
                           ))}
                         </span>
                       </span>
@@ -178,17 +178,17 @@ function MailInner() {
         {showThread && (
           <div className="bg-white rounded-2xl border border-gray-200 p-4 lg:p-5 space-y-4 min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <button type="button" onClick={() => setParams({ c: null, ref: null, compose: null, to: null })} className="lg:hidden inline-flex items-center gap-1 text-xs text-gray-500">
+              <button type="button" onClick={() => setParams({ c: null, ref: null, compose: null, to: null })} className="lg:hidden shrink-0 inline-flex items-center gap-1 px-2 py-1 -ms-2 rounded-lg text-xs text-gray-500 hover:bg-gray-50">
                 <ArrowRight className={`w-3.5 h-3.5 ${isAr ? '' : 'rotate-180'}`} />{isAr ? 'القائمة' : 'List'}
               </button>
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1 basis-40">
                 <div className="text-sm font-bold text-gray-900 truncate" dir="auto">
                   {composing && !contact ? (isAr ? 'رسالة جديدة' : 'New message') : selected?.name || contact || (ref ? `${isAr ? REF_META[ref.type].ar : REF_META[ref.type].en}` : '')}
                 </div>
-                {contact && <div className="text-[11px] text-gray-400" dir="ltr">{contact}{selected?.mailbox ? ` · ${selected.mailbox}` : ''}</div>}
+                {contact && <div className="text-[11px] text-gray-400 break-all" dir="ltr">{contact}{selected?.mailbox ? ` · ${selected.mailbox}` : ''}</div>}
               </div>
               {contact && setup?.state && selected && (
-                <div className="ms-auto flex items-center gap-1.5">
+                <div className="ms-auto flex shrink-0 items-center gap-1.5">
                   <button type="button" onClick={() => mark({ read: false })} title={isAr ? 'تعليم كغير مقروء' : 'Mark unread'} className="p-2 rounded-xl border border-gray-200 text-gray-500 hover:bg-gray-50"><MailWarning className="w-3.5 h-3.5" /></button>
                   {selected.archived
                     ? <button type="button" onClick={() => mark({ archived: false })} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-gray-200 text-xs text-gray-600 hover:bg-gray-50"><ArchiveRestore className="w-3.5 h-3.5" />{isAr ? 'إعادة للوارد' : 'Move to inbox'}</button>
@@ -211,7 +211,7 @@ function MailInner() {
 
         {/* Linked records */}
         {showThread && (
-          <aside className="hidden xl:block space-y-3">
+          <aside className="hidden xl:block min-w-0 space-y-3">
             <div className="bg-white rounded-2xl border border-gray-200 p-4 space-y-3">
               <div className="flex items-center gap-1.5 text-[11px] font-bold text-gray-500"><Link2 className="w-3.5 h-3.5" />{isAr ? 'مرتبط بهذه المراسلة' : 'Linked to this conversation'}</div>
               {!thread ? <Loader2 className="w-4 h-4 animate-spin text-gray-300" />
@@ -224,8 +224,8 @@ function MailInner() {
                         return (
                           <li key={`${r.type}:${r.id}`}>
                             <Link href={href} target={external ? '_blank' : undefined} className="block rounded-xl border border-gray-100 hover:border-orange-200 hover:bg-orange-50/40 px-3 py-2 space-y-1">
-                              <span className="flex items-center gap-1.5">
-                                <span className={`text-[9px] px-1.5 py-0.5 rounded-full border ${REF_META[r.type].tone}`}>{isAr ? REF_META[r.type].ar : REF_META[r.type].en}</span>
+                              <span className="flex flex-wrap items-center gap-1.5">
+                                <span className={`whitespace-nowrap text-[9px] px-1.5 py-0.5 rounded-full border ${REF_META[r.type].tone}`}>{isAr ? REF_META[r.type].ar : REF_META[r.type].en}</span>
                                 {r.via === 'link' && <span className="text-[9px] text-gray-400">{isAr ? 'مراسلة عنه' : 'mail about it'}</span>}
                                 <ExternalLink className="w-3 h-3 text-gray-300 ms-auto" />
                               </span>

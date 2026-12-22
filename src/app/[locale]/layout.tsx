@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation'
 import { routing } from '@/i18n/routing'
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
+import HideInDashboard from '@/components/layout/HideInDashboard'
 import VisitorTracker from '@/components/layout/VisitorTracker'
 import FloatingContact from '@/components/layout/FloatingContact'
 import { AuthProvider } from '@/components/providers/AuthProvider'
@@ -76,7 +77,7 @@ export default async function LocaleLayout({
             <LeadGateProvider>
               <Navbar />
               <main>{children}</main>
-              <Footer locale={locale} />
+              <HideInDashboard><Footer locale={locale} /></HideInDashboard>
               <FloatingContact locale={locale} />
               <VisitorTracker />
             </LeadGateProvider>

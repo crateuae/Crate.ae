@@ -69,20 +69,20 @@ function RequestCard({ r, isAr, onChanged, focus }: { r: Req; isAr: boolean; onC
   }
 
   return (
-    <div ref={box} className={`bg-white border-2 rounded-2xl shadow-sm scroll-mt-20 ${(a._status || 'new') === 'new' ? 'border-orange-200' : 'border-slate-200'}`}>
+    <div ref={box} className={`min-w-0 bg-white border-2 rounded-2xl shadow-sm scroll-mt-32 lg:scroll-mt-20 ${(a._status || 'new') === 'new' ? 'border-orange-200' : 'border-slate-200'}`}>
       <button type="button" onClick={() => setOpen(v => !v)} className="w-full text-start px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-1.5">
-        <span className="font-black text-slate-900 text-sm">{a.product}</span>
-        {a.quantity ? <span className="text-xs font-bold text-orange-600 tabular-nums" dir="ltr">{a.quantity.toLocaleString('en-US')} {a.qty_unit}</span> : null}
-        <span className="text-xs text-slate-500">{r.company || r.name || '—'}</span>
-        <span className="inline-flex items-center gap-1 text-[11px] text-slate-500"><PackageSearch className="w-3 h-3" />{r.matches.length} {isAr ? 'عرض مطابق' : 'matching offers'}</span>
-        <span className="ms-auto flex items-center gap-2">
-          <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full ${status.tone}`}>{isAr ? status.label.ar : status.label.en}</span>
+        <span className="min-w-0 break-words font-black text-slate-900 text-sm">{a.product}</span>
+        {a.quantity ? <span className="whitespace-nowrap text-xs font-bold text-orange-600 tabular-nums" dir="ltr">{a.quantity.toLocaleString('en-US')} {a.qty_unit}</span> : null}
+        <span className="min-w-0 break-words text-xs text-slate-500">{r.company || r.name || '—'}</span>
+        <span className="inline-flex items-center gap-1 whitespace-nowrap text-[11px] text-slate-500"><PackageSearch className="w-3 h-3 shrink-0" />{r.matches.length} {isAr ? 'عرض مطابق' : 'matching offers'}</span>
+        <span className="ms-auto flex shrink-0 items-center gap-2">
+          <span className={`whitespace-nowrap text-[10px] font-bold px-2.5 py-1 rounded-full ${status.tone}`}>{isAr ? status.label.ar : status.label.en}</span>
           {open ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
         </span>
       </button>
       {open && (
         <div className="border-t border-slate-100 p-4 space-y-4 text-sm">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-xs break-words [&>div]:min-w-0">
             <div><span className="text-slate-400">{isAr ? 'المرجع:' : 'Ref:'}</span> <b dir="ltr">{requestRef(r.id)}</b> · <span className="text-slate-400">{new Date(r.created_at).toLocaleString(isAr ? 'ar-AE' : 'en-AE', { dateStyle: 'medium', timeStyle: 'short' })}</span></div>
             <div><span className="text-slate-400">{isAr ? 'الفئة:' : 'Category:'}</span> {labelOf(CATEGORIES, a.category, isAr)}</div>
             {a.spec && <div className="sm:col-span-2"><span className="text-slate-400">{isAr ? 'المواصفات:' : 'Spec:'}</span> {a.spec}</div>}
@@ -90,7 +90,7 @@ function RequestCard({ r, isAr, onChanged, focus }: { r: Req; isAr: boolean; onC
             {a.target_price ? <div><span className="text-slate-400">{isAr ? 'السعر المستهدف:' : 'Target price:'}</span> <span dir="ltr">{a.currency} {a.target_price}</span></div> : null}
             {a.needed_by && <div><span className="text-slate-400">{isAr ? 'مطلوب بحلول:' : 'Needed by:'}</span> {a.needed_by}</div>}
             {!!a.services?.length && <div className="sm:col-span-2"><span className="text-slate-400">{isAr ? 'خدمات:' : 'Services:'}</span> {a.services.map(s => labelOf(SERVICES, s, isAr)).join(' · ')}</div>}
-            <div className="sm:col-span-2"><span className="text-slate-400">{isAr ? 'التواصل:' : 'Contact:'}</span> {r.name ?? ''} <span dir="ltr">{r.phone}</span>{r.email ? <> · <Link href={mailHref(locale, r.email, { type: 'buyer_request', id: r.id })} className="text-orange-600 hover:underline" dir="ltr">{r.email}</Link></> : null}</div>
+            <div className="sm:col-span-2"><span className="text-slate-400">{isAr ? 'التواصل:' : 'Contact:'}</span> {r.name ?? ''} <span dir="ltr">{r.phone}</span>{r.email ? <> · <Link href={mailHref(locale, r.email, { type: 'buyer_request', id: r.id })} className="text-orange-600 hover:underline break-all" dir="ltr">{r.email}</Link></> : null}</div>
             {a.notes && <div className="sm:col-span-2 whitespace-pre-wrap text-slate-600 bg-slate-50 rounded-lg p-2">{a.notes}</div>}
           </div>
 
@@ -100,8 +100,8 @@ function RequestCard({ r, isAr, onChanged, focus }: { r: Req; isAr: boolean; onC
               <div className="space-y-1">
                 {r.matches.map(m => (
                   <label key={m.id} className={`flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs rounded-lg px-2 py-1.5 ${m.consent ? 'cursor-pointer hover:bg-slate-50' : 'opacity-60'}`}>
-                    <input type="checkbox" disabled={!m.consent} checked={picked.includes(m.id)} onChange={e => setPicked(e.target.checked ? [...picked, m.id] : picked.filter(x => x !== m.id))} className="accent-orange-500" />
-                    <b>{m.answers.product}</b><span className="text-slate-500">{m.answers.origin}</span>
+                    <input type="checkbox" disabled={!m.consent} checked={picked.includes(m.id)} onChange={e => setPicked(e.target.checked ? [...picked, m.id] : picked.filter(x => x !== m.id))} className="accent-orange-500 shrink-0" />
+                    <b className="min-w-0 break-words">{m.answers.product}</b><span className="text-slate-500">{m.answers.origin}</span>
                     <span className="text-orange-600 font-bold" dir="ltr">{m.answers.price ? priceLine(m.answers) : (isAr ? 'بدون سعر' : 'no price')}</span>
                     {m.answers.moq ? <span className="text-slate-500" dir="ltr">MOQ {m.answers.moq} {m.answers.moq_unit}</span> : null}
                     <span className="text-[10px] text-slate-400">{offerRef(m.id)} · {m.answers._status}{m.strength === 'category' ? (isAr ? ' · نفس الفئة' : ' · same category') : ''}</span>
@@ -128,9 +128,9 @@ function RequestCard({ r, isAr, onChanged, focus }: { r: Req; isAr: boolean; onC
             {busy && <Loader2 className="w-4 h-4 animate-spin text-slate-400 self-center" />}
           </div>
 
-          <div className="flex gap-2">
-            <textarea value={notes} onChange={e => setNotes(e.target.value)} rows={2} placeholder={isAr ? 'ملاحظات داخلية' : 'Internal notes'} className="flex-1 border-2 border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-orange-400 resize-none" />
-            <button type="button" onClick={() => patch({ admin_notes: notes })} disabled={busy} className="px-3 py-2 bg-slate-900 text-white text-xs font-bold rounded-xl hover:bg-slate-700 disabled:opacity-40">{isAr ? 'حفظ' : 'Save'}</button>
+          <div className="flex gap-2 items-start">
+            <textarea value={notes} onChange={e => setNotes(e.target.value)} rows={2} placeholder={isAr ? 'ملاحظات داخلية' : 'Internal notes'} className="flex-1 min-w-0 border-2 border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-orange-400 resize-none" />
+            <button type="button" onClick={() => patch({ admin_notes: notes })} disabled={busy} className="shrink-0 px-3 py-2 bg-slate-900 text-white text-xs font-bold rounded-xl hover:bg-slate-700 disabled:opacity-40">{isAr ? 'حفظ' : 'Save'}</button>
           </div>
 
           {/* Mail about this request — with the buyer, and with any supplier or co-packer written to about it. */}
@@ -169,22 +169,22 @@ export default function BuyerRequestsPage() {
   const list = status === 'all' ? rows : rows.filter(r => (r.answers._status || 'new') === status)
 
   return (
-    <div className="min-h-screen bg-slate-50 p-4 sm:p-6" dir={isAr ? 'rtl' : 'ltr'}>
+    <div className="p-4 sm:p-6 min-w-0" dir={isAr ? 'rtl' : 'ltr'}>
       <div className="max-w-5xl mx-auto space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
+          <div className="min-w-0 flex-1 basis-64">
             <p className="text-[10px] font-bold text-orange-500 tracking-wider uppercase">Crate Admin</p>
-            <h1 className="text-2xl font-black text-slate-900">{isAr ? 'طلبات المشترين' : 'Buyer requests'}</h1>
+            <h1 className="text-xl sm:text-2xl font-black text-slate-900">{isAr ? 'طلبات المشترين' : 'Buyer requests'}</h1>
             <p className="text-sm text-slate-400 mt-0.5">{isAr ? 'مشترون في الإمارات يطلبون عروض موردين — كل طلب مع العروض المطابقة له.' : 'UAE buyers asking for supplier offers — each with the offers that match it.'}</p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <a href={`/${isAr ? 'ar' : 'en'}/source`} target="_blank" rel="noopener" className="px-3 py-2 border border-slate-200 rounded-xl text-sm text-slate-600 hover:bg-white">{isAr ? 'فتح الصفحة' : 'Open the page'}</a>
             <button type="button" onClick={load} disabled={loading} className="inline-flex items-center gap-1.5 px-3 py-2 border border-slate-200 rounded-xl text-sm text-slate-600 hover:bg-white">{loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}{isAr ? 'تحديث' : 'Refresh'}</button>
           </div>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
           {BR_STATUSES.map(s => (
-            <button key={s.key} type="button" onClick={() => setStatus(status === s.key ? 'all' : s.key)} className={`rounded-2xl border-2 p-3 text-center bg-white ${status === s.key ? 'border-orange-400' : 'border-slate-200'}`}>
+            <button key={s.key} type="button" onClick={() => setStatus(status === s.key ? 'all' : s.key)} className={`min-w-0 rounded-2xl border-2 p-3 text-center bg-white ${status === s.key ? 'border-orange-400' : 'border-slate-200'}`}>
               <div className="text-xl font-black text-slate-900 tabular-nums">{counts[s.key] ?? 0}</div>
               <div className="text-[11px] text-slate-500">{isAr ? s.label.ar : s.label.en}</div>
             </button>

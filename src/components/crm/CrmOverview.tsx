@@ -68,9 +68,9 @@ export default function CrmOverview() {
     <div className="space-y-6" dir={isAr ? 'rtl' : 'ltr'}>
 
       {/* Stat cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {cards.map((c, i) => (
-          <div key={i} className="bg-white border border-slate-200 rounded-2xl p-4">
+          <div key={i} className="bg-white border border-slate-200 rounded-2xl p-4 min-w-0">
             <c.icon className={`w-5 h-5 ${c.color}`} />
             <div className="text-2xl font-black text-slate-900 mt-2 tabular-nums">{c.value.toLocaleString()}</div>
             <div className="text-[11px] text-slate-400 font-medium mt-0.5 leading-tight">{c.label}</div>
@@ -78,16 +78,16 @@ export default function CrmOverview() {
         ))}
       </div>
 
-      <div className="grid lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
         {/* By source */}
-        <div className="bg-white border border-slate-200 rounded-2xl p-5">
+        <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 min-w-0">
           <h3 className="font-bold text-slate-700 text-sm mb-4">{T.bySource}</h3>
           <div className="space-y-2.5">
             {Object.entries(d.contacts.bySource).map(([src, n]) => (
               <div key={src}>
-                <div className="flex justify-between text-xs mb-1">
-                  <span className="text-slate-600 font-semibold">{SOURCE_LABEL[src] ?? src}</span>
-                  <span className="text-slate-400 tabular-nums">{n.toLocaleString()}</span>
+                <div className="flex justify-between gap-2 text-xs mb-1">
+                  <span className="text-slate-600 font-semibold min-w-0 truncate">{SOURCE_LABEL[src] ?? src}</span>
+                  <span className="text-slate-400 tabular-nums shrink-0">{n.toLocaleString()}</span>
                 </div>
                 <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
                   <div className="h-full bg-orange-400 rounded-full" style={{ width: `${(n / sourceMax) * 100}%` }} />
@@ -105,7 +105,7 @@ export default function CrmOverview() {
         </div>
 
         {/* Top providers */}
-        <div className="bg-white border border-slate-200 rounded-2xl p-5">
+        <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 min-w-0">
           <h3 className="font-bold text-slate-700 text-sm mb-4">{T.topProviders}</h3>
           {d.topProviders.length === 0 ? <p className="text-xs text-slate-400">{T.none}</p> : (
             <div className="overflow-x-auto">
@@ -119,7 +119,7 @@ export default function CrmOverview() {
                 <tbody>
                   {d.topProviders.map((p, i) => (
                     <tr key={i} className="border-t border-slate-50">
-                      <td className="py-1.5 text-slate-700 font-semibold truncate max-w-[160px]">{p.name_en ?? '—'}</td>
+                      <td className="py-1.5 pe-2 text-slate-700 font-semibold truncate max-w-[160px]">{p.name_en ?? '—'}</td>
                       <td className="py-1.5 text-center tabular-nums text-slate-500">{(p.views_count ?? 0).toLocaleString()}</td>
                       <td className="py-1.5 text-center tabular-nums text-slate-500">{(p.rfq_received_count ?? 0).toLocaleString()}</td>
                       <td className="py-1.5 text-center tabular-nums text-slate-500">{(p.emails_count ?? 0).toLocaleString()}</td>
@@ -133,13 +133,13 @@ export default function CrmOverview() {
       </div>
 
       {/* Mail — read and answered in one place (/dashboard/mail); here only the counts. */}
-      <Link href={`/${isAr ? 'ar' : 'en'}/dashboard/mail`} className="block bg-white border border-slate-200 rounded-2xl p-5 hover:border-orange-300 transition-colors">
+      <Link href={`/${isAr ? 'ar' : 'en'}/dashboard/mail`} className="block bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 hover:border-orange-300 transition-colors">
         <div className="flex items-center gap-2 mb-3">
-          <Inbox className="w-4 h-4 text-orange-500" />
+          <Inbox className="w-4 h-4 text-orange-500 shrink-0" />
           <h3 className="font-bold text-slate-700 text-sm">{T.inbound}</h3>
-          <span className="ms-auto inline-flex items-center gap-1 text-xs font-bold text-orange-600">{isAr ? 'فتح البريد' : 'Open Mail'}<ArrowUpRight className="w-3.5 h-3.5" /></span>
+          <span className="ms-auto inline-flex items-center gap-1 text-xs font-bold text-orange-600 whitespace-nowrap">{isAr ? 'فتح البريد' : 'Open Mail'}<ArrowUpRight className="w-3.5 h-3.5" /></span>
         </div>
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3">
           {[
             { label: isAr ? 'غير مقروء' : 'Unread', value: mail?.unread, tone: 'text-orange-600' },
             { label: isAr ? 'وارد — 7 أيام' : 'Received — 7 days', value: mail?.in7, tone: 'text-slate-900' },
@@ -155,17 +155,17 @@ export default function CrmOverview() {
       </Link>
 
       {/* Recent contacts */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-5">
+      <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5">
         <h3 className="font-bold text-slate-700 text-sm mb-4">{T.recent}</h3>
         {d.recent.length === 0 ? <p className="text-xs text-slate-400">{T.none}</p> : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs">
+          <div className="overflow-x-auto -mx-1 px-1">
+            <table className="w-full min-w-[520px] text-xs">
               <tbody>
                 {d.recent.map((c, i) => (
                   <tr key={i} className="border-t border-slate-50 first:border-0">
-                    <td className="py-2 text-slate-700 font-medium truncate max-w-[200px]">{c.email}</td>
-                    <td className="py-2"><span className="text-[10px] bg-slate-100 text-slate-600 rounded-full px-2 py-0.5 font-semibold whitespace-nowrap">{SOURCE_LABEL[c.source] ?? c.source}</span></td>
-                    <td className="py-2"><span className={`text-[10px] rounded-full px-2 py-0.5 font-bold whitespace-nowrap ${STATUS_COLOR[c.status] ?? 'bg-slate-100 text-slate-600'}`}>{STATUS_LABEL[c.status] ?? c.status}</span></td>
+                    <td className="py-2 pe-2 text-slate-700 font-medium truncate max-w-[200px]" dir="ltr">{c.email}</td>
+                    <td className="py-2 pe-2"><span className="text-[10px] bg-slate-100 text-slate-600 rounded-full px-2 py-0.5 font-semibold whitespace-nowrap">{SOURCE_LABEL[c.source] ?? c.source}</span></td>
+                    <td className="py-2 pe-2"><span className={`text-[10px] rounded-full px-2 py-0.5 font-bold whitespace-nowrap ${STATUS_COLOR[c.status] ?? 'bg-slate-100 text-slate-600'}`}>{STATUS_LABEL[c.status] ?? c.status}</span></td>
                     <td className="py-2 text-slate-400 truncate max-w-[140px]">
                       {c.providers?.name_en
                         ? <a href={`/${isAr ? 'ar' : 'en'}/providers/${c.providers.slug}`} className="hover:text-orange-500 inline-flex items-center gap-0.5">{c.providers.name_en}<ArrowUpRight className="w-3 h-3" /></a>

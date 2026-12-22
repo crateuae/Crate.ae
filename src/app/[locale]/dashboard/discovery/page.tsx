@@ -81,22 +81,22 @@ function AnalysisPanel({ result, isAr }: { result: AnalyzeResponse; isAr: boolea
     <div className="space-y-4">
 
       {/* Overall score + recommendation */}
-      <div className={`rounded-2xl border-2 ${dcfg.border} ${dcfg.bg} p-5`}>
+      <div className={`rounded-2xl border-2 ${dcfg.border} ${dcfg.bg} p-4 sm:p-5`}>
         <div className="flex items-start justify-between flex-wrap gap-4">
-          <div className="flex-1">
+          <div className="flex-1 min-w-0">
             <div className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">
               {isAr ? 'درجة الفرصة الإجمالية' : 'Overall Opportunity Score'}
             </div>
-            <div className={`text-5xl font-black ${dcfg.color}`}>{analysis.opportunity_score}<span className="text-2xl text-gray-400">/100</span></div>
+            <div className={`text-4xl sm:text-5xl font-black ${dcfg.color}`}>{analysis.opportunity_score}<span className="text-2xl text-gray-400">/100</span></div>
             <GapBar score={analysis.opportunity_score} size="lg" />
-            <div className={`mt-3 font-bold text-sm ${dcfg.color}`}>
+            <div className={`mt-3 font-bold text-sm break-words ${dcfg.color}`}>
               {isAr ? analysis.recommendation_ar : analysis.recommendation_en}
             </div>
           </div>
-          <div className="text-4xl">{dcfg.stars.split('').join('')}</div>
+          <div className="text-2xl sm:text-4xl shrink-0">{dcfg.stars.split('').join('')}</div>
         </div>
 
-        <div className="grid grid-cols-3 gap-3 mt-4">
+        <div className="grid grid-cols-3 gap-2 sm:gap-3 mt-4">
           <div className="bg-white/70 rounded-xl p-3 text-center">
             <div className="text-xs text-gray-500 mb-1">{isAr ? 'مستوى الطلب' : 'Demand'}</div>
             <div className={`font-black text-sm ${analysis.demand_level === 'high' ? 'text-green-600' : analysis.demand_level === 'medium' ? 'text-orange-500' : 'text-gray-400'}`}>
@@ -119,7 +119,7 @@ function AnalysisPanel({ result, isAr }: { result: AnalyzeResponse; isAr: boolea
       </div>
 
       {/* Source breakdown grid */}
-      <div className="grid md:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
 
         {/* Google Trends */}
         <div className="bg-white border border-gray-200 rounded-2xl p-4">
@@ -133,7 +133,7 @@ function AnalysisPanel({ result, isAr }: { result: AnalyzeResponse; isAr: boolea
           </div>
           {sources.google_trends ? (
             <div className="space-y-2">
-              <div className="flex items-end justify-between">
+              <div className="flex items-end justify-between flex-wrap gap-2">
                 <div>
                   <div className="text-3xl font-black text-blue-600">{sources.google_trends.interest_score}</div>
                   <div className="text-[10px] text-gray-400">/ 100 {isAr ? '(مقياس Google الأصلي)' : '(Google native scale)'}</div>
@@ -160,7 +160,7 @@ function AnalysisPanel({ result, isAr }: { result: AnalyzeResponse; isAr: boolea
                   <div className="text-[10px] text-gray-400 mb-1">{isAr ? 'بحثات مرتبطة:' : 'Related:'}</div>
                   <div className="flex flex-wrap gap-1">
                     {sources.google_trends.related_queries.slice(0, 4).map(q => (
-                      <span key={q} className="text-[10px] bg-blue-50 text-blue-600 px-1.5 py-0.5 rounded-md">{q}</span>
+                      <span key={q} className="text-[10px] bg-blue-50 text-blue-600 px-1.5 py-0.5 rounded-full">{q}</span>
                     ))}
                   </div>
                 </div>
@@ -183,7 +183,7 @@ function AnalysisPanel({ result, isAr }: { result: AnalyzeResponse; isAr: boolea
           </div>
           {sources.google_shopping ? (
             <div className="space-y-2">
-              <div className="flex items-end gap-4">
+              <div className="flex items-end flex-wrap gap-4">
                 <div>
                   <div className="text-3xl font-black text-orange-600">{sources.google_shopping.listing_count}</div>
                   <div className="text-[10px] text-gray-400">{isAr ? 'منتج معروض' : 'listings'}</div>
@@ -217,7 +217,7 @@ function AnalysisPanel({ result, isAr }: { result: AnalyzeResponse; isAr: boolea
               {sources.google_shopping.sellers.length > 0 && (
                 <div className="flex flex-wrap gap-1">
                   {sources.google_shopping.sellers.slice(0, 4).map(s => (
-                    <span key={s} className="text-[10px] bg-gray-100 text-gray-600 px-1.5 py-0.5 rounded-md">{s}</span>
+                    <span key={s} className="text-[10px] bg-gray-100 text-gray-600 px-1.5 py-0.5 rounded-full">{s}</span>
                   ))}
                 </div>
               )}
@@ -254,7 +254,7 @@ function AnalysisPanel({ result, isAr }: { result: AnalyzeResponse; isAr: boolea
                   <div className="text-[10px] text-gray-400 mb-1">{isAr ? 'متاجر تذكره:' : 'Retailers mentioned:'}</div>
                   <div className="flex flex-wrap gap-1">
                     {sources.google_search.retailer_mentions.slice(0, 5).map(r => (
-                      <span key={r} className="text-[10px] bg-indigo-50 text-indigo-600 border border-indigo-100 px-1.5 py-0.5 rounded-md">{r}</span>
+                      <span key={r} className="text-[10px] bg-indigo-50 text-indigo-600 border border-indigo-100 px-1.5 py-0.5 rounded-full">{r}</span>
                     ))}
                   </div>
                 </div>
@@ -304,7 +304,7 @@ function AnalysisPanel({ result, isAr }: { result: AnalyzeResponse; isAr: boolea
               {sources.reddit.top_posts.slice(0, 2).map(p => (
                 <a key={p.url} href={p.url} target="_blank" rel="noopener noreferrer"
                   className="block text-[11px] text-gray-500 hover:text-indigo-600 border border-gray-100 rounded-lg p-2 hover:border-indigo-200 transition-colors">
-                  <span className="line-clamp-1">{p.title}</span>
+                  <span className="line-clamp-1 break-all">{p.title}</span>
                   <span className="text-gray-300 text-[10px]">r/{p.subreddit} · {p.score} pts</span>
                 </a>
               ))}
@@ -316,8 +316,8 @@ function AnalysisPanel({ result, isAr }: { result: AnalyzeResponse; isAr: boolea
       </div>
 
       {/* Financial analysis */}
-      <div className="bg-white border border-gray-200 rounded-2xl p-5">
-        <h3 className="font-black text-gray-900 flex items-center gap-2 mb-4 text-sm">
+      <div className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-5">
+        <h3 className="font-black text-gray-900 flex flex-wrap items-center gap-2 mb-4 text-sm">
           <DollarSign className="w-4 h-4 text-green-600" />
           {isAr ? 'التحليل المالي للاستيراد' : 'Import Financial Analysis'}
           <span className="text-[10px] font-normal text-gray-400 ms-1">{isAr ? '(تقديرات أولية — راجع الموردين)' : '(preliminary estimates — verify with suppliers)'}</span>
@@ -331,7 +331,7 @@ function AnalysisPanel({ result, isAr }: { result: AnalyzeResponse; isAr: boolea
           ].map(f => (
             <div key={f.label_en} className="bg-gray-50 rounded-xl p-3">
               <div className="text-[10px] text-gray-400 mb-1">{isAr ? f.label_ar : f.label_en}</div>
-              <div className={`font-black text-lg ${f.color}`}>{f.val}</div>
+              <div className={`font-black text-base sm:text-lg break-words ${f.color}`}>{f.val}</div>
             </div>
           ))}
         </div>
@@ -343,7 +343,7 @@ function AnalysisPanel({ result, isAr }: { result: AnalyzeResponse; isAr: boolea
       </div>
 
       {/* Decision factors */}
-      <div className="bg-white border border-gray-200 rounded-2xl p-5">
+      <div className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-5">
         <h3 className="font-black text-gray-900 flex items-center gap-2 mb-4 text-sm">
           <Target className="w-4 h-4 text-orange-500" />
           {isAr ? 'عوامل اتخاذ القرار' : 'Decision Factors'}
@@ -366,7 +366,7 @@ function AnalysisPanel({ result, isAr }: { result: AnalyzeResponse; isAr: boolea
                 }`}>
                   {isAr ? f.factor_ar : f.factor_en}
                 </div>
-                <div className="text-[11px] text-gray-500 mt-0.5">{f.data}</div>
+                <div className="text-[11px] text-gray-500 mt-0.5 break-words">{f.data}</div>
               </div>
             </div>
           ))}
@@ -425,14 +425,14 @@ function DiscoveryCard({ disc, isAr, onStatus, updatingId }: {
       isHigh ? 'border-orange-300 shadow-orange-50 shadow-sm' : 'border-gray-200'
     } ${disc.status === 'dismissed' ? 'opacity-50' : ''}`}>
       <div className="p-4">
-        <div className="flex items-start justify-between mb-2">
-          <div className="min-w-0 flex-1 me-2">
+        <div className="flex items-start justify-between gap-2 mb-2">
+          <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5 flex-wrap">
               {isHigh && <span className="text-[10px] font-black text-orange-500">🎯</span>}
-              <span className="font-bold text-gray-900 text-sm">{disc.keyword.replace(' UAE', '').replace(' الإمارات', '')}</span>
+              <span className="font-bold text-gray-900 text-sm break-words min-w-0">{disc.keyword.replace(' UAE', '').replace(' الإمارات', '')}</span>
               {disc.trend_direction === 'rising' && <TrendingUp className="w-3.5 h-3.5 text-green-500 flex-shrink-0" />}
             </div>
-            {disc.keyword_ar && <div className="text-xs text-gray-400 mt-0.5" dir="rtl">{disc.keyword_ar.replace(' الإمارات', '')}</div>}
+            {disc.keyword_ar && <div className="text-xs text-gray-400 mt-0.5 break-words" dir="rtl">{disc.keyword_ar.replace(' الإمارات', '')}</div>}
           </div>
           <span className={`flex-shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full border ${sc.cls}`}>
             {isAr ? sc.ar : sc.en}
@@ -440,7 +440,7 @@ function DiscoveryCard({ disc, isAr, onStatus, updatingId }: {
         </div>
 
         {disc.category_guess && (
-          <div className="text-[10px] bg-purple-50 text-purple-600 border border-purple-100 rounded-md px-2 py-0.5 inline-block mb-3 font-semibold">{disc.category_guess}</div>
+          <div className="text-[10px] bg-purple-50 text-purple-600 border border-purple-100 rounded-full px-2 py-0.5 inline-block max-w-full break-words mb-3 font-semibold">{disc.category_guess}</div>
         )}
 
         <div className="grid grid-cols-3 gap-2 mb-2">
@@ -474,14 +474,14 @@ function DiscoveryCard({ disc, isAr, onStatus, updatingId }: {
           <div className="mt-3 pt-3 border-t border-gray-100">
             <div className="flex flex-wrap gap-1">
               {disc.related_queries.slice(0, 5).map(q => (
-                <span key={q} className="text-[10px] bg-gray-100 text-gray-600 px-2 py-0.5 rounded-md">{q}</span>
+                <span key={q} className="text-[10px] bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">{q}</span>
               ))}
             </div>
           </div>
         )}
       </div>
 
-      <div className="border-t border-gray-100 px-4 py-2.5 flex items-center gap-2">
+      <div className="border-t border-gray-100 px-4 py-2.5 flex flex-wrap items-center gap-2">
         <a href={`https://trends.google.com/trends/explore?q=${encodeURIComponent(disc.keyword)}&geo=AE`}
           target="_blank" rel="noopener noreferrer"
           className="flex items-center gap-1 text-[11px] text-blue-500 hover:text-blue-600 font-semibold">
@@ -643,17 +643,17 @@ export default function DiscoveryPage() {
     <div className="min-h-screen bg-gray-50">
 
       {/* ── Header ── */}
-      <div className="bg-white border-b border-gray-100 px-6 py-5">
+      <div className="bg-white border-b border-gray-100 px-4 sm:px-6 py-4 sm:py-5">
         <div className="max-w-7xl mx-auto flex items-center justify-between flex-wrap gap-4">
-          <div>
-            <h1 className="text-2xl font-black text-gray-900 flex items-center gap-2">
+          <div className="min-w-0">
+            <h1 className="text-xl sm:text-2xl font-black text-gray-900 flex items-center gap-2">
               <span>🔍</span>{isAr ? 'اكتشاف المنتجات' : 'Product Discovery'}
             </h1>
             <p className="text-sm text-gray-400 mt-0.5">
               {isAr ? '5 مصادر: Google Trends + Shopping + Search + Amazon.ae + Reddit' : '5 sources: Google Trends + Shopping + Search + Amazon.ae + Reddit'}
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <button onClick={loadDiscoveries} disabled={loading}
               className="p-2.5 rounded-xl border border-gray-200 text-gray-500 hover:bg-gray-50 disabled:opacity-40">
               <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
@@ -668,7 +668,7 @@ export default function DiscoveryPage() {
 
         {scanResult && (
           <div className="max-w-7xl mx-auto mt-3 p-3 bg-green-50 border border-green-200 rounded-xl flex items-center gap-3 flex-wrap">
-            <span className="text-green-700 font-bold text-sm">
+            <span className="text-green-700 font-bold text-sm break-words">
               ✅ {isAr ? `فحص ${scanResult.scanned} كلمة — ${scanResult.inserted} جديد` : `Scanned ${scanResult.scanned} — ${scanResult.inserted} new`}
             </span>
             {scanResult.top_opportunities.slice(0, 4).map(o => (
@@ -681,17 +681,17 @@ export default function DiscoveryPage() {
         )}
 
         {error && (
-          <div className="max-w-7xl mx-auto mt-3 flex items-center gap-2 text-sm text-red-600 bg-red-50 border border-red-200 px-3 py-2 rounded-xl">
+          <div className="max-w-7xl mx-auto mt-3 flex items-center gap-2 break-words text-sm text-red-600 bg-red-50 border border-red-200 px-3 py-2 rounded-xl">
             <AlertCircle className="w-4 h-4 flex-shrink-0" />{error}
           </div>
         )}
       </div>
 
-      <div className="max-w-7xl mx-auto px-6 py-6 space-y-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-6 min-w-0">
 
         {/* ── Product Search & Analysis ── */}
         <div className="bg-white border-2 border-indigo-200 rounded-2xl overflow-hidden shadow-sm">
-          <div className="bg-gradient-to-r from-indigo-50 to-purple-50 px-5 py-4 border-b border-indigo-100">
+          <div className="bg-gradient-to-r from-indigo-50 to-purple-50 px-4 sm:px-5 py-4 border-b border-indigo-100">
             <h2 className="font-black text-indigo-900 flex items-center gap-2 text-sm">
               <BarChart3 className="w-4 h-4" />
               {isAr ? 'تحليل منتج بالاسم — كل المصادر دفعة واحدة' : 'Analyze a product by name — all sources at once'}
@@ -700,9 +700,9 @@ export default function DiscoveryPage() {
               {isAr ? 'اكتب اسم المنتج بالإنجليزي للحصول على تحليل كامل وقرار التجارة' : 'Type a product name in English for full analysis and import decision'}
             </p>
           </div>
-          <div className="p-5">
-            <div className="flex gap-2">
-              <div className="relative flex-1">
+          <div className="p-4 sm:p-5">
+            <div className="flex flex-col sm:flex-row gap-2">
+              <div className="relative flex-1 min-w-0">
                 <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <input
                   value={searchQuery}
@@ -713,14 +713,14 @@ export default function DiscoveryPage() {
                 />
               </div>
               <button onClick={analyzeProduct} disabled={analyzing || !searchQuery.trim()}
-                className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl text-sm font-bold disabled:opacity-50 transition-colors whitespace-nowrap">
-                {analyzing ? <Loader2 className="w-4 h-4 animate-spin" /> : <ChevronRight className="w-4 h-4" />}
+                className="flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl text-sm font-bold disabled:opacity-50 transition-colors whitespace-nowrap">
+                {analyzing ? <Loader2 className="w-4 h-4 animate-spin" /> : <ChevronRight className="w-4 h-4 rtl:rotate-180" />}
                 {isAr ? 'تحليل' : 'Analyze'}
               </button>
             </div>
 
             {analyzeError && (
-              <div className="mt-3 flex items-center gap-2 text-sm text-red-600 bg-red-50 border border-red-200 px-3 py-2 rounded-xl">
+              <div className="mt-3 flex items-center gap-2 break-words text-sm text-red-600 bg-red-50 border border-red-200 px-3 py-2 rounded-xl">
                 <AlertCircle className="w-4 h-4 flex-shrink-0" />{analyzeError}
               </div>
             )}
@@ -729,14 +729,14 @@ export default function DiscoveryPage() {
               <div className="mt-6 flex flex-col items-center py-8 text-gray-400">
                 <Loader2 className="w-8 h-8 animate-spin text-indigo-400 mb-3" />
                 <p className="font-semibold text-sm">{isAr ? 'جاري التحليل من 5 مصادر...' : 'Analyzing across 5 sources...'}</p>
-                <p className="text-xs mt-1">{isAr ? 'Google Trends + Shopping + Search + Amazon.ae + Reddit' : 'Google Trends + Shopping + Search + Amazon.ae + Reddit'}</p>
+                <p className="text-xs mt-1 text-center">{isAr ? 'Google Trends + Shopping + Search + Amazon.ae + Reddit' : 'Google Trends + Shopping + Search + Amazon.ae + Reddit'}</p>
               </div>
             )}
 
             {analysisResult && !analyzing && (
               <div className="mt-5">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="font-black text-gray-900">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                  <h3 className="font-black text-gray-900 min-w-0 break-words">
                     {isAr ? 'نتائج تحليل:' : 'Analysis for:'} <span className="text-indigo-600">{analysisResult.keyword}</span>
                   </h3>
                   <div className="flex items-center gap-2">
@@ -753,28 +753,28 @@ export default function DiscoveryPage() {
         </div>
 
         {/* ── Organism vitals + market gaps (from the unified scan) ── */}
-        <div className="grid sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {[
             { l: isAr ? 'فرص الكائن' : 'Opportunities', v: vitals?.total ?? 0, Icon: Activity },
             { l: isAr ? 'صفحات حيّة' : 'Live pages', v: vitals?.live_pages ?? 0, Icon: Sparkles },
             { l: isAr ? 'فجوات سوق' : 'Market gaps', v: gaps.length, Icon: BarChart3 },
           ].map((c, i) => (
             <div key={i} className="bg-white border border-gray-200 rounded-2xl p-4 flex items-center gap-3">
-              <c.Icon className="w-5 h-5 text-sky-500" />
-              <div><div className="text-2xl font-black text-gray-900">{c.v}</div><div className="text-xs text-gray-400">{c.l}</div></div>
+              <c.Icon className="w-5 h-5 shrink-0 text-sky-500" />
+              <div className="min-w-0"><div className="text-2xl font-black text-gray-900">{c.v}</div><div className="text-xs text-gray-400">{c.l}</div></div>
             </div>
           ))}
         </div>
 
         {gaps.length > 0 && (
-          <div className="bg-white border border-gray-200 rounded-2xl p-5">
+          <div className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-5">
             <h2 className="text-sm font-black text-gray-800 mb-3 flex items-center gap-2"><BarChart3 className="w-4 h-4 text-amber-500" />{isAr ? 'فجوات السوق (منتجات قائمة)' : 'Market gaps (existing products)'}</h2>
-            <div className="grid md:grid-cols-2 gap-2 max-h-72 overflow-y-auto">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-72 overflow-y-auto">
               {gaps.map(g => (
                 <div key={g.id} className="border border-gray-100 rounded-xl p-3 flex items-center justify-between gap-2">
                   <div className="min-w-0">
                     <div className="font-bold text-sm text-gray-900 truncate">{isAr ? (g.products?.name_ar || g.products?.name_en) : g.products?.name_en}</div>
-                    <div className="text-[10px] text-gray-400">{g.alert_type}</div>
+                    <div className="text-[10px] text-gray-400 truncate">{g.alert_type}</div>
                   </div>
                   <div className="flex items-center gap-2 flex-shrink-0">
                     {g.urgency && <span className="flex items-center gap-0.5 text-[10px] text-amber-600"><AlertTriangle className="w-3 h-3" />{g.urgency}</span>}
@@ -795,8 +795,8 @@ export default function DiscoveryPage() {
             { val: stats.rising,  ar: 'اتجاه صاعد',    en: 'Rising',     color: 'text-green-600',  icon: '📈' },
           ].map(s => (
             <div key={s.en} className="bg-white border border-gray-200 rounded-2xl p-4 flex items-center gap-3">
-              <span className="text-2xl">{s.icon}</span>
-              <div>
+              <span className="text-2xl shrink-0">{s.icon}</span>
+              <div className="min-w-0">
                 <div className={`text-2xl font-black ${s.color}`}>{s.val}</div>
                 <div className="text-xs text-gray-400">{isAr ? s.ar : s.en}</div>
               </div>
@@ -833,7 +833,7 @@ export default function DiscoveryPage() {
               <ChevronDown className="absolute end-2 top-1/2 -translate-y-1/2 w-3 h-3 text-gray-400 pointer-events-none" />
             </div>
           )}
-          <div className="ms-auto flex items-center gap-1.5">
+          <div className="ms-auto flex items-center gap-1.5 shrink-0">
             <span className="text-xs text-gray-400">{isAr ? 'ترتيب:' : 'Sort:'}</span>
             <div className="relative">
               <select value={sortBy} onChange={e => setSortBy(e.target.value)}
@@ -854,12 +854,12 @@ export default function DiscoveryPage() {
         {loading ? (
           <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-orange-400" /></div>
         ) : filtered.length === 0 ? (
-          <div className="bg-white border border-dashed border-gray-200 rounded-2xl p-16 text-center">
+          <div className="bg-white border border-dashed border-gray-200 rounded-2xl p-10 sm:p-16 text-center">
             <Search className="w-10 h-10 text-gray-200 mx-auto mb-3" />
             <p className="text-gray-400 text-sm font-semibold">{isAr ? 'لا توجد اكتشافات' : 'No discoveries'}</p>
           </div>
         ) : (
-          <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             {filtered.map(disc => (
               <DiscoveryCard key={disc.id} disc={disc} isAr={isAr} onStatus={updateStatus} updatingId={updatingId} />
             ))}

@@ -93,18 +93,18 @@ export default function UnifiedRequestsPage() {
   }
 
   return (
-    <div className="p-6 max-w-7xl mx-auto" dir={isAr ? 'rtl' : 'ltr'}>
+    <div className="p-4 sm:p-6 max-w-7xl mx-auto min-w-0" dir={isAr ? 'rtl' : 'ltr'}>
       {/* Header */}
       <div className="flex items-center justify-between mb-5 flex-wrap gap-3">
-        <div className="flex items-center gap-3">
-          <Inbox className="w-6 h-6 text-slate-700" />
-          <div>
+        <div className="flex items-center gap-3 min-w-0">
+          <Inbox className="w-6 h-6 text-slate-700 shrink-0" />
+          <div className="min-w-0">
             <h1 className="text-xl font-black text-slate-900">{isAr ? 'صندوق الطلبات الموحّد' : 'Unified Requests'}</h1>
             <p className="text-xs text-slate-500">{(counts.all ?? 0)} {isAr ? 'طلب — كل الأنواع في مكان واحد' : 'requests — all types in one place'}</p>
           </div>
         </div>
         <button onClick={() => setCreating(true)}
-          className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-bold hover:bg-slate-800 transition-colors">
+          className="shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-bold hover:bg-slate-800 transition-colors">
           <Plus className="w-4 h-4" />{isAr ? 'طلب جديد' : 'New request'}
         </button>
       </div>
@@ -112,20 +112,20 @@ export default function UnifiedRequestsPage() {
       {/* Tabs */}
       <div className="flex items-center gap-2 mb-5 flex-wrap">
         <button onClick={() => setTab('all')}
-          className={`px-3 py-2 rounded-xl text-sm font-bold border transition-all ${tab === 'all' ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-400'}`}>
+          className={`px-3 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold border whitespace-nowrap transition-all ${tab === 'all' ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-400'}`}>
           {isAr ? 'الكل' : 'All'} <span className="text-xs opacity-70">{counts.all ?? 0}</span>
         </button>
         {SECTIONS.map(s => (
           <button key={s.key} onClick={() => setTab(s.key)}
-            className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-bold border transition-all ${tab === s.key ? s.color : 'bg-white text-slate-600 border-slate-200 hover:border-slate-400'}`}>
-            <s.Icon className="w-4 h-4" />{isAr ? s.ar : s.en} <span className="text-xs opacity-70">{counts[s.key] ?? 0}</span>
+            className={`flex items-center gap-1.5 px-3 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold border whitespace-nowrap transition-all ${tab === s.key ? s.color : 'bg-white text-slate-600 border-slate-200 hover:border-slate-400'}`}>
+            <s.Icon className="w-4 h-4 shrink-0" />{isAr ? s.ar : s.en} <span className="text-xs opacity-70">{counts[s.key] ?? 0}</span>
           </button>
         ))}
       </div>
 
-      <div className="flex gap-4">
+      <div className="flex flex-col lg:flex-row lg:items-start gap-4">
         {/* List */}
-        <div className="flex-1 space-y-2">
+        <div className="flex-1 min-w-0 space-y-2">
           {loading ? (
             <div className="flex justify-center py-20"><Loader2 className="w-6 h-6 animate-spin text-slate-300" /></div>
           ) : items.length === 0 ? (
@@ -151,10 +151,10 @@ export default function UnifiedRequestsPage() {
                     </div>
                   </div>
                   <div className="flex flex-col items-end gap-1 flex-shrink-0">
-                    <span className={`text-[10px] px-2 py-0.5 rounded-lg border font-medium ${STATUS_STYLE[r.status] ?? STATUS_STYLE.new}`}>
+                    <span className={`whitespace-nowrap text-[10px] px-2 py-0.5 rounded-lg border font-medium ${STATUS_STYLE[r.status] ?? STATUS_STYLE.new}`}>
                       {(isAr ? STATUS_AR : STATUS_EN)[r.status] ?? r.status}
                     </span>
-                    <span className="text-[10px] text-slate-400">{new Date(r.created_at).toLocaleDateString(isAr ? 'ar-AE' : 'en-AE')}</span>
+                    <span className="whitespace-nowrap text-[10px] text-slate-400">{new Date(r.created_at).toLocaleDateString(isAr ? 'ar-AE' : 'en-AE')}</span>
                   </div>
                 </div>
               </div>
@@ -183,15 +183,17 @@ function DetailPanel({ r, isAr, locale, onClose, onPatch }: {
   useEffect(() => { setNotes(r.admin_notes ?? '') }, [r.id, r.admin_notes])
 
   return (
-    <div className="w-96 flex-shrink-0 bg-white border border-slate-200 rounded-2xl p-5 self-start sticky top-4 max-h-[calc(100vh-90px)] overflow-y-auto">
-      <div className="flex items-start justify-between mb-3">
-        <div className="flex items-center gap-2">
-          <m.Icon className={`w-4 h-4 ${m.color.split(' ')[0]}`} />
-          <h2 className="font-black text-slate-900 text-sm leading-tight">{r.title}</h2>
+    <div className="min-w-0 overflow-y-auto overscroll-contain bg-white border border-slate-200 rounded-2xl p-4 sm:p-5
+      max-lg:fixed max-lg:inset-x-3 max-lg:top-[118px] max-lg:bottom-3 max-lg:z-40 max-lg:shadow-2xl max-lg:mx-auto max-lg:max-w-xl
+      lg:w-96 lg:shrink-0 lg:self-start lg:sticky lg:top-[74px] lg:max-h-[calc(100vh-90px)]">
+      <div className="flex items-start justify-between gap-2 mb-3">
+        <div className="flex items-start gap-2 min-w-0">
+          <m.Icon className={`w-4 h-4 mt-0.5 shrink-0 ${m.color.split(' ')[0]}`} />
+          <h2 className="font-black text-slate-900 text-sm leading-tight break-words min-w-0">{r.title}</h2>
         </div>
-        <button onClick={onClose}><X className="w-4 h-4 text-slate-400" /></button>
+        <button onClick={onClose} className="shrink-0 p-1 -m-1 rounded-lg hover:bg-slate-50"><X className="w-4 h-4 text-slate-400" /></button>
       </div>
-      <span className={`inline-block text-[10px] px-2 py-0.5 rounded-lg border font-medium mb-3 ${m.color}`}>
+      <span className={`inline-block max-w-full break-words text-[10px] px-2 py-0.5 rounded-lg border font-medium mb-3 ${m.color}`}>
         {isAr ? m.ar : m.en}{r.source === 'download' && r.detail.kind_label ? ` · ${String(r.detail.kind_label)} · ${String(r.detail.category ?? '')}` : ''}
       </span>
       {r.source === 'download' && r.detail.source_page ? (
@@ -200,11 +202,11 @@ function DetailPanel({ r, isAr, locale, onClose, onPatch }: {
 
       {/* Contact */}
       <div className="space-y-1.5 text-xs text-slate-600 mb-4">
-        {r.contact_name && <div className="flex items-center gap-2"><FileText className="w-3.5 h-3.5 text-slate-400" />{r.contact_name}</div>}
-        {r.company && <div className="flex items-center gap-2"><Building2 className="w-3.5 h-3.5 text-slate-400" />{r.company}</div>}
-        {r.email && <div className="flex items-center gap-2"><Mail className="w-3.5 h-3.5 text-slate-400" />{r.email}</div>}
-        {r.phone && <div className="flex items-center gap-2"><Phone className="w-3.5 h-3.5 text-slate-400" />{r.phone}</div>}
-        {r.notes && <div className="flex items-start gap-2"><MessageSquare className="w-3.5 h-3.5 text-slate-400 mt-0.5" /><span>{r.notes}</span></div>}
+        {r.contact_name && <div className="flex items-center gap-2 min-w-0"><FileText className="w-3.5 h-3.5 text-slate-400 shrink-0" /><span className="min-w-0 break-words">{r.contact_name}</span></div>}
+        {r.company && <div className="flex items-center gap-2 min-w-0"><Building2 className="w-3.5 h-3.5 text-slate-400 shrink-0" /><span className="min-w-0 break-words">{r.company}</span></div>}
+        {r.email && <div className="flex items-center gap-2 min-w-0"><Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" /><span className="min-w-0 break-all" dir="ltr">{r.email}</span></div>}
+        {r.phone && <div className="flex items-center gap-2 min-w-0"><Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" /><span className="min-w-0 break-all" dir="ltr">{r.phone}</span></div>}
+        {r.notes && <div className="flex items-start gap-2 min-w-0"><MessageSquare className="w-3.5 h-3.5 text-slate-400 mt-0.5 shrink-0" /><span className="min-w-0 break-words whitespace-pre-wrap">{r.notes}</span></div>}
       </div>
 
       {/* Status */}
@@ -266,25 +268,25 @@ function CreateModal({ isAr, onClose, onDone }: { isAr: boolean; onClose: () => 
   const inp = "w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300"
 
   return (
-    <div className="fixed inset-0 bg-black/50 z-50 flex items-start justify-center p-4 overflow-y-auto" dir={isAr ? 'rtl' : 'ltr'}>
-      <form onSubmit={submit} className="bg-white rounded-2xl shadow-xl w-full max-w-md my-8 p-5 space-y-3">
-        <div className="flex items-center justify-between">
+    <div className="fixed inset-0 bg-black/50 z-50 flex items-start sm:items-center justify-center p-4 overflow-y-auto" dir={isAr ? 'rtl' : 'ltr'}>
+      <form onSubmit={submit} className="bg-white rounded-2xl shadow-xl w-full max-w-md my-4 sm:my-8 max-h-[90vh] overflow-y-auto p-4 sm:p-5 space-y-3">
+        <div className="flex items-center justify-between gap-2">
           <h2 className="font-black text-slate-900 text-sm">{isAr ? 'إنشاء طلب يدوي' : 'New request'}</h2>
-          <button type="button" onClick={onClose}><X className="w-4 h-4 text-slate-400" /></button>
+          <button type="button" onClick={onClose} className="shrink-0 p-1 -m-1 rounded-lg hover:bg-slate-50"><X className="w-4 h-4 text-slate-400" /></button>
         </div>
         <div>
           <p className="text-[10px] text-slate-400 mb-1.5 font-bold">{isAr ? 'القسم' : 'Section'}</p>
           <div className="grid grid-cols-2 gap-1.5">
             {SECTIONS.map(s => (
               <button key={s.key} type="button" onClick={() => setSource(s.key)}
-                className={`flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-[11px] font-bold border transition-all ${source === s.key ? s.color : 'bg-slate-50 text-slate-600 border-slate-200'}`}>
-                <s.Icon className="w-3.5 h-3.5" />{isAr ? s.ar : s.en}
+                className={`min-w-0 flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-[11px] font-bold text-start border transition-all ${source === s.key ? s.color : 'bg-slate-50 text-slate-600 border-slate-200'}`}>
+                <s.Icon className="w-3.5 h-3.5 shrink-0" />{isAr ? s.ar : s.en}
               </button>
             ))}
           </div>
         </div>
         <input value={f.title} onChange={e => set('title', e.target.value)} placeholder={isAr ? 'المنتج / عنوان الطلب' : 'Product / title'} className={inp} />
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <input required value={f.contact_name} onChange={e => set('contact_name', e.target.value)} placeholder={isAr ? 'اسم العميل *' : 'Contact name *'} className={inp} />
           <input value={f.company} onChange={e => set('company', e.target.value)} placeholder={isAr ? 'الشركة' : 'Company'} className={inp} />
           <input type="email" value={f.email} onChange={e => set('email', e.target.value)} placeholder={isAr ? 'البريد' : 'Email'} className={inp} />

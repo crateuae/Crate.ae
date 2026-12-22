@@ -55,13 +55,13 @@ function StatCard({ icon: Icon, label, value, sub, color }: {
   label: string; value: string; sub?: string; color: string
 }) {
   return (
-    <div className="bg-white border border-slate-200 rounded-2xl p-4 space-y-2">
+    <div className="bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 space-y-2 min-w-0">
       <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${color}`}>
         <Icon className="w-4 h-4"/>
       </div>
-      <div className="text-2xl font-black text-slate-800 tabular-nums">{value}</div>
-      <div className="text-xs text-slate-400">{label}</div>
-      {sub && <div className="text-[10px] text-slate-300">{sub}</div>}
+      <div className="text-xl sm:text-2xl font-black text-slate-800 tabular-nums truncate">{value}</div>
+      <div className="text-xs text-slate-400 leading-tight">{label}</div>
+      {sub && <div className="text-[10px] text-slate-300 leading-tight">{sub}</div>}
     </div>
   )
 }
@@ -109,10 +109,10 @@ function DataTable({ rows, dim, showOpportunity, isAr }: {
         <Search className="w-3.5 h-3.5 text-slate-400 flex-shrink-0"/>
         <input value={search} onChange={e => setSearch(e.target.value)}
           placeholder={dim === 'query' ? (isAr ? 'بحث في الكلمات المفتاحية...' : 'Search keywords...') : (isAr ? 'بحث في الصفحات...' : 'Search pages...')}
-          className="flex-1 py-2 text-sm focus:outline-none" dir="ltr"/>
+          className="flex-1 min-w-0 py-2 text-sm focus:outline-none" dir="ltr"/>
       </div>
       <div className="overflow-x-auto rounded-xl border border-slate-200">
-        <table className="w-full text-sm">
+        <table className="w-full min-w-[560px] text-sm">
           <thead className="bg-slate-50 border-b border-slate-100">
             <tr>
               <th className="px-3 py-2.5 text-[11px] font-bold text-slate-500 text-start">#</th>
@@ -131,8 +131,8 @@ function DataTable({ rows, dim, showOpportunity, isAr }: {
               <tr key={r.key} className="hover:bg-slate-50 transition-colors">
                 <td className="px-3 py-2.5 text-[11px] text-slate-300 tabular-nums">{i + 1}</td>
                 <td className="px-3 py-2.5 max-w-[280px]">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-sm text-slate-700 truncate font-medium" dir="ltr">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className="text-sm text-slate-700 truncate font-medium min-w-0" dir="ltr">
                       {dim === 'page' ? pagePath(r.key) : r.key}
                     </span>
                     {dim === 'page' && (
@@ -144,7 +144,7 @@ function DataTable({ rows, dim, showOpportunity, isAr }: {
                   </div>
                 </td>
                 <td className="px-3 py-2.5 text-end">
-                  <span className={`inline-flex items-center gap-0.5 text-xs px-2 py-0.5 rounded-full ${posBadge(r.position)}`}>
+                  <span className={`inline-flex items-center gap-0.5 text-xs px-2 py-0.5 rounded-full whitespace-nowrap ${posBadge(r.position)}`}>
                     <PosIcon p={r.position}/>
                     {fmtP(r.position)}
                   </span>
@@ -192,10 +192,10 @@ function GaPanel({ range, isAr }: { range: number; isAr: boolean }) {
     fetch(`/api/admin/ga?range=${range}`).then(r => r.json()).then(setGa).catch(() => setGa(null)).finally(() => setLoading(false))
   }, [range])
 
-  if (loading) return <div className="bg-white border border-slate-200 rounded-2xl p-6 flex justify-center"><RefreshCw className="w-5 h-5 animate-spin text-slate-300" /></div>
+  if (loading) return <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 flex justify-center"><RefreshCw className="w-5 h-5 animate-spin text-slate-300" /></div>
 
   if (!ga?.configured) return (
-    <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4 text-xs text-blue-700 space-y-1">
+    <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4 text-xs text-blue-700 space-y-1 break-words">
       <p className="font-bold">{isAr ? '📊 Google Analytics غير مُفعّل بعد' : '📊 Google Analytics is not set up yet'}</p>
       {isAr ? (<>
       <p>1. أنشئ خاصية <strong>GA4</strong> وانسخ <strong>Property ID</strong> الرقمي.</p>
@@ -210,13 +210,13 @@ function GaPanel({ range, isAr }: { range: number; isAr: boolean }) {
   )
 
   if (ga.error) return (
-    <div className="bg-red-50 border border-red-200 rounded-2xl p-4 text-xs text-red-600">GA: {ga.error}</div>
+    <div className="bg-red-50 border border-red-200 rounded-2xl p-4 text-xs text-red-600 break-words">GA: {ga.error}</div>
   )
 
   const t = ga.totals!
   return (
     <div className="space-y-3">
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
         <StatCard icon={Eye} label={isAr ? 'مستخدمون نشطون' : 'Active users'} value={fmt(t.users)} sub={isAr ? `آخر ${range} يوم` : `Last ${range} days`} color="bg-blue-100 text-blue-600" />
         <StatCard icon={MousePointerClick} label={isAr ? 'مشاهدات الصفحات' : 'Page views'} value={fmt(t.pageviews)} sub="Analytics" color="bg-emerald-100 text-emerald-600" />
         <StatCard icon={TrendingUp} label={isAr ? 'الجلسات' : 'Sessions'} value={fmt(t.sessions)} sub="Analytics" color="bg-violet-100 text-violet-600" />
@@ -227,8 +227,8 @@ function GaPanel({ range, isAr }: { range: number; isAr: boolean }) {
           <div className="space-y-1">
             {ga.pages.slice(0, 8).map((p, i) => (
               <div key={i} className="flex items-center justify-between gap-2 text-xs py-1 border-b border-slate-50 last:border-0">
-                <span className="text-slate-600 truncate font-mono text-[11px]" dir="ltr">{p.path}</span>
-                <span className="text-slate-400 flex-shrink-0">{fmt(p.pageviews)} {fmt(p.users)}👤</span>
+                <span className="text-slate-600 truncate font-mono text-[11px] min-w-0" dir="ltr">{p.path}</span>
+                <span className="text-slate-400 flex-shrink-0 whitespace-nowrap">{fmt(p.pageviews)} {fmt(p.users)}👤</span>
               </div>
             ))}
           </div>
@@ -253,30 +253,30 @@ function HealthPanel({ isAr }: { isAr: boolean }) {
   const pct = d ? Math.round(d.score / d.total * 100) : 0
   const bar = pct >= 80 ? 'bg-emerald-500' : pct >= 50 ? 'bg-amber-500' : 'bg-red-500'
   return (
-    <div className="bg-white border border-slate-200 rounded-2xl p-5">
-      <div className="flex items-center justify-between mb-3">
-        <h2 className="text-sm font-black text-slate-800 flex items-center gap-2"><Activity className="w-4 h-4 text-orange-500" />{isAr ? 'الصحة التقنية (SEO/AEO) — فحص تلقائي حيّ' : 'Technical health (SEO/AEO) — live automatic check'}</h2>
-        <button onClick={load} disabled={loading} className="text-slate-400 hover:text-slate-600"><RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /></button>
+    <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5">
+      <div className="flex items-start justify-between gap-3 mb-3">
+        <h2 className="text-sm font-black text-slate-800 flex items-center gap-2 min-w-0"><Activity className="w-4 h-4 text-orange-500 shrink-0" />{isAr ? 'الصحة التقنية (SEO/AEO) — فحص تلقائي حيّ' : 'Technical health (SEO/AEO) — live automatic check'}</h2>
+        <button onClick={load} disabled={loading} className="shrink-0 p-1 text-slate-400 hover:text-slate-600"><RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /></button>
       </div>
       {!d ? (
         <div className="py-6 flex justify-center text-slate-300"><Loader2 className="w-5 h-5 animate-spin" /></div>
       ) : (
         <>
           <div className="flex items-center gap-3 mb-3">
-            <div className="text-2xl font-black text-slate-900 tabular-nums">{d.score}/{d.total}</div>
+            <div className="text-2xl font-black text-slate-900 tabular-nums shrink-0">{d.score}/{d.total}</div>
             <div className="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden"><div className={`h-full ${bar} rounded-full transition-all`} style={{ width: `${pct}%` }} /></div>
-            <span className="text-xs text-slate-400">{pct}%</span>
+            <span className="text-xs text-slate-400 shrink-0">{pct}%</span>
           </div>
-          <div className="grid sm:grid-cols-2 gap-x-4 gap-y-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1">
             {d.checks.map((c, i) => (
-              <div key={i} className="flex items-center gap-2 text-xs py-1">
+              <div key={i} className="flex items-center gap-2 text-xs py-1 min-w-0">
                 {c.ok ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 flex-shrink-0" /> : <XCircle className="w-3.5 h-3.5 text-red-500 flex-shrink-0" />}
-                <span className="font-semibold text-slate-700">{c.name}</span>
-                <span className="text-slate-400 ms-auto truncate max-w-[45%] text-end">{c.detail}</span>
+                <span className="font-semibold text-slate-700 min-w-0 truncate">{c.name}</span>
+                <span className="text-slate-400 ms-auto truncate max-w-[45%] min-w-0 text-end">{c.detail}</span>
               </div>
             ))}
           </div>
-          <p className="mt-3 text-[10px] text-slate-300">{isAr ? 'فحص مباشر لكل ما نُشِر · آخر فحص: ' : 'Live check of everything published · Last check: '}{new Date(d.checked_at).toLocaleString(isAr ? 'ar-AE' : 'en-AE')}</p>
+          <p className="mt-3 text-[10px] text-slate-300 break-words">{isAr ? 'فحص مباشر لكل ما نُشِر · آخر فحص: ' : 'Live check of everything published · Last check: '}{new Date(d.checked_at).toLocaleString(isAr ? 'ar-AE' : 'en-AE')}</p>
         </>
       )}
     </div>
@@ -317,20 +317,20 @@ export default function SeoPage() {
   ]
 
   return (
-    <div className="p-6 space-y-5" dir={isAr ? 'rtl' : 'ltr'}>
+    <div className="p-4 sm:p-6 space-y-5 min-w-0" dir={isAr ? 'rtl' : 'ltr'}>
 
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-3">
-        <div>
-          <h1 className="text-xl font-black text-slate-800">SEO — Search Console + Analytics</h1>
+        <div className="min-w-0">
+          <h1 className="text-lg sm:text-xl font-black text-slate-800 break-words">SEO — Search Console + Analytics</h1>
           {data && (
             <p className="text-xs text-slate-400 mt-0.5">{data.startDate} → {data.endDate}</p>
           )}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {([7, 28, 90] as const).map(r => (
             <button key={r} onClick={() => { setRange(r); load(r) }}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${range === r ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:border-slate-300'}`}>
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-colors ${range === r ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:border-slate-300'}`}>
               {r} {isAr ? 'يوم' : 'days'}
             </button>
           ))}
@@ -351,8 +351,8 @@ export default function SeoPage() {
       {error && (
         <div className="bg-red-50 border border-red-200 rounded-2xl p-4 space-y-2">
           <p className="text-sm font-bold text-red-700">{isAr ? 'خطأ في الاتصال بـ Google Search Console' : 'Could not connect to Google Search Console'}</p>
-          <p className="text-xs text-red-500 font-mono" dir="ltr">{error}</p>
-          <div className="bg-white rounded-xl p-3 space-y-1 text-xs text-slate-600">
+          <p className="text-xs text-red-500 font-mono break-all" dir="ltr">{error}</p>
+          <div className="bg-white rounded-xl p-3 space-y-1 text-xs text-slate-600 break-words">
             <p className="font-bold text-slate-700 mb-2">{isAr ? 'خطوات الإعداد المطلوبة في Vercel:' : 'Setup steps needed in Vercel:'}</p>
             {isAr ? (<>
             <p>1. افتح <strong>Google Cloud Console</strong> → أنشئ مشروع → فعّل <strong>Search Console API</strong></p>
@@ -365,7 +365,7 @@ export default function SeoPage() {
             <p>3. Open <strong>Search Console</strong> → Settings → Users → add the Service Account email as <strong>Owner</strong></p>
             <p>4. Add these variables in <strong>Vercel → Settings → Environment Variables</strong>:</p>
             </>)}
-            <div className="bg-slate-50 rounded-lg p-2 font-mono text-[10px] space-y-1 mt-1" dir="ltr">
+            <div className="bg-slate-50 rounded-lg p-2 font-mono text-[10px] space-y-1 mt-1 break-all" dir="ltr">
               <p>GSC_SERVICE_ACCOUNT_EMAIL = <em>xxx@project.iam.gserviceaccount.com</em></p>
               <p>GSC_PRIVATE_KEY = <em>-----BEGIN RSA PRIVATE KEY-----\n...</em></p>
               <p>GSC_SITE_URL = <em>https://www.crate.ae</em></p>
@@ -390,12 +390,12 @@ export default function SeoPage() {
 
           {/* Quick wins summary banner */}
           {data.quickWins.length > 0 && (
-            <div className="bg-gradient-to-r from-orange-50 to-amber-50 border border-orange-200 rounded-2xl p-4 flex items-start gap-3">
+            <div className="bg-gradient-to-r rtl:bg-gradient-to-l from-orange-50 to-amber-50 border border-orange-200 rounded-2xl p-4 flex items-start gap-3">
               <div className="w-10 h-10 bg-orange-100 rounded-xl flex items-center justify-center flex-shrink-0">
                 <Zap className="w-5 h-5 text-orange-500"/>
               </div>
-              <div>
-                <p className="font-black text-orange-800 text-sm">
+              <div className="min-w-0">
+                <p className="font-black text-orange-800 text-sm break-words">
                   {data.quickWins.length} {isAr ? 'فرصة سريعة — كلمات تظهر في مراكز 4-20 بظهور عالٍ' : 'quick wins — keywords in positions 4-20 with high impressions'}
                 </p>
                 <p className="text-xs text-orange-600 mt-1 leading-relaxed">
@@ -413,17 +413,17 @@ export default function SeoPage() {
 
           {/* Tabs */}
           <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
-            <div className="flex border-b border-slate-100">
+            <div className="flex border-b border-slate-100 overflow-x-auto">
               {TABS.map(t => (
                 <button key={t.k} onClick={() => setTab(t.k)}
-                  className={`flex items-center gap-1.5 px-4 py-3 text-sm font-bold transition-colors border-b-2 ${
+                  className={`flex items-center gap-1.5 shrink-0 whitespace-nowrap px-3 sm:px-4 py-3 text-sm font-bold transition-colors border-b-2 ${
                     tab === t.k ? 'border-orange-500 text-orange-600' : 'border-transparent text-slate-500 hover:text-slate-700'}`}>
                   <t.icon className="w-3.5 h-3.5"/>
                   {t.label}
                 </button>
               ))}
             </div>
-            <div className="p-4">
+            <div className="p-3 sm:p-4">
               {tab === 'quickwins' && (
                 <div className="space-y-3">
                   <p className="text-xs text-slate-500 leading-relaxed">
@@ -475,10 +475,10 @@ export default function SeoPage() {
               },
             ].map((tip, i) => (
               <div key={i} className={`border rounded-2xl p-4 ${tip.color}`}>
-                <div className="flex items-center gap-2 mb-2">
-                  <span className="text-xl">{tip.icon}</span>
-                  <span className="font-black text-sm">{tip.title}</span>
-                  <span className="ms-auto text-2xl font-black tabular-nums">{tip.count}</span>
+                <div className="flex items-center gap-2 mb-2 min-w-0">
+                  <span className="text-xl shrink-0">{tip.icon}</span>
+                  <span className="font-black text-sm min-w-0">{tip.title}</span>
+                  <span className="ms-auto shrink-0 text-2xl font-black tabular-nums">{tip.count}</span>
                 </div>
                 <p className="text-xs leading-relaxed opacity-80">{tip.desc}</p>
               </div>

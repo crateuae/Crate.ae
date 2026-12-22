@@ -114,7 +114,7 @@ export default function ContactsManager() {
   const STATUSES = ['verified', 'pending', 'rejected', 'all']
 
   return (
-    <div className="max-w-4xl" dir={isAr ? 'rtl' : 'ltr'}>
+    <div className="max-w-4xl min-w-0" dir={isAr ? 'rtl' : 'ltr'}>
       <h2 className="text-lg font-black text-slate-900 mb-1">{isAr ? 'جهات اتصال الموردين' : 'Supplier Contacts'}</h2>
       <p className="text-xs text-slate-500 mb-6">
         {isAr ? 'إثراء السجل بجهات اتصال موثّقة تُستخدم في حملات التواصل (الموافقة على الاستقبال مطلوبة قانونياً).'
@@ -122,16 +122,16 @@ export default function ContactsManager() {
       </p>
 
       {/* Browse & search all contacts + export */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-5 mb-6">
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="text-sm font-black text-slate-800 flex items-center gap-2"><Search className="w-4 h-4 text-orange-500" />{isAr ? 'تصفّح وبحث جهات الاتصال' : 'Browse & search contacts'}</h2>
+      <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 mb-6">
+        <div className="flex items-center justify-between gap-2 flex-wrap mb-3">
+          <h2 className="text-sm font-black text-slate-800 flex items-center gap-2 min-w-0"><Search className="w-4 h-4 text-orange-500 shrink-0" />{isAr ? 'تصفّح وبحث جهات الاتصال' : 'Browse & search contacts'}</h2>
           <button onClick={exportCsv} disabled={!bRows.length}
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 border border-slate-200 rounded-lg px-3 py-1.5 hover:bg-slate-50 disabled:opacity-40">
             <Download className="w-3.5 h-3.5" />{isAr ? 'تصدير CSV' : 'Export CSV'}
           </button>
         </div>
         <div className="flex flex-wrap gap-2 items-center">
-          <div className="relative flex-1 min-w-[180px]">
+          <div className="relative flex-1 basis-full sm:basis-auto min-w-0 sm:min-w-[180px]">
             <input value={bq} onChange={e => setBq(e.target.value)} onKeyDown={e => e.key === 'Enter' && loadBrowse()}
               placeholder={isAr ? 'ابحث بالإيميل أو الاسم…' : 'Search email or name…'} dir="ltr"
               className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-orange-300" />
@@ -152,7 +152,7 @@ export default function ContactsManager() {
             <div className="text-[11px] text-slate-400 mb-2">{bRows.length.toLocaleString()} {isAr ? 'نتيجة' : 'results'}</div>
             {bRows.length > 0 && (
               <div className="overflow-x-auto max-h-[420px] overflow-y-auto border border-slate-100 rounded-xl">
-                <table className="w-full text-xs">
+                <table className="w-full min-w-[560px] text-xs">
                   <thead className="bg-slate-50 sticky top-0"><tr className="text-slate-400 text-[10px] uppercase">
                     <th className="text-start px-3 py-2 font-bold">Email</th>
                     <th className="text-start px-2 py-2 font-bold">{isAr ? 'الاسم' : 'Name'}</th>
@@ -179,13 +179,13 @@ export default function ContactsManager() {
       </div>
 
       {/* Import */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-5 mb-6">
+      <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 mb-6">
         <h2 className="text-sm font-black text-slate-800 flex items-center gap-2 mb-3"><Upload className="w-4 h-4 text-orange-500" />{isAr ? 'استيراد قائمة موثّقة' : 'Import verified list'}</h2>
         <p className="text-[11px] text-slate-400 mb-2">
           {isAr
             ? 'سطر لكل جهة اتصال. الإيميل وحده يكفي، أو أضف: '
             : 'One contact per line. A bare email works, or add: '}
-          <span className="font-mono">email, provider-slug-or-company, name, phone</span>
+          <span className="font-mono break-all">email, provider-slug-or-company, name, phone</span>
         </p>
         <textarea value={raw} onChange={e => setRaw(e.target.value)} rows={6} dir="ltr"
           placeholder={"sales@acme.ae, acme-trading-llc, Ahmed, +9715...\ninfo@foodco.ae, Food Co LLC"}
@@ -209,7 +209,7 @@ export default function ContactsManager() {
       </div>
 
       {/* Auto-enrichment (Google Places → website → email) */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-5 mb-6">
+      <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 mb-6">
         <h2 className="text-sm font-black text-slate-800 flex items-center gap-2 mb-1"><Sparkles className="w-4 h-4 text-orange-500" />{isAr ? 'إثراء شركات التغليف تلقائياً' : 'Auto-enrich packaging suppliers'}</h2>
         <p className="text-[11px] text-slate-400 mb-3">
           {isAr ? 'يبحث عن الموقع والإيميل والهاتف لشركات التغليف من Google Places. دفعة ~15 لكل تشغيل، تُخزّن «بانتظار المراجعة».'
@@ -223,7 +223,7 @@ export default function ContactsManager() {
       </div>
 
       {/* Pending self-claims */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-5">
+      <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5">
         <div className="flex items-center justify-between mb-3 gap-3 flex-wrap">
           <h2 className="text-sm font-black text-slate-800 flex items-center gap-2">
             <UserCheck className="w-4 h-4 text-orange-500" />
@@ -241,8 +241,8 @@ export default function ContactsManager() {
         ) : (
           <div className="space-y-2">
             {pending.map(c => (
-              <div key={c.id} className="flex items-center justify-between gap-3 border border-slate-100 rounded-xl p-3">
-                <div className="min-w-0">
+              <div key={c.id} className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-3 border border-slate-100 rounded-xl p-3">
+                <div className="min-w-0 flex-1 basis-full sm:basis-auto">
                   <div className="text-sm font-bold text-slate-900 truncate">{c.providers?.name_en ?? '—'}</div>
                   <div className="text-[11px] text-slate-500 font-mono truncate">{c.email}{c.contact_name ? ` · ${c.contact_name}` : ''}{c.phone ? ` · ${c.phone}` : ''}</div>
                 </div>
