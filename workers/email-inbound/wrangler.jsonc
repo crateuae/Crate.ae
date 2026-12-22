@@ -1,0 +1,15 @@
+{
+  // Cloudflare Email Worker for crate.ae — see src/index.js.
+  // account_id is pinned so a deploy can never land in another Cloudflare account.
+  "name": "crate-email-inbound",
+  "main": "src/index.js",
+  "account_id": "1e290ecdfddf955603003f276c06a7b4",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": false,
+  "vars": {
+    "FORWARD_TO": "crateuae@gmail.com",
+    "LOG_URL": "https://www.crate.ae/api/webhooks/email-worker"
+  },
+  "observability": { "enabled": true }
+  // Secret (not here): EMAIL_WORKER_SECRET — `npx wrangler secret put EMAIL_WORKER_SECRET`
+}
