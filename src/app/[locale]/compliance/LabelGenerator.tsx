@@ -29,12 +29,14 @@ export default function LabelGenerator({ isAr, data }: { isAr: boolean; data: La
     cta: 'أنشئ ملصقاً مطابقاً', hint: 'ولّد فن ملصق جاهز للطباعة بأقسام UAE.S الإلزامية — مجاناً',
     title: 'ملصق مطابق (UAE.S 9:2019)', sub: 'الحقول الناقصة تظهر بالأحمر — أكملها قبل الطباعة.',
     svg: 'تنزيل SVG', png: 'تنزيل PNG', close: 'إغلاق',
-    full: 'ملصق كامل', cond1: 'يلزمه اعتماد مسبق من الجهة', cond2: 'يُلصق قبل التصدير، لا عند الوصول إلى الإمارات', cond3: 'لا تُكتب عليه التواريخ: تبقى مطبوعة على العبوة الأصلية', condH: 'قبل أن تطبعه', route: 'اعرف جهة تسجيل منتجك وإمارتك', where: 'أين ستبيعه؟', sticker: 'ملصق عربي إضافي', stickerSub: 'الحقول العربية فقط، بلا تواريخ (تبقى على العبوة الأصلية). يلزمه اعتماد مسبق ويُلصق قبل التصدير. لا نترجم عنك: الناقص بالأحمر.',
+    full: 'ملصق كامل', cond1: 'يلزمه اعتماد مسبق من الجهة', cond2: 'يُلصق قبل التصدير، وليس عند الوصول', cond3: 'لا تُكتب عليه التواريخ: تبقى مطبوعة على العبوة الأصلية (بحسب مصدر تجاري واحد، فالأحوط اتباعه)',
+    cond4: 'بعد الوصول: ليس مساراً معتاداً. قد يكون التصحيح في مستودع مرتبط جمركياً ممكناً بعد احتجاز الشحنة، فاسأل مخلّصاً جمركياً', condH: 'قبل أن تطبعه', route: 'اعرف جهة تسجيل منتجك وإمارتك', where: 'أين ستبيعه؟', sticker: 'ملصق عربي إضافي', stickerSub: 'الحقول العربية فقط، بلا تواريخ (تبقى على العبوة الأصلية). يلزمه اعتماد مسبق ويُلصق قبل التصدير. لا نترجم عنك: الناقص بالأحمر.',
   } : {
     cta: 'Generate a compliant label', hint: 'Produce print-ready label artwork with the mandatory UAE.S sections — free',
     title: 'Compliant label (UAE.S 9:2019)', sub: 'Missing fields show in red — complete them before printing.',
     svg: 'Download SVG', png: 'Download PNG', close: 'Close',
-    full: 'Full label', cond1: 'It needs prior approval from the authority', cond2: 'It is applied before export, not on arrival in the UAE', cond3: 'Dates are not written on it: they stay printed on the original pack', condH: 'Before you print it', route: 'Find out which authority registers your product', where: 'Where will you sell it?', sticker: 'Arabic add-on sticker', stickerSub: 'Arabic fields only, no dates (they stay on the original pack). Needs prior approval and is applied before export. We do not translate for you: missing fields show in red.',
+    full: 'Full label', cond1: 'It needs prior approval from the authority', cond2: 'It is applied before export, not on arrival', cond3: 'Dates are not written on it: they stay printed on the original pack (per one commercial source; safest to follow)',
+    cond4: 'After arrival: not a standard route. Correction in a bonded warehouse may be possible after a detention, so ask a customs broker', condH: 'Before you print it', route: 'Find out which authority registers your product', where: 'Where will you sell it?', sticker: 'Arabic add-on sticker', stickerSub: 'Arabic fields only, no dates (they stay on the original pack). Needs prior approval and is applied before export. We do not translate for you: missing fields show in red.',
   }
   return (
     <>
@@ -116,7 +118,7 @@ function LabelModal({ isAr, t, data, onClose }: { isAr: boolean; t: Record<strin
             <div className="mb-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
               <p className="font-semibold">{t.condH}</p>
               <ul className="mt-1.5 list-disc space-y-1 ps-5">
-                <li>{t.cond1}</li><li>{t.cond2}</li><li>{t.cond3}</li>
+                <li>{t.cond1}</li><li>{t.cond2}</li><li>{t.cond3}</li><li>{t.cond4}</li>
               </ul>
               <label className="mt-3 flex items-center gap-2">
                 <span className="shrink-0">{t.where}</span>
