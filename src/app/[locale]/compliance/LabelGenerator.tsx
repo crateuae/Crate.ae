@@ -7,15 +7,15 @@
 import { useMemo, useState } from 'react'
 import { FileText, Download, ImageDown, X } from 'lucide-react'
 import { buildLabelSVG, buildArabicStickerSVG, type LabelData } from '@/lib/label/compliant-label'
-import { answersToQuery, type Answers } from '@/lib/portal-router/rules'
+import { answersToQuery, EMIRATES, type Answers, type Emirate } from '@/lib/portal-router/rules'
 import { useLeadGate } from '@/components/leadgate/LeadGateProvider'
 
 // Product class (compliance checker) -> the Portal Router's answers, so the link opens pre-filled.
-// Emirate is not known here, so it starts at Dubai and the visitor changes it in one tap.
-function routerQuery(productClass?: string): string {
+// The emirate is asked in the dialog (it is not known to the checker).
+function routerQuery(productClass: string | undefined, emirate: Emirate): string {
   const supplement = productClass === 'dietary_supplement'
   const a: Answers = {
-    category: supplement ? 'supplement' : 'food', emirate: 'dubai', imported: true,
+    category: supplement ? 'supplement' : 'food', emirate, imported: true,
     animal: productClass === 'meat',
     ecasWatch: ['beverage_general', 'beverage_energy', 'dairy'].includes(productClass ?? ''),
     claims: false,
@@ -29,12 +29,12 @@ export default function LabelGenerator({ isAr, data }: { isAr: boolean; data: La
     cta: 'أنشئ ملصقاً مطابقاً', hint: 'ولّد فن ملصق جاهز للطباعة بأقسام UAE.S الإلزامية — مجاناً',
     title: 'ملصق مطابق (UAE.S 9:2019)', sub: 'الحقول الناقصة تظهر بالأحمر — أكملها قبل الطباعة.',
     svg: 'تنزيل SVG', png: 'تنزيل PNG', close: 'إغلاق',
-    full: 'ملصق كامل', cond1: 'يلزمه اعتماد مسبق من الجهة', cond2: 'يُلصق قبل التصدير، لا عند الوصول إلى الإمارات', cond3: 'لا تُكتب عليه التواريخ: تبقى مطبوعة على العبوة الأصلية', condH: 'قبل أن تطبعه', route: 'اعرف جهة تسجيل منتجك وإمارتك', sticker: 'ملصق عربي إضافي', stickerSub: 'الحقول العربية فقط، بلا تواريخ (تبقى على العبوة الأصلية). يلزمه اعتماد مسبق ويُلصق قبل التصدير. لا نترجم عنك: الناقص بالأحمر.',
+    full: 'ملصق كامل', cond1: 'يلزمه اعتماد مسبق من الجهة', cond2: 'يُلصق قبل التصدير، لا عند الوصول إلى الإمارات', cond3: 'لا تُكتب عليه التواريخ: تبقى مطبوعة على العبوة الأصلية', condH: 'قبل أن تطبعه', route: 'اعرف جهة تسجيل منتجك وإمارتك', where: 'أين ستبيعه؟', sticker: 'ملصق عربي إضافي', stickerSub: 'الحقول العربية فقط، بلا تواريخ (تبقى على العبوة الأصلية). يلزمه اعتماد مسبق ويُلصق قبل التصدير. لا نترجم عنك: الناقص بالأحمر.',
   } : {
     cta: 'Generate a compliant label', hint: 'Produce print-ready label artwork with the mandatory UAE.S sections — free',
     title: 'Compliant label (UAE.S 9:2019)', sub: 'Missing fields show in red — complete them before printing.',
     svg: 'Download SVG', png: 'Download PNG', close: 'Close',
-    full: 'Full label', cond1: 'It needs prior approval from the authority', cond2: 'It is applied before export, not on arrival in the UAE', cond3: 'Dates are not written on it: they stay printed on the original pack', condH: 'Before you print it', route: 'Find out which authority registers your product', sticker: 'Arabic add-on sticker', stickerSub: 'Arabic fields only, no dates (they stay on the original pack). Needs prior approval and is applied before export. We do not translate for you: missing fields show in red.',
+    full: 'Full label', cond1: 'It needs prior approval from the authority', cond2: 'It is applied before export, not on arrival in the UAE', cond3: 'Dates are not written on it: they stay printed on the original pack', condH: 'Before you print it', route: 'Find out which authority registers your product', where: 'Where will you sell it?', sticker: 'Arabic add-on sticker', stickerSub: 'Arabic fields only, no dates (they stay on the original pack). Needs prior approval and is applied before export. We do not translate for you: missing fields show in red.',
   }
   return (
     <>
@@ -56,6 +56,7 @@ export default function LabelGenerator({ isAr, data }: { isAr: boolean; data: La
 
 function LabelModal({ isAr, t, data, onClose }: { isAr: boolean; t: Record<string, string>; data: LabelData; onClose: () => void }) {
   const [mode, setMode] = useState<'full' | 'sticker'>('full')
+  const [emirate, setEmirate] = useState<Emirate>('dubai')
   const build = mode === 'full' ? buildLabelSVG : buildArabicStickerSVG
   const svg = useMemo(() => build(data), [JSON.stringify(data), mode])
   // The same drawing, sized to its container for the preview; the download keeps the fixed size.
@@ -117,7 +118,13 @@ function LabelModal({ isAr, t, data, onClose }: { isAr: boolean; t: Record<strin
               <ul className="mt-1.5 list-disc space-y-1 ps-5">
                 <li>{t.cond1}</li><li>{t.cond2}</li><li>{t.cond3}</li>
               </ul>
-              <a href={`/${isAr ? 'ar' : 'en'}/tools/product-registration-uae?${routerQuery(data.product_class)}`} className="mt-2.5 inline-block font-semibold text-orange-700 underline underline-offset-2 hover:text-orange-800">{t.route}</a>
+              <label className="mt-3 flex items-center gap-2">
+                <span className="shrink-0">{t.where}</span>
+                <select value={emirate} onChange={e => setEmirate(e.target.value as Emirate)} className="w-full rounded-lg border border-amber-300 bg-white px-2 py-1.5 text-sm text-stone-800">
+                  {EMIRATES.map(e => <option key={e.key} value={e.key}>{isAr ? e.label.ar : e.label.en}</option>)}
+                </select>
+              </label>
+              <a href={`/${isAr ? 'ar' : 'en'}/tools/product-registration-uae?${routerQuery(data.product_class, emirate)}`} className="mt-2.5 inline-block font-semibold text-orange-700 underline underline-offset-2 hover:text-orange-800">{t.route}</a>
             </div>
           )}
           {/* A print file is a fixed drawing: on a phone it scrolls sideways at a readable size
