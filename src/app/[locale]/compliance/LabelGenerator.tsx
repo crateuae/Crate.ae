@@ -15,12 +15,12 @@ export default function LabelGenerator({ isAr, data }: { isAr: boolean; data: La
     cta: 'أنشئ ملصقاً مطابقاً', hint: 'ولّد فن ملصق جاهز للطباعة بأقسام UAE.S الإلزامية — مجاناً',
     title: 'ملصق مطابق (UAE.S 9:2019)', sub: 'الحقول الناقصة تظهر بالأحمر — أكملها قبل الطباعة.',
     svg: 'تنزيل SVG', png: 'تنزيل PNG', close: 'إغلاق',
-    full: 'ملصق كامل', sticker: 'ملصق عربي إضافي', stickerSub: 'للمنتج الذي ملصقه أجنبي: الحقول العربية فقط. لا نترجم عنك، فالحقول الناقصة بالأحمر.',
+    full: 'ملصق كامل', sticker: 'ملصق عربي إضافي', stickerSub: 'الحقول العربية فقط، بلا تواريخ (تبقى على العبوة الأصلية). يلزمه اعتماد مسبق ويُلصق قبل التصدير. لا نترجم عنك: الناقص بالأحمر.',
   } : {
     cta: 'Generate a compliant label', hint: 'Produce print-ready label artwork with the mandatory UAE.S sections — free',
     title: 'Compliant label (UAE.S 9:2019)', sub: 'Missing fields show in red — complete them before printing.',
     svg: 'Download SVG', png: 'Download PNG', close: 'Close',
-    full: 'Full label', sticker: 'Arabic add-on sticker', stickerSub: 'For a product with a foreign label: Arabic fields only. We do not translate for you; missing fields show in red.',
+    full: 'Full label', sticker: 'Arabic add-on sticker', stickerSub: 'Arabic fields only, no dates (they stay on the original pack). Needs prior approval and is applied before export. We do not translate for you: missing fields show in red.',
   }
   return (
     <>

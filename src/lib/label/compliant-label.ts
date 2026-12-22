@@ -220,7 +220,9 @@ export function buildLabelSVG(d: LabelData, opts: { fluid?: boolean } = {}): str
  * Arabic ADD-ON sticker: only the Arabic mandatory fields, for an imported product whose own label
  * is foreign. Arabic only and right-to-left. Nothing is translated here: a field with no Arabic
  * value shows a red placeholder, so the importer supplies the Arabic text instead of the tool guessing it.
- * Whether an over-sticker is accepted for a given product is the authority's call, not this tool's.
+ * Per the secondary sources reviewed (Dec 2026, older USDA and consultancy pages): a translation sticker
+ * needs prior approval, is applied before export (not on arrival), must not cover or contradict the
+ * original, and must not carry the production/expiry dates. Whether it is accepted is the authority's call.
  */
 export function buildArabicStickerSVG(d: LabelData, opts: { fluid?: boolean } = {}): string {
   const W = 520, PAD = 24, R = W - PAD
@@ -257,14 +259,15 @@ export function buildArabicStickerSVG(d: LabelData, opts: { fluid?: boolean } = 
     parts.push(`<rect x="${PAD}" y="${y - 6}" width="${R - PAD}" height="32" class="warn"/>`)
     parts.push(`<text x="${R - 8}" y="${y + 15}" ${rtlAttrs} class="warn-tx ar">يحتوي على سلفايت (E220–E228)</text>`); y += 40
   }
-  block('تاريخ الإنتاج', String(d.production_date ?? '').trim(), 'تاريخ الإنتاج')
-  block('تاريخ الانتهاء', String(d.expiry_date ?? '').trim(), 'تاريخ الانتهاء')
+  // Dates are deliberately NOT drawn: per the sources reviewed, production and expiry dates must stay
+  // printed on the original pack, not on a translation sticker.
+  parts.push(`<text x="${R}" y="${y}" ${rtlAttrs} class="lbl ar">تاريخا الإنتاج والانتهاء: يبقيان مطبوعين على العبوة الأصلية</text>`); y += 26
   block('ظروف التخزين', arOnly(d.storage), 'ظروف التخزين بالعربية')
   block('بلد المنشأ', arOnly(d.origin_ar), 'بلد المنشأ بالعربية')
   block('المستورد', arPart(d.importer), 'اسم وعنوان المستورد بالعربية')
 
   y += 2
-  parts.push(`<text direction="ltr" x="${W / 2}" y="${y}" text-anchor="middle" class="foot">ملصق عربي إضافي — تحقّق من الحقول وقبول الجهة المسجِّلة قبل الطباعة</text>`)
+  parts.push(`<text direction="ltr" x="${W / 2}" y="${y}" text-anchor="middle" class="foot">ملصق عربي إضافي — يلزمه اعتماد مسبق من الجهة، ويُلصق قبل التصدير</text>`)
   y += 22
   const H = y + PAD
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" direction="ltr" style="direction:ltr${opts.fluid ? ';width:100%;height:auto;display:block' : ''}" font-family="var(--font-ar), 'Noto Sans Arabic', 'Segoe UI', Tahoma, Arial, sans-serif">
