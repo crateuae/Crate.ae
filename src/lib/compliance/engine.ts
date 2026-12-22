@@ -124,6 +124,10 @@ const EVALUATORS: Record<string, (i: ComplianceInput) => { status: RuleResult['s
   },
 }
 
+/** Fields the engine checks by itself; a rule with any other field_to_check is shown as "manual review". */
+export const AUTO_CHECKED_FIELDS = Object.keys(EVALUATORS)
+export const PRODUCT_CLASSES = Object.keys(CLASS_CHAIN)
+
 function arabicSection(label: string | undefined, kw: RegExp, note_en: string, note_ar: string): { status: RuleResult['status']; note_en?: string; note_ar?: string } {
   const t = label ?? ''
   if (!t.trim()) return { status: 'review', note_en: `No label text provided — ${note_en}`, note_ar: `لم يُدخل نص البطاقة — ${note_ar}` }

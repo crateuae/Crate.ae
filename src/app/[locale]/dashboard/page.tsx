@@ -1,107 +1,116 @@
 import Link from 'next/link'
-import { Boxes, FolderTree, Package, ShieldCheck, TrendingUp, AlertTriangle } from 'lucide-react'
+import { Boxes, FolderTree, TrendingUp, AlertTriangle, Mail, FileText, ShoppingCart, PackageOpen, Telescope, Handshake, ArrowUpRight } from 'lucide-react'
 import { getDashboardStats, getProducts } from '@/lib/supabase/actions'
+import { requireAdmin } from '@/lib/security/admin'
+import { attentionCounts, type AttentionCounts } from '@/lib/dashboard/counts'
+
+export const dynamic = 'force-dynamic'
 
 export default async function DashboardPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params
   const isAr = locale === 'ar'
 
-  const [stats, allProducts] = await Promise.all([
-    getDashboardStats().catch(() => ({ total: 0, active: 0, categories: 0, shortage: 0, rising: 0, unregistered: 0 })),
+  const empty: AttentionCounts = { mail: null, requests: null, buyer_requests: null, supplier_offers: null, discoveries: null, partner_orders: null }
+  const [stats, allProducts, waiting] = await Promise.all([
+    getDashboardStats().catch(() => null),
     getProducts().catch(() => []),
+    requireAdmin().then(() => attentionCounts()).catch(() => empty),
   ])
 
   const topOpportunities = allProducts
-    .filter((p: Record<string, unknown>) => p.market_signal !== 'stable')
+    .filter((p: Record<string, unknown>) => p.market_signal && p.market_signal !== 'stable')
     .sort((a: Record<string, unknown>, b: Record<string, unknown>) => Number(b.gap_score || 0) - Number(a.gap_score || 0))
-    .slice(0, 5)
+    .slice(0, 6)
+
+  const attention = [
+    { key: 'mail', href: '/dashboard/mail', icon: Mail, ar: 'بريد غير مقروء', en: 'Unread mail' },
+    { key: 'requests', href: '/dashboard/rfq', icon: FileText, ar: 'طلبات جديدة', en: 'New requests' },
+    { key: 'buyer_requests', href: '/dashboard/buyer-requests', icon: ShoppingCart, ar: 'طلبات مشترين بانتظارك', en: 'Buyer requests waiting' },
+    { key: 'supplier_offers', href: '/dashboard/supplier-offers', icon: PackageOpen, ar: 'عروض موردين للمراجعة', en: 'Supplier offers to review' },
+    { key: 'partner_orders', href: '/dashboard/partners', icon: Handshake, ar: 'طلبات ملصقات قيد التنفيذ', en: 'Label orders in progress' },
+    { key: 'discoveries', href: '/dashboard/discovery', icon: Telescope, ar: 'فرص مكتشفة للمراجعة', en: 'Discoveries to review' },
+  ] as const
+
+  const catalogue = [
+    { ar: 'المنتجات النشطة', en: 'Active products', value: stats?.active, icon: Boxes, color: 'text-orange-500', bg: 'bg-orange-50', href: '/dashboard/products' },
+    { ar: 'التصنيفات', en: 'Categories', value: stats?.categories, icon: FolderTree, color: 'text-sky-600', bg: 'bg-sky-50', href: '/dashboard/products-categories' },
+    { ar: 'منتجات عليها نقص', en: 'Products in shortage', value: stats?.shortage, icon: AlertTriangle, color: 'text-red-500', bg: 'bg-red-50', href: '/dashboard/products' },
+    { ar: 'فرص استيراد (غير مسجّلة)', en: 'Import gaps (unregistered)', value: stats?.unregistered, icon: TrendingUp, color: 'text-emerald-600', bg: 'bg-emerald-50', href: '/dashboard/products' },
+  ]
 
   return (
-    <div className="px-8 py-8">
-      <div className="mb-8">
-        <h1 className="text-2xl font-black text-gray-900 tracking-tight">
-          {isAr ? 'نظرة عامة' : 'Dashboard Overview'}
-        </h1>
-        <p className="text-gray-400 text-sm mt-1">
-          {isAr ? 'إدارة منصة Crate — المنتجات والتصنيفات والاشتراطات' : 'Manage Crate platform — products, categories, and requirements'}
-        </p>
+    <div className="px-6 lg:px-8 py-8 space-y-8" dir={isAr ? 'rtl' : 'ltr'}>
+      <div>
+        <h1 className="text-2xl font-black text-gray-900 tracking-tight">{isAr ? 'نظرة عامة' : 'Overview'}</h1>
+        <p className="text-gray-400 text-sm mt-1">{isAr ? 'ما ينتظرك اليوم، ثم أرقام الكتالوج.' : 'What is waiting for you today, then the catalogue figures.'}</p>
       </div>
 
-      {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-        {[
-          { label_ar: 'المنتجات النشطة', label_en: 'Active Products', value: stats.active, icon: Boxes, color: 'text-orange-500', bg: 'bg-orange-50', href: '/dashboard/products' },
-          { label_ar: 'التصنيفات', label_en: 'Categories', value: stats.categories, icon: FolderTree, color: 'text-blue-500', bg: 'bg-blue-50', href: '/dashboard/products-categories' },
-          { label_ar: 'نقص عرض', label_en: 'Shortages', value: stats.shortage, icon: AlertTriangle, color: 'text-red-500', bg: 'bg-red-50', href: '/dashboard/products' },
-          { label_ar: 'فرص استيراد', label_en: 'Import Opps', value: stats.unregistered, icon: TrendingUp, color: 'text-green-600', bg: 'bg-green-50', href: '/dashboard/products' },
-        ].map((s, i) => (
-          <Link key={i} href={`/${locale}${s.href}`}
-            className="bg-white border border-gray-200 rounded-2xl p-5 hover:shadow-md hover:-translate-y-0.5 transition-all">
-            <div className={`w-10 h-10 ${s.bg} rounded-xl flex items-center justify-center mb-3`}>
-              <s.icon className={`w-5 h-5 ${s.color}`} />
-            </div>
-            <div className={`text-3xl font-black ${s.color}`}>{s.value}</div>
-            <div className="text-xs text-gray-400 mt-1">{isAr ? s.label_ar : s.label_en}</div>
-          </Link>
-        ))}
-      </div>
-
-      {/* Quick Access */}
-      <div className="grid md:grid-cols-2 gap-6 mb-8">
-        <div className="bg-white border border-gray-200 rounded-2xl p-6">
-          <h2 className="text-sm font-bold text-gray-700 mb-4">{isAr ? 'إدارة سريعة' : 'Quick Management'}</h2>
-          <div className="space-y-2">
-            {[
-              { href: '/dashboard/products', icon: Boxes, label_ar: 'إدارة المنتجات', label_en: 'Manage Products', desc_ar: 'إضافة وتعديل وتفعيل المنتجات', desc_en: 'Add, edit and activate products' },
-              { href: '/dashboard/products-categories', icon: FolderTree, label_ar: 'إدارة التصنيفات', label_en: 'Manage Categories', desc_ar: 'التصنيفات الرئيسية والفرعية', desc_en: 'Main and sub-categories' },
-              { href: '/dashboard/packaging', icon: Package, label_ar: 'مواصفات التعبئة', label_en: 'Packaging Specs', desc_ar: 'معايير الكراتين والأحجام', desc_en: 'Carton sizes and standards' },
-              { href: '/dashboard/compliance-rules', icon: ShieldCheck, label_ar: 'اشتراطات التسجيل', label_en: 'Compliance Rules', desc_ar: 'قواعد UAE.S وESMA', desc_en: 'UAE.S and ESMA rules' },
-            ].map((item, i) => (
-              <Link key={i} href={`/${locale}${item.href}`}
-                className="flex items-center gap-3 p-3 rounded-xl hover:bg-gray-50 transition-colors border border-transparent hover:border-gray-200 group">
-                <div className="w-9 h-9 bg-orange-50 rounded-lg flex items-center justify-center flex-shrink-0">
-                  <item.icon className="w-4 h-4 text-orange-500" />
+      {/* Waiting for action */}
+      <section>
+        <h2 className="text-sm font-bold text-gray-700 mb-3">{isAr ? 'بانتظار إجراء' : 'Waiting for action'}</h2>
+        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
+          {attention.map(a => {
+            const n = waiting[a.key]
+            const hot = !!n
+            return (
+              <Link key={a.key} href={`/${locale}${a.href}`}
+                className={`rounded-2xl border p-4 transition-all hover:shadow-md hover:-translate-y-0.5 ${hot ? 'bg-white border-orange-200' : 'bg-white border-gray-200'}`}>
+                <div className="flex items-center justify-between">
+                  <a.icon className={`w-5 h-5 ${hot ? 'text-orange-500' : 'text-gray-300'}`} />
+                  <ArrowUpRight className="w-3.5 h-3.5 text-gray-300" />
                 </div>
-                <div className="flex-1 min-w-0">
-                  <div className="text-sm font-semibold text-gray-800">{isAr ? item.label_ar : item.label_en}</div>
-                  <div className="text-xs text-gray-400">{isAr ? item.desc_ar : item.desc_en}</div>
-                </div>
-                <span className="text-gray-300 group-hover:text-orange-500 transition-colors text-lg">←</span>
+                <div className={`text-3xl font-black mt-2 tabular-nums ${hot ? 'text-gray-900' : 'text-gray-300'}`}>{n ?? '—'}</div>
+                <div className="text-xs text-gray-500 mt-0.5 leading-snug">{isAr ? a.ar : a.en}</div>
               </Link>
-            ))}
-          </div>
+            )
+          })}
         </div>
+      </section>
 
-        {/* Top opportunities */}
-        <div className="bg-white border border-gray-200 rounded-2xl p-6">
-          <h2 className="text-sm font-bold text-gray-700 mb-4">{isAr ? 'أعلى الفرص حالياً' : 'Top Opportunities Now'}</h2>
-          <div className="space-y-2">
-            {topOpportunities.length === 0 && <p className="text-sm text-gray-400 text-center py-4">لا توجد منتجات بعد</p>}
-            {topOpportunities.map((p: Record<string, unknown>, i: number) => {
+      {/* Catalogue */}
+      <section>
+        <h2 className="text-sm font-bold text-gray-700 mb-3">{isAr ? 'الكتالوج' : 'Catalogue'}</h2>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          {catalogue.map((s, i) => (
+            <Link key={i} href={`/${locale}${s.href}`} className="bg-white border border-gray-200 rounded-2xl p-5 hover:shadow-md hover:-translate-y-0.5 transition-all">
+              <div className={`w-10 h-10 ${s.bg} rounded-xl flex items-center justify-center mb-3`}><s.icon className={`w-5 h-5 ${s.color}`} /></div>
+              <div className={`text-3xl font-black tabular-nums ${s.color}`}>{s.value ?? '—'}</div>
+              <div className="text-xs text-gray-400 mt-1">{isAr ? s.ar : s.en}</div>
+            </Link>
+          ))}
+        </div>
+        {!stats && <p className="text-xs text-red-500 mt-2">{isAr ? 'تعذّر تحميل أرقام الكتالوج.' : 'Could not load the catalogue figures.'}</p>}
+      </section>
+
+      {/* Top opportunities */}
+      <section className="bg-white border border-gray-200 rounded-2xl p-6">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-sm font-bold text-gray-700">{isAr ? 'أعلى الفرص حالياً' : 'Top opportunities now'}</h2>
+          <Link href={`/${locale}/market`} className="text-xs font-semibold text-orange-500 hover:underline">{isAr ? 'كل الفرص ←' : 'All opportunities →'}</Link>
+        </div>
+        {topOpportunities.length === 0 ? (
+          <p className="text-sm text-gray-400 text-center py-4">{isAr ? 'لا توجد منتجات عليها إشارة سوق بعد.' : 'No products with a market signal yet.'}</p>
+        ) : (
+          <div className="grid md:grid-cols-2 gap-1">
+            {topOpportunities.map((p: Record<string, unknown>) => {
               const sig = String(p.market_signal || 'stable')
-              const sigColors: Record<string, string> = { shortage: 'text-red-600 bg-red-50', rising: 'text-green-600 bg-green-50', arbitrage: 'text-amber-600 bg-amber-50', stable: 'text-gray-500 bg-gray-100' }
-              const sigLabels: Record<string, string> = { shortage: isAr ? 'نقص' : 'Shortage', rising: isAr ? 'صاعد' : 'Rising', arbitrage: isAr ? 'مراجحة' : 'Arbitrage', stable: isAr ? 'مستقر' : 'Stable' }
+              const sigColors: Record<string, string> = { shortage: 'text-red-600 bg-red-50', rising: 'text-emerald-600 bg-emerald-50', arbitrage: 'text-amber-600 bg-amber-50', stable: 'text-gray-500 bg-gray-100' }
+              const sigLabels: Record<string, string> = { shortage: isAr ? 'نقص' : 'Shortage', rising: isAr ? 'صاعد' : 'Rising', arbitrage: isAr ? 'فرق سعر' : 'Price gap', stable: isAr ? 'مستقر' : 'Stable' }
               return (
                 <div key={String(p.id)} className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-gray-50 transition-colors">
                   <span className="text-xl">{String(p.image_emoji || '📦')}</span>
                   <div className="flex-1 min-w-0">
-                    <div className="text-sm font-semibold text-gray-800 truncate">{isAr ? String(p.name_ar) : String(p.name_en)}</div>
+                    <div className="text-sm font-semibold text-gray-800 truncate">{isAr ? String(p.name_ar ?? p.name_en ?? '') : String(p.name_en ?? p.name_ar ?? '')}</div>
                     <div className="text-xs text-gray-400">{String(p.brand || '')}</div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-black text-orange-500">{String(p.gap_score || 0)}</span>
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${sigColors[sig] || ''}`}>{sigLabels[sig] || sig}</span>
-                  </div>
+                  <span className="text-xs font-black text-orange-500 tabular-nums">{String(p.gap_score || 0)}</span>
+                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${sigColors[sig] || ''}`}>{sigLabels[sig] || sig}</span>
                 </div>
               )
             })}
           </div>
-          <Link href={`/${locale}/market`}
-            className="mt-4 block text-center text-sm font-semibold text-orange-500 hover:underline">
-            {isAr ? 'عرض كل الفرص ←' : 'View All Opportunities →'}
-          </Link>
-        </div>
-      </div>
+        )}
+      </section>
     </div>
   )
 }

@@ -22,12 +22,12 @@ interface Req {
   detail: Record<string, unknown>
 }
 
-const SECTIONS: { key: Source; ar: string; Icon: typeof Store; color: string }[] = [
-  { key: 'trader',    ar: 'تواصل مع التجار (RFQ)',     Icon: Store,          color: 'text-indigo-600 bg-indigo-50 border-indigo-200' },
-  { key: 'packaging', ar: 'تغليف المنتجات',            Icon: Package,        color: 'text-orange-600 bg-orange-50 border-orange-200' },
-  { key: 'basket',    ar: 'السلال الغذائية المختلطة',  Icon: ShoppingBasket, color: 'text-emerald-600 bg-emerald-50 border-emerald-200' },
-  { key: 'repack',    ar: 'إعادة التعبئة',             Icon: Repeat2,        color: 'text-purple-600 bg-purple-50 border-purple-200' },
-  { key: 'download',  ar: 'تحميلات الأدوات',           Icon: Download,       color: 'text-teal-600 bg-teal-50 border-teal-200' },
+const SECTIONS: { key: Source; ar: string; en: string; Icon: typeof Store; color: string }[] = [
+  { key: 'trader',    ar: 'تواصل مع التجار (RFQ)', en: 'Trader contact (RFQ)',     Icon: Store,          color: 'text-indigo-600 bg-indigo-50 border-indigo-200' },
+  { key: 'packaging', ar: 'تغليف المنتجات', en: 'Product packaging',            Icon: Package,        color: 'text-orange-600 bg-orange-50 border-orange-200' },
+  { key: 'basket',    ar: 'السلال الغذائية المختلطة', en: 'Mixed food baskets',  Icon: ShoppingBasket, color: 'text-emerald-600 bg-emerald-50 border-emerald-200' },
+  { key: 'repack',    ar: 'إعادة التعبئة', en: 'Repacking',             Icon: Repeat2,        color: 'text-purple-600 bg-purple-50 border-purple-200' },
+  { key: 'download',  ar: 'تحميلات الأدوات', en: 'Tool downloads',           Icon: Download,       color: 'text-teal-600 bg-teal-50 border-teal-200' },
 ]
 
 const STATUS_STYLE: Record<string, string> = {
@@ -39,6 +39,9 @@ const STATUS_STYLE: Record<string, string> = {
 }
 const STATUS_AR: Record<string, string> = {
   new: 'جديد', contacted: 'تم التواصل', quoted: 'عرض أُرسل', won: 'مكسوب', lost: 'مفقود',
+}
+const STATUS_EN: Record<string, string> = {
+  new: 'New', contacted: 'Contacted', quoted: 'Quoted', won: 'Won', lost: 'Lost',
 }
 const sectionMeta = (s: Source) => SECTIONS.find(x => x.key === s)!
 
@@ -66,7 +69,13 @@ export default function UnifiedRequestsPage() {
 
   // ?open=<id> (links from Mail and elsewhere) opens that request once the list is loaded.
   const [openId, setOpenId] = useState<string | null>(null)
-  useEffect(() => { setOpenId(new URLSearchParams(window.location.search).get('open')) }, [])
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search)
+    setOpenId(p.get('open'))
+    // ?tab=<section> (e.g. basket) opens that section — links from the navbar and old pages.
+    const t = p.get('tab')
+    if (t && SECTIONS.some(s => s.key === t)) setTab(t as Source)
+  }, [])
   useEffect(() => {
     if (!openId || loading) return
     const hit = items.find(x => x.id === openId)
@@ -109,7 +118,7 @@ export default function UnifiedRequestsPage() {
         {SECTIONS.map(s => (
           <button key={s.key} onClick={() => setTab(s.key)}
             className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-bold border transition-all ${tab === s.key ? s.color : 'bg-white text-slate-600 border-slate-200 hover:border-slate-400'}`}>
-            <s.Icon className="w-4 h-4" />{s.ar} <span className="text-xs opacity-70">{counts[s.key] ?? 0}</span>
+            <s.Icon className="w-4 h-4" />{isAr ? s.ar : s.en} <span className="text-xs opacity-70">{counts[s.key] ?? 0}</span>
           </button>
         ))}
       </div>
@@ -143,9 +152,9 @@ export default function UnifiedRequestsPage() {
                   </div>
                   <div className="flex flex-col items-end gap-1 flex-shrink-0">
                     <span className={`text-[10px] px-2 py-0.5 rounded-lg border font-medium ${STATUS_STYLE[r.status] ?? STATUS_STYLE.new}`}>
-                      {STATUS_AR[r.status] ?? r.status}
+                      {(isAr ? STATUS_AR : STATUS_EN)[r.status] ?? r.status}
                     </span>
-                    <span className="text-[10px] text-slate-400">{new Date(r.created_at).toLocaleDateString('ar-AE')}</span>
+                    <span className="text-[10px] text-slate-400">{new Date(r.created_at).toLocaleDateString(isAr ? 'ar-AE' : 'en-AE')}</span>
                   </div>
                 </div>
               </div>
@@ -183,7 +192,7 @@ function DetailPanel({ r, isAr, locale, onClose, onPatch }: {
         <button onClick={onClose}><X className="w-4 h-4 text-slate-400" /></button>
       </div>
       <span className={`inline-block text-[10px] px-2 py-0.5 rounded-lg border font-medium mb-3 ${m.color}`}>
-        {m.ar}{r.source === 'download' && r.detail.kind_label ? ` · ${String(r.detail.kind_label)} · ${String(r.detail.category ?? '')}` : ''}
+        {isAr ? m.ar : m.en}{r.source === 'download' && r.detail.kind_label ? ` · ${String(r.detail.kind_label)} · ${String(r.detail.category ?? '')}` : ''}
       </span>
       {r.source === 'download' && r.detail.source_page ? (
         <div className="text-[10px] text-slate-400 mb-3 break-all">{String(r.detail.source_page)}</div>
@@ -204,7 +213,7 @@ function DetailPanel({ r, isAr, locale, onClose, onPatch }: {
         {STATUSES.map(s => (
           <button key={s} onClick={() => onPatch(r, { status: s })}
             className={`text-[10px] px-2.5 py-1 rounded-lg border font-medium transition-all ${r.status === s ? STATUS_STYLE[s] + ' ring-1 ring-offset-1 ring-slate-300' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}`}>
-            {STATUS_AR[s]}
+            {(isAr ? STATUS_AR : STATUS_EN)[s]}
           </button>
         ))}
       </div>
@@ -269,7 +278,7 @@ function CreateModal({ isAr, onClose, onDone }: { isAr: boolean; onClose: () => 
             {SECTIONS.map(s => (
               <button key={s.key} type="button" onClick={() => setSource(s.key)}
                 className={`flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-[11px] font-bold border transition-all ${source === s.key ? s.color : 'bg-slate-50 text-slate-600 border-slate-200'}`}>
-                <s.Icon className="w-3.5 h-3.5" />{s.ar}
+                <s.Icon className="w-3.5 h-3.5" />{isAr ? s.ar : s.en}
               </button>
             ))}
           </div>

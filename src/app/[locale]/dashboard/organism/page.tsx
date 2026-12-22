@@ -61,6 +61,12 @@ const SOURCE_AR: Record<string, string> = {
   product_trend: 'ترند منتج',
   manual: 'يدوي',
 }
+const SOURCE_EN: Record<string, string> = {
+  radar_discovery: 'Discovery — unregistered',
+  gap_alert: 'Gap — registered',
+  product_trend: 'Product trend',
+  manual: 'Manual',
+}
 
 export default function OrganismPage() {
   const { locale } = useParams()
@@ -178,7 +184,7 @@ export default function OrganismPage() {
             <span className="absolute -top-1 -end-1 w-2.5 h-2.5 bg-emerald-500 rounded-full animate-ping" />
           </div>
           <div>
-            <h1 className="text-xl font-black text-gray-900">{isAr ? 'حالة الكائن' : 'Organism Vitals'}</h1>
+            <h1 className="text-xl font-black text-gray-900">{isAr ? 'المحرك الآلي' : 'Automation engine'}</h1>
             <p className="text-xs text-gray-500">
               {isAr ? 'الكائن ذاتي النمو — نبضٌ حيّ كل 6 ساعات' : 'Autonomous growth organism — live pulse every 6h'}
             </p>
@@ -385,11 +391,11 @@ function OppCard({ o, isAr, accent, onPublish, onDismiss }: {
       <div className="flex items-start justify-between gap-3 mb-3">
         <div className="min-w-0">
           <div className="font-bold text-sm text-gray-900 leading-snug">{name}</div>
-          <div className="text-[11px] text-gray-400 mt-0.5">{SOURCE_AR[o.source] ?? o.source}</div>
+          <div className="text-[11px] text-gray-400 mt-0.5">{(isAr ? SOURCE_AR : SOURCE_EN)[o.source] ?? o.source}</div>
         </div>
         <div className="flex flex-col items-end gap-1 flex-shrink-0">
           <span className={`text-xl font-black ${scoreColor}`}>{o.composite_score}</span>
-          <span className="text-[10px] text-gray-400">نقطة</span>
+          <span className="text-[10px] text-gray-400">{isAr ? 'نقطة' : 'score'}</span>
         </div>
       </div>
 

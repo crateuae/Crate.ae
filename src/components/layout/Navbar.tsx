@@ -126,7 +126,7 @@ function NotificationBell({ locale, isAr }: { locale: string; isAr: boolean }) {
           </div>
 
           <div className="px-4 py-3 border-t border-gray-100 bg-gray-50">
-            <Link href={`/${locale}/dashboard/basket-requests`} onClick={() => setOpen(false)}
+            <Link href={`/${locale}/dashboard/rfq?tab=basket`} onClick={() => setOpen(false)}
               className="flex items-center justify-center gap-1.5 text-xs font-bold text-orange-600 hover:text-orange-700 transition-colors">
               {isAr ? 'عرض جميع الطلبات ←' : 'View all requests →'}
             </Link>
@@ -259,7 +259,7 @@ export default function Navbar() {
                       </Link>
                     )}
                     {isAdmin && (
-                      <Link href={`/${locale}/dashboard/basket-requests`} onClick={() => setUserMenuOpen(false)}
+                      <Link href={`/${locale}/dashboard/rfq?tab=basket`} onClick={() => setUserMenuOpen(false)}
                         className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 hover:bg-orange-50 hover:text-orange-600 transition-colors font-medium">
                         <Bell className="w-4 h-4" />
                         {isAr ? 'طلبات التسعير' : 'Quote Requests'}
@@ -323,7 +323,7 @@ export default function Navbar() {
                   </Link>
                 )}
                 {isAdmin && (
-                  <Link href={`/${locale}/dashboard/basket-requests`} onClick={() => setOpen(false)}
+                  <Link href={`/${locale}/dashboard/rfq?tab=basket`} onClick={() => setOpen(false)}
                     className="flex items-center gap-2 border border-orange-200 text-orange-600 rounded-lg px-3 py-2.5 text-sm font-bold">
                     <Bell className="w-4 h-4" />
                     {isAr ? 'طلبات التسعير' : 'Quote Requests'}

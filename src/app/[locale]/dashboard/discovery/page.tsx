@@ -599,11 +599,9 @@ export default function DiscoveryPage() {
       if (!res.ok) { const e = await res.json().catch(() => ({})); throw new Error(e.error || `HTTP ${res.status}`) }
       const data = await res.json()
       setScanResult(data)
-      // Unified scan: also refresh market gaps and feed the organism.
-      await Promise.all([
-        fetch('/api/market/signals', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({}) }).catch(() => {}),
-        fetch('/api/organism/heartbeat', { cache: 'no-store' }).catch(() => {}),
-      ])
+      // Unified scan: also feed the automation engine. (Market-gap alerts are rebuilt by the daily
+      // cron with its own secret — a browser call to /api/market/signals POST is always refused.)
+      await fetch('/api/organism/heartbeat', { cache: 'no-store' }).catch(() => {})
       await loadDiscoveries()
     } catch (e: unknown) {
       setError(isAr ? `فشل المسح: ${(e as Error).message}` : `Scan failed: ${(e as Error).message}`)

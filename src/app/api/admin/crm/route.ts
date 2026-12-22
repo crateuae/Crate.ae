@@ -9,7 +9,7 @@
 import { NextResponse } from 'next/server'
 import { adminClient } from '@/lib/supabase/admin'
 
-const SOURCES = ['self_claimed', 'admin_import', 'places_api', 'rfq_requester', 'provider_profile']
+const SOURCES = ['self_claimed', 'admin_import', 'places_api', 'rfq_requester', 'provider_profile', 'manual_research', 'download_gate', 'tool_lead']
 const STATUSES = ['pending', 'verified', 'rejected']
 
 export async function GET() {

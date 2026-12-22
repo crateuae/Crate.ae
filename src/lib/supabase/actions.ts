@@ -1,29 +1,18 @@
 'use server'
-import { createServerClient } from '@supabase/ssr'
-import { cookies } from 'next/headers'
 import { requireAdmin } from '@/lib/security/admin'
+import { adminClient } from '@/lib/supabase/admin'
 
 // Every export of a 'use server' file is a publicly callable endpoint, and this client uses the
 // service-role key. So: nothing here is exported except admin-only actions, and each one checks
 // the confirmed admin session before touching the database. Public reads live elsewhere
 // (src/lib/supabase/signals.ts).
+//
+// The client must NOT carry the session cookie: with it, the request runs as the `authenticated`
+// role and row-level security (is_admin(), revoked from authenticated) blocks every read — which
+// made the overview show 0 products. adminClient() is a plain service-role client.
 async function db() {
   await requireAdmin()
-  const cookieStore = await cookies()
-  return createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!,
-    {
-      cookies: {
-        getAll: () => cookieStore.getAll(),
-        setAll: (cookiesToSet) => {
-          cookiesToSet.forEach(({ name, value, options }) => {
-            cookieStore.set(name, value, options)
-          })
-        },
-      },
-    }
-  )
+  return adminClient()
 }
 
 // ─── Products ────────────────────────────────────────────────

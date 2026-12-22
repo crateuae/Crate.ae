@@ -46,8 +46,8 @@ export default function CrmOverviewPage() {
     inboundHint: isAr ? 'وارد uae@ و info@crate.ae والمرسل من المنصة — تُقرأ ويُردّ عليها من صفحة البريد.' : 'Mail to uae@ and info@crate.ae and what the platform sent — read and answered on the Mail page.',
   }
   const SOURCE_LABEL: Record<string, string> = isAr
-    ? { self_claimed: 'مطالبة ذاتية', admin_import: 'استيراد الأدمن', places_api: 'إثراء آلي', rfq_requester: 'مشترٍ (RFQ)', provider_profile: 'بريد مورد' }
-    : { self_claimed: 'Self-claim', admin_import: 'Admin import', places_api: 'Auto-enrich', rfq_requester: 'Buyer (RFQ)', provider_profile: 'Provider email' }
+    ? { self_claimed: 'مطالبة ذاتية', admin_import: 'استيراد الأدمن', places_api: 'إثراء آلي', rfq_requester: 'مشترٍ (RFQ)', provider_profile: 'بريد مورد', manual_research: 'بحث يدوي', download_gate: 'تحميل أداة', tool_lead: 'أداة' }
+    : { self_claimed: 'Self-claim', admin_import: 'Admin import', places_api: 'Auto-enrich', rfq_requester: 'Buyer (RFQ)', provider_profile: 'Provider email', manual_research: 'Manual research', download_gate: 'Tool download', tool_lead: 'Tool lead' }
   const STATUS_LABEL: Record<string, string> = isAr
     ? { pending: 'قيد المراجعة', verified: 'متحقّق', rejected: 'مرفوض' }
     : { pending: 'Pending', verified: 'Verified', rejected: 'Rejected' }
