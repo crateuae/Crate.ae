@@ -9,7 +9,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { Loader2, Send, Paperclip, ArrowDownLeft, ArrowUpRight, ShieldAlert, AlertTriangle, ChevronDown, ChevronUp, ExternalLink, PenLine, X, Link2, Mail } from 'lucide-react'
 import {
-  MAILBOXES, KIND_LABEL, REF_META, RISK_LABEL, REASON_LABEL, mailHref,
+  MAILBOXES, KIND_LABEL, REF_META, RISK_LABEL, REASON_LABEL, mailHref, signatureHtml,
   type MailMessage, type MailSetup, type RefType, type RelatedRecord,
 } from '@/lib/mail/model'
 
@@ -237,6 +237,11 @@ function Composer({ isAr, from0, to0, subject0, text0, replyToId, refType, refId
         <input value={subject} onChange={e => setSubject(e.target.value)} className={inp} dir="auto" />
       </div>
       <textarea value={text} onChange={e => setText(e.target.value)} rows={6} dir="auto" placeholder={isAr ? 'اكتب رسالتك…' : 'Write your message…'} className={`${inp} resize-y leading-relaxed text-[13px]`} />
+      {signature && (
+        // Our own generated signature (not inbound mail) — still isolated in a sandboxed frame, no scripts.
+        <iframe title="signature" sandbox="" srcDoc={`<body style="margin:0;padding:0 4px 4px">${signatureHtml(from)}</body>`}
+          className="w-full h-[140px] rounded-xl border border-dashed border-slate-200 bg-white pointer-events-none" />
+      )}
       <div className="flex flex-wrap items-center gap-2">
         <label className="inline-flex items-center gap-1.5 text-[11px] text-slate-500 cursor-pointer">
           <input type="checkbox" checked={signature} onChange={e => setSignature(e.target.checked)} className="accent-orange-500" />

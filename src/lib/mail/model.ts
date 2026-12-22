@@ -106,9 +106,52 @@ export function mailHref(locale: string, contact: string | null | undefined, ref
   return `/${locale}/dashboard/mail${p.toString() ? `?${p}` : ''}`
 }
 
-/** The professional signature under every manual message. */
+// ── Signature ─────────────────────────────────────────────────────────────────
+// One identity for every person-directed email (dashboard Mail, replies, Gmail "Send mail as").
+export const SIGNATURE = {
+  name: 'Eng. Malik Altubji',
+  company: 'Crate',
+  tagline: 'Import & Supply Platform',
+  areas: 'Import · Trade · Packaging',
+  country: 'United Arab Emirates',
+  whatsapp: '+971543000415',
+  web: 'www.crate.ae',
+  logo: 'https://www.crate.ae/email/crate-mark.png',
+}
+
+/** Plain-text signature (text/plain part, and clients that block HTML). */
 export function signatureText(from: string) {
-  return ['Eng. Malik Altubji', 'Crate | Import & Supply Platform', 'United Arab Emirates', '━━━━━━━━━━━━━━━━━━', 'WhatsApp: +971543000415', `Email: ${from}`, 'Web: www.crate.ae'].join('\n')
+  const s = SIGNATURE
+  return ['--', s.name, `${s.company} | ${s.tagline}`, s.country, '', `WhatsApp: ${s.whatsapp}`, `Email: ${from}`, `Web: ${s.web}`].join('\n')
+}
+
+/**
+ * HTML signature — tables + inline styles only (Gmail/Outlook/Apple Mail safe), no web fonts,
+ * PNG logo (Gmail does not show SVG). Reads fine with images blocked (alt text + text-only layout).
+ */
+export function signatureHtml(from: string) {
+  const s = SIGNATURE
+  const esc = (v: string) => v.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!))
+  const f = esc(from)
+  const font = 'font-family:Arial,Helvetica,sans-serif;'
+  const row = (label: string, value: string, href: string) =>
+    `<tr><td style="${font}font-size:12px;color:#9a9da6;padding:1px 10px 1px 0;white-space:nowrap">${label}</td>` +
+    `<td style="${font}font-size:12px;padding:1px 0"><a href="${href}" style="color:#1f2430;text-decoration:none">${value}</a></td></tr>`
+  return `<table role="presentation" dir="ltr" cellpadding="0" cellspacing="0" border="0" style="margin-top:22px;border-collapse:collapse">
+<tr>
+<td valign="top" style="padding:2px 14px 0 0"><a href="https://${s.web}" style="text-decoration:none"><img src="${s.logo}" width="48" height="48" alt="Crate" style="display:block;border:0;border-radius:12px"></a></td>
+<td valign="top" style="border-left:2px solid #f97316;padding:0 0 0 14px">
+<div style="${font}font-size:16px;line-height:1.3;color:#1f2430">${esc(s.name)}</div>
+<div style="${font}font-size:13px;line-height:1.5;color:#f97316">${esc(s.company)} <span style="color:#c9cbd1">|</span> <span style="color:#5b5f6b">${esc(s.tagline)}</span></div>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:8px;border-collapse:collapse">
+${row('WhatsApp', s.whatsapp, `https://wa.me/${s.whatsapp.replace(/\D/g, '')}`)}
+${row('Email', f, `mailto:${f}`)}
+${row('Web', s.web, `https://${s.web}`)}
+</table>
+<div style="${font}font-size:11px;line-height:1.6;color:#9a9da6;margin-top:6px">${esc(s.areas)} &nbsp;·&nbsp; ${esc(s.country)}</div>
+</td>
+</tr>
+</table>`
 }
 
 // ── Phishing / scam warnings (shared with the CRM) ─────────────────────────────

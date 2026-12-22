@@ -14,7 +14,7 @@ import { adminClient } from '@/lib/supabase/admin'
 import { cleanEmail } from '@/lib/email/normalize'
 import { fillMissingBodies } from '@/lib/email/inbound-body'
 import { sendMail, textToHtml } from '@/lib/email/send'
-import { MAILBOXES, isRefType, signatureText, type Folder, type RefType } from '@/lib/mail/model'
+import { MAILBOXES, SIGNATURE, isRefType, signatureHtml, signatureText, type Folder, type RefType } from '@/lib/mail/model'
 import { campaignReplies, getThread, listConversations, mailSetup, mailSummary, markConversation, relatedRecords } from '@/lib/mail/server'
 
 export const runtime = 'nodejs'
@@ -82,9 +82,11 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  const text = b.signature === false ? body : `${body}\n\n${signatureText(from)}`
+  const signed = b.signature !== false
+  const text = signed ? `${body}\n\n${signatureText(from)}` : body
+  const html = signed ? textToHtml(body) + signatureHtml(from) : textToHtml(body)
   const r = await sendMail({
-    from, fromName: 'Eng. Malik Altubji | Crate', to, cc, subject, text, html: textToHtml(text),
+    from, fromName: `${SIGNATURE.name} | ${SIGNATURE.company}`, to, cc, subject, text, html,
     headers: Object.keys(headers).length ? headers : undefined,
     kind: 'manual', refType, refId: refId ?? null, inReplyTo: replyToId,
   })
