@@ -15,12 +15,12 @@ export default function LabelGenerator({ isAr, data }: { isAr: boolean; data: La
     cta: 'أنشئ ملصقاً مطابقاً', hint: 'ولّد فن ملصق جاهز للطباعة بأقسام UAE.S الإلزامية — مجاناً',
     title: 'ملصق مطابق (UAE.S 9:2019)', sub: 'الحقول الناقصة تظهر بالأحمر — أكملها قبل الطباعة.',
     svg: 'تنزيل SVG', png: 'تنزيل PNG', close: 'إغلاق',
-    full: 'ملصق كامل', sticker: 'ملصق عربي إضافي', stickerSub: 'الحقول العربية فقط، بلا تواريخ (تبقى على العبوة الأصلية). يلزمه اعتماد مسبق ويُلصق قبل التصدير. لا نترجم عنك: الناقص بالأحمر.',
+    full: 'ملصق كامل', cond1: 'يلزمه اعتماد مسبق من الجهة', cond2: 'يُلصق قبل التصدير، لا عند الوصول إلى الإمارات', cond3: 'لا تُكتب عليه التواريخ: تبقى مطبوعة على العبوة الأصلية', condH: 'قبل أن تطبعه', sticker: 'ملصق عربي إضافي', stickerSub: 'الحقول العربية فقط، بلا تواريخ (تبقى على العبوة الأصلية). يلزمه اعتماد مسبق ويُلصق قبل التصدير. لا نترجم عنك: الناقص بالأحمر.',
   } : {
     cta: 'Generate a compliant label', hint: 'Produce print-ready label artwork with the mandatory UAE.S sections — free',
     title: 'Compliant label (UAE.S 9:2019)', sub: 'Missing fields show in red — complete them before printing.',
     svg: 'Download SVG', png: 'Download PNG', close: 'Close',
-    full: 'Full label', sticker: 'Arabic add-on sticker', stickerSub: 'Arabic fields only, no dates (they stay on the original pack). Needs prior approval and is applied before export. We do not translate for you: missing fields show in red.',
+    full: 'Full label', cond1: 'It needs prior approval from the authority', cond2: 'It is applied before export, not on arrival in the UAE', cond3: 'Dates are not written on it: they stay printed on the original pack', condH: 'Before you print it', sticker: 'Arabic add-on sticker', stickerSub: 'Arabic fields only, no dates (they stay on the original pack). Needs prior approval and is applied before export. We do not translate for you: missing fields show in red.',
   }
   return (
     <>
@@ -97,6 +97,14 @@ function LabelModal({ isAr, t, data, onClose }: { isAr: boolean; t: Record<strin
               <button key={m} onClick={() => setMode(m)} className={`rounded-xl border px-3 py-2 text-sm ${mode === m ? 'border-orange-400 bg-orange-50 text-orange-700' : 'border-stone-200 text-stone-600 hover:border-orange-200'}`}>{m === 'full' ? t.full : t.sticker}</button>
             ))}
           </div>
+          {mode === 'sticker' && (
+            <div className="mb-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+              <p className="font-semibold">{t.condH}</p>
+              <ul className="mt-1.5 list-disc space-y-1 ps-5">
+                <li>{t.cond1}</li><li>{t.cond2}</li><li>{t.cond3}</li>
+              </ul>
+            </div>
+          )}
           {/* A print file is a fixed drawing: on a phone it scrolls sideways at a readable size
               instead of shrinking to 6 px type. The SVG pins its own direction, so the Arabic
               page's dir="rtl" cannot flip it. */}
