@@ -1,5 +1,6 @@
 'use client'
 import { useState, useEffect, useCallback } from 'react'
+import { useParams } from 'next/navigation'
 import { TrendingUp, Search, MousePointerClick, Eye, Zap, RefreshCw, ChevronUp, ChevronDown, Minus, ExternalLink, CheckCircle2, XCircle, Activity, Loader2 } from 'lucide-react'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -69,8 +70,8 @@ function StatCard({ icon: Icon, label, value, sub, color }: {
 
 type SortKey = 'clicks' | 'impressions' | 'ctr' | 'position' | 'opportunity'
 
-function DataTable({ rows, dim, showOpportunity }: {
-  rows: GscRow[]; dim: 'query' | 'page'; showOpportunity?: boolean
+function DataTable({ rows, dim, showOpportunity, isAr }: {
+  rows: GscRow[]; dim: 'query' | 'page'; showOpportunity?: boolean; isAr: boolean
 }) {
   const [sort, setSort] = useState<SortKey>(showOpportunity ? 'opportunity' : 'clicks')
   const [asc, setAsc]   = useState(false)
@@ -107,7 +108,7 @@ function DataTable({ rows, dim, showOpportunity }: {
       <div className="flex items-center gap-2 border border-slate-200 rounded-xl px-3">
         <Search className="w-3.5 h-3.5 text-slate-400 flex-shrink-0"/>
         <input value={search} onChange={e => setSearch(e.target.value)}
-          placeholder={dim === 'query' ? 'بحث في الكلمات المفتاحية...' : 'بحث في الصفحات...'}
+          placeholder={dim === 'query' ? (isAr ? 'بحث في الكلمات المفتاحية...' : 'Search keywords...') : (isAr ? 'بحث في الصفحات...' : 'Search pages...')}
           className="flex-1 py-2 text-sm focus:outline-none" dir="ltr"/>
       </div>
       <div className="overflow-x-auto rounded-xl border border-slate-200">
@@ -116,13 +117,13 @@ function DataTable({ rows, dim, showOpportunity }: {
             <tr>
               <th className="px-3 py-2.5 text-[11px] font-bold text-slate-500 text-start">#</th>
               <th className="px-3 py-2.5 text-[11px] font-bold text-slate-500 text-start">
-                {dim === 'query' ? 'الكلمة المفتاحية' : 'الصفحة'}
+                {dim === 'query' ? (isAr ? 'الكلمة المفتاحية' : 'Keyword') : (isAr ? 'الصفحة' : 'Page')}
               </th>
-              <Th k="position"    label="الترتيب"/>
-              <Th k="impressions" label="ظهور"/>
-              <Th k="clicks"      label="نقرات"/>
+              <Th k="position"    label={isAr ? 'الترتيب' : 'Position'}/>
+              <Th k="impressions" label={isAr ? 'ظهور' : 'Impressions'}/>
+              <Th k="clicks"      label={isAr ? 'نقرات' : 'Clicks'}/>
               <Th k="ctr"         label="CTR%"/>
-              {showOpportunity && <Th k="opportunity" label="فرصة"/>}
+              {showOpportunity && <Th k="opportunity" label={isAr ? 'فرصة' : 'Opportunity'}/>}
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-50">
@@ -161,10 +162,10 @@ function DataTable({ rows, dim, showOpportunity }: {
           </tbody>
         </table>
         {filtered.length === 0 && (
-          <div className="text-center py-8 text-sm text-slate-400">لا توجد نتائج</div>
+          <div className="text-center py-8 text-sm text-slate-400">{isAr ? 'لا توجد نتائج' : 'No results'}</div>
         )}
       </div>
-      <p className="text-[10px] text-slate-300">{filtered.length} نتيجة</p>
+      <p className="text-[10px] text-slate-300">{filtered.length} {isAr ? 'نتيجة' : 'results'}</p>
     </div>
   )
 }
@@ -182,7 +183,7 @@ interface GaData {
   error?: string
 }
 
-function GaPanel({ range }: { range: number }) {
+function GaPanel({ range, isAr }: { range: number; isAr: boolean }) {
   const [ga, setGa] = useState<GaData | null>(null)
   const [loading, setLoading] = useState(true)
 
@@ -195,10 +196,16 @@ function GaPanel({ range }: { range: number }) {
 
   if (!ga?.configured) return (
     <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4 text-xs text-blue-700 space-y-1">
-      <p className="font-bold">📊 Google Analytics غير مُفعّل بعد</p>
+      <p className="font-bold">{isAr ? '📊 Google Analytics غير مُفعّل بعد' : '📊 Google Analytics is not set up yet'}</p>
+      {isAr ? (<>
       <p>1. أنشئ خاصية <strong>GA4</strong> وانسخ <strong>Property ID</strong> الرقمي.</p>
       <p>2. في GA4 → Admin → Property Access → أضف بريد الـ Service Account (نفس GSC) كـ <strong>Viewer</strong>.</p>
       <p>3. في Vercel أضف <strong>GA4_PROPERTY_ID</strong> = المعرّف الرقمي → أعد النشر.</p>
+      </>) : (<>
+      <p>1. Create a <strong>GA4</strong> property and copy its numeric <strong>Property ID</strong>.</p>
+      <p>2. In GA4 → Admin → Property Access → add the Service Account email (same as GSC) as <strong>Viewer</strong>.</p>
+      <p>3. In Vercel add <strong>GA4_PROPERTY_ID</strong> = the numeric ID → redeploy.</p>
+      </>)}
     </div>
   )
 
@@ -210,13 +217,13 @@ function GaPanel({ range }: { range: number }) {
   return (
     <div className="space-y-3">
       <div className="grid grid-cols-3 gap-4">
-        <StatCard icon={Eye} label="مستخدمون نشطون" value={fmt(t.users)} sub={`آخر ${range} يوم`} color="bg-blue-100 text-blue-600" />
-        <StatCard icon={MousePointerClick} label="مشاهدات الصفحات" value={fmt(t.pageviews)} sub="Analytics" color="bg-emerald-100 text-emerald-600" />
-        <StatCard icon={TrendingUp} label="الجلسات" value={fmt(t.sessions)} sub="Analytics" color="bg-violet-100 text-violet-600" />
+        <StatCard icon={Eye} label={isAr ? 'مستخدمون نشطون' : 'Active users'} value={fmt(t.users)} sub={isAr ? `آخر ${range} يوم` : `Last ${range} days`} color="bg-blue-100 text-blue-600" />
+        <StatCard icon={MousePointerClick} label={isAr ? 'مشاهدات الصفحات' : 'Page views'} value={fmt(t.pageviews)} sub="Analytics" color="bg-emerald-100 text-emerald-600" />
+        <StatCard icon={TrendingUp} label={isAr ? 'الجلسات' : 'Sessions'} value={fmt(t.sessions)} sub="Analytics" color="bg-violet-100 text-violet-600" />
       </div>
       {ga.pages && ga.pages.length > 0 && (
         <div className="bg-white border border-slate-200 rounded-2xl p-4">
-          <h3 className="text-xs font-black text-slate-700 mb-2">أكثر الصفحات زيارةً (GA4)</h3>
+          <h3 className="text-xs font-black text-slate-700 mb-2">{isAr ? 'أكثر الصفحات زيارةً (GA4)' : 'Most visited pages (GA4)'}</h3>
           <div className="space-y-1">
             {ga.pages.slice(0, 8).map((p, i) => (
               <div key={i} className="flex items-center justify-between gap-2 text-xs py-1 border-b border-slate-50 last:border-0">
@@ -234,7 +241,7 @@ function GaPanel({ range }: { range: number }) {
 // Live, automatic technical SEO/AEO health — self-checks every asset we ship
 // (sitemap, robots+AI crawlers, llms.txt, RSS, IndexNow, schema, headers).
 interface HealthCheck { name: string; ok: boolean; detail: string; group: string }
-function HealthPanel() {
+function HealthPanel({ isAr }: { isAr: boolean }) {
   const [d, setD] = useState<{ checks: HealthCheck[]; score: number; total: number; checked_at: string } | null>(null)
   const [loading, setLoading] = useState(true)
   const load = useCallback(() => {
@@ -248,7 +255,7 @@ function HealthPanel() {
   return (
     <div className="bg-white border border-slate-200 rounded-2xl p-5">
       <div className="flex items-center justify-between mb-3">
-        <h2 className="text-sm font-black text-slate-800 flex items-center gap-2"><Activity className="w-4 h-4 text-orange-500" />الصحة التقنية (SEO/AEO) — فحص تلقائي حيّ</h2>
+        <h2 className="text-sm font-black text-slate-800 flex items-center gap-2"><Activity className="w-4 h-4 text-orange-500" />{isAr ? 'الصحة التقنية (SEO/AEO) — فحص تلقائي حيّ' : 'Technical health (SEO/AEO) — live automatic check'}</h2>
         <button onClick={load} disabled={loading} className="text-slate-400 hover:text-slate-600"><RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /></button>
       </div>
       {!d ? (
@@ -269,7 +276,7 @@ function HealthPanel() {
               </div>
             ))}
           </div>
-          <p className="mt-3 text-[10px] text-slate-300">فحص مباشر لكل ما نُشِر · آخر فحص: {new Date(d.checked_at).toLocaleString('ar')}</p>
+          <p className="mt-3 text-[10px] text-slate-300">{isAr ? 'فحص مباشر لكل ما نُشِر · آخر فحص: ' : 'Live check of everything published · Last check: '}{new Date(d.checked_at).toLocaleString(isAr ? 'ar-AE' : 'en-AE')}</p>
         </>
       )}
     </div>
@@ -277,6 +284,7 @@ function HealthPanel() {
 }
 
 export default function SeoPage() {
+  const isAr = ((useParams().locale as string) || 'ar') === 'ar'
   const [range, setRange]   = useState(28)
   const [data, setData]     = useState<GscData | null>(null)
   const [loading, setLoading] = useState(false)
@@ -294,22 +302,22 @@ export default function SeoPage() {
       if (qData.error) throw new Error(qData.error)
       setData({ ...qData, pages: pData.rows, pageQuickWins: pData.quickWins })
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : 'خطأ في الاتصال')
+      setError(e instanceof Error ? e.message : (isAr ? 'خطأ في الاتصال' : 'Connection error'))
     } finally { setLoading(false) }
-  }, [])
+  }, [isAr])
 
   useEffect(() => { load(range) }, [load, range])
 
   const extData = data as (GscData & { pages?: GscRow[]; pageQuickWins?: GscRow[] }) | null
 
   const TABS: { k: Tab; label: string; icon: React.FC<{className?:string}> }[] = [
-    { k: 'quickwins', label: 'فرص سريعة 🎯', icon: Zap },
-    { k: 'keywords',  label: 'الكلمات المفتاحية', icon: Search },
-    { k: 'pages',     label: 'الصفحات', icon: TrendingUp },
+    { k: 'quickwins', label: isAr ? 'فرص سريعة 🎯' : 'Quick wins 🎯', icon: Zap },
+    { k: 'keywords',  label: isAr ? 'الكلمات المفتاحية' : 'Keywords', icon: Search },
+    { k: 'pages',     label: isAr ? 'الصفحات' : 'Pages', icon: TrendingUp },
   ]
 
   return (
-    <div className="p-6 space-y-5">
+    <div className="p-6 space-y-5" dir={isAr ? 'rtl' : 'ltr'}>
 
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-3">
@@ -323,7 +331,7 @@ export default function SeoPage() {
           {([7, 28, 90] as const).map(r => (
             <button key={r} onClick={() => { setRange(r); load(r) }}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${range === r ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:border-slate-300'}`}>
-              {r} يوم
+              {r} {isAr ? 'يوم' : 'days'}
             </button>
           ))}
           <button onClick={() => load(range)} disabled={loading}
@@ -334,22 +342,29 @@ export default function SeoPage() {
       </div>
 
       {/* Live technical SEO/AEO health — everything we ship, auto-verified */}
-      <HealthPanel />
+      <HealthPanel isAr={isAr} />
 
       {/* Google Analytics (GA4) */}
-      <GaPanel range={range} />
+      <GaPanel range={range} isAr={isAr} />
 
       {/* Error */}
       {error && (
         <div className="bg-red-50 border border-red-200 rounded-2xl p-4 space-y-2">
-          <p className="text-sm font-bold text-red-700">خطأ في الاتصال بـ Google Search Console</p>
+          <p className="text-sm font-bold text-red-700">{isAr ? 'خطأ في الاتصال بـ Google Search Console' : 'Could not connect to Google Search Console'}</p>
           <p className="text-xs text-red-500 font-mono" dir="ltr">{error}</p>
           <div className="bg-white rounded-xl p-3 space-y-1 text-xs text-slate-600">
-            <p className="font-bold text-slate-700 mb-2">خطوات الإعداد المطلوبة في Vercel:</p>
+            <p className="font-bold text-slate-700 mb-2">{isAr ? 'خطوات الإعداد المطلوبة في Vercel:' : 'Setup steps needed in Vercel:'}</p>
+            {isAr ? (<>
             <p>1. افتح <strong>Google Cloud Console</strong> → أنشئ مشروع → فعّل <strong>Search Console API</strong></p>
             <p>2. أنشئ <strong>Service Account</strong> → حمّل JSON Key</p>
             <p>3. افتح <strong>Search Console</strong> → Settings → Users → أضف بريد الـ Service Account كـ <strong>Owner</strong></p>
             <p>4. أضف هذه المتغيرات في <strong>Vercel → Settings → Environment Variables</strong>:</p>
+            </>) : (<>
+            <p>1. Open <strong>Google Cloud Console</strong> → create a project → enable <strong>Search Console API</strong></p>
+            <p>2. Create a <strong>Service Account</strong> → download the JSON key</p>
+            <p>3. Open <strong>Search Console</strong> → Settings → Users → add the Service Account email as <strong>Owner</strong></p>
+            <p>4. Add these variables in <strong>Vercel → Settings → Environment Variables</strong>:</p>
+            </>)}
             <div className="bg-slate-50 rounded-lg p-2 font-mono text-[10px] space-y-1 mt-1" dir="ltr">
               <p>GSC_SERVICE_ACCOUNT_EMAIL = <em>xxx@project.iam.gserviceaccount.com</em></p>
               <p>GSC_PRIVATE_KEY = <em>-----BEGIN RSA PRIVATE KEY-----\n...</em></p>
@@ -363,14 +378,14 @@ export default function SeoPage() {
       {data && !error && (
         <>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <StatCard icon={MousePointerClick} label="إجمالي النقرات"    value={fmt(data.total.clicks)}
-              sub={`آخر ${range} يوم`} color="bg-orange-100 text-orange-600"/>
-            <StatCard icon={Eye}              label="إجمالي الظهور"      value={fmt(data.total.impressions)}
-              sub="مرات الظهور في جوجل" color="bg-blue-100 text-blue-600"/>
-            <StatCard icon={TrendingUp}       label="متوسط CTR"          value={`${data.total.avgCtr}%`}
-              sub="نسبة النقر للظهور" color="bg-emerald-100 text-emerald-600"/>
-            <StatCard icon={Search}           label="متوسط الترتيب"      value={`#${data.total.avgPos}`}
-              sub="المركز في نتائج جوجل" color="bg-purple-100 text-purple-600"/>
+            <StatCard icon={MousePointerClick} label={isAr ? 'إجمالي النقرات' : 'Total clicks'}    value={fmt(data.total.clicks)}
+              sub={isAr ? `آخر ${range} يوم` : `Last ${range} days`} color="bg-orange-100 text-orange-600"/>
+            <StatCard icon={Eye}              label={isAr ? 'إجمالي الظهور' : 'Total impressions'}      value={fmt(data.total.impressions)}
+              sub={isAr ? 'مرات الظهور في جوجل' : 'Times shown in Google'} color="bg-blue-100 text-blue-600"/>
+            <StatCard icon={TrendingUp}       label={isAr ? 'متوسط CTR' : 'Average CTR'}          value={`${data.total.avgCtr}%`}
+              sub={isAr ? 'نسبة النقر للظهور' : 'Clicks per impression'} color="bg-emerald-100 text-emerald-600"/>
+            <StatCard icon={Search}           label={isAr ? 'متوسط الترتيب' : 'Average position'}      value={`#${data.total.avgPos}`}
+              sub={isAr ? 'المركز في نتائج جوجل' : 'Position in Google results'} color="bg-purple-100 text-purple-600"/>
           </div>
 
           {/* Quick wins summary banner */}
@@ -381,11 +396,16 @@ export default function SeoPage() {
               </div>
               <div>
                 <p className="font-black text-orange-800 text-sm">
-                  {data.quickWins.length} فرصة سريعة — كلمات تظهر في مراكز 4-20 بظهور عالٍ
+                  {data.quickWins.length} {isAr ? 'فرصة سريعة — كلمات تظهر في مراكز 4-20 بظهور عالٍ' : 'quick wins — keywords in positions 4-20 with high impressions'}
                 </p>
                 <p className="text-xs text-orange-600 mt-1 leading-relaxed">
+                  {isAr ? (<>
                   تحسين هذه الكلمات بمحتوى أقوى سيُحرّكها للمراكز الأولى ويضاعف النقرات تلقائياً — مبدأ كرة الثلج.
                   الكلمة في المركز 1 تحصل على ~28% CTR مقابل 2-3% في المركز 10.
+                  </>) : (<>
+                  Stronger content for these keywords will move them to the top positions and grow clicks on its own — the snowball effect.
+                  Position 1 gets about 28% CTR, against 2-3% at position 10.
+                  </>)}
                 </p>
               </div>
             </div>
@@ -407,18 +427,24 @@ export default function SeoPage() {
               {tab === 'quickwins' && (
                 <div className="space-y-3">
                   <p className="text-xs text-slate-500 leading-relaxed">
+                    {isAr ? (<>
                     <strong>الفرص السريعة</strong> = كلمات مفتاحية تظهر في مراكز 4-20 مع ظهور عالٍ.
                     تحسين صفحاتها بمحتوى أكثر تفصيلاً وعناوين H2 تحتوي الكلمة سيرفعها للمراكز 1-3.
                     عمود <strong>"فرصة"</strong> = عدد الزيارات المحتملة المهدرة يومياً.
+                    </>) : (<>
+                    <strong>Quick wins</strong> = keywords in positions 4-20 with high impressions.
+                    More detailed content and H2 headings that contain the keyword will lift these pages to positions 1-3.
+                    The <strong>&quot;Opportunity&quot;</strong> column = estimated visits missed per day.
+                    </>)}
                   </p>
-                  <DataTable rows={data.quickWins} dim="query" showOpportunity/>
+                  <DataTable rows={data.quickWins} dim="query" showOpportunity isAr={isAr}/>
                 </div>
               )}
               {tab === 'keywords' && (
-                <DataTable rows={data.rows} dim="query"/>
+                <DataTable rows={data.rows} dim="query" isAr={isAr}/>
               )}
               {tab === 'pages' && (
-                <DataTable rows={extData?.pages ?? []} dim="page"/>
+                <DataTable rows={extData?.pages ?? []} dim="page" isAr={isAr}/>
               )}
             </div>
           </div>
@@ -427,22 +453,22 @@ export default function SeoPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             {[
               {
-                title: 'كلمات في المركز 4-10',
-                desc: 'هذه تحتاج فقط تحسيناً بسيطاً في الـ Title و H1 وإضافة محتوى داخلي للوصل للمراكز 1-3',
+                title: isAr ? 'كلمات في المركز 4-10' : 'Keywords in positions 4-10',
+                desc: isAr ? 'هذه تحتاج فقط تحسيناً بسيطاً في الـ Title و H1 وإضافة محتوى داخلي للوصل للمراكز 1-3' : 'These need only small changes to the title and H1, plus more on-page content, to reach positions 1-3',
                 count: data.quickWins.filter(r => r.position <= 10).length,
                 color: 'bg-blue-50 border-blue-200 text-blue-800',
                 icon: '🎯',
               },
               {
-                title: 'كلمات في المركز 11-20',
-                desc: 'تحتاج مقالات أو صفحات جديدة تستهدف هذه الكلمات بشكل مباشر مع روابط داخلية',
+                title: isAr ? 'كلمات في المركز 11-20' : 'Keywords in positions 11-20',
+                desc: isAr ? 'تحتاج مقالات أو صفحات جديدة تستهدف هذه الكلمات بشكل مباشر مع روابط داخلية' : 'These need new articles or pages that target the keywords directly, with internal links',
                 count: data.quickWins.filter(r => r.position > 10 && r.position <= 20).length,
                 color: 'bg-amber-50 border-amber-200 text-amber-800',
                 icon: '🔧',
               },
               {
-                title: 'CTR أقل من 2%',
-                desc: 'حسّن Meta Description ليكون أكثر إغراءً — جرّب أرقاماً وعروضاً في الوصف',
+                title: isAr ? 'CTR أقل من 2%' : 'CTR below 2%',
+                desc: isAr ? 'حسّن Meta Description ليكون أكثر إغراءً — جرّب أرقاماً وعروضاً في الوصف' : 'Make the meta description more appealing — try numbers and offers in the text',
                 count: data.rows.filter(r => r.ctr < 2 && r.impressions > 100).length,
                 color: 'bg-purple-50 border-purple-200 text-purple-800',
                 icon: '✍️',
@@ -464,7 +490,7 @@ export default function SeoPage() {
       {loading && !data && (
         <div className="flex items-center justify-center py-32 gap-2 text-slate-400">
           <RefreshCw className="w-5 h-5 animate-spin"/>
-          <span className="text-sm">جارٍ تحميل بيانات جوجل...</span>
+          <span className="text-sm">{isAr ? 'جارٍ تحميل بيانات جوجل...' : 'Loading Google data...'}</span>
         </div>
       )}
     </div>

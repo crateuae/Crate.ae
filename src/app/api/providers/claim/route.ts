@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
     `<b>الإيميل:</b> ${esc(email)}`,
     contact_name ? `<b>الاسم:</b> ${esc(contact_name)}` : '',
     phone ? `<b>الهاتف:</b> ${esc(phone)}` : '',
-    `<b>راجعها:</b> https://www.crate.ae/ar/dashboard/contacts`,
+    `<b>راجعها:</b> https://www.crate.ae/ar/dashboard/crm?tab=contacts`,
   ].filter(Boolean).join('<br>'))
 
   return NextResponse.json({ ok: true })

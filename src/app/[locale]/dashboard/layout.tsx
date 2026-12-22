@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import {
   Boxes, FolderTree, Package, ShieldCheck, LayoutDashboard, LogOut, Store, LineChart, Activity, FileText, Megaphone,
-  Telescope, UserCheck, Network, Handshake, PackageOpen, ShoppingCart, Mail, Inbox, Users, Library, Sparkles, ChevronDown,
+  Telescope, Network, Handshake, PackageOpen, ShoppingCart, Mail, Inbox, Users, Library, Sparkles, ChevronDown,
   type LucideIcon,
 } from 'lucide-react'
 import type { AttentionCounts } from '@/lib/dashboard/counts'
@@ -25,8 +25,7 @@ const GROUPS: Group[] = [
   },
   {
     key: 'network', icon: Users, ar: 'العملاء والموردون', en: 'Contacts & suppliers', items: [
-      { href: '/dashboard/crm', icon: Network, ar: 'CRM الموحّد', en: 'Unified CRM' },
-      { href: '/dashboard/contacts', icon: UserCheck, ar: 'جهات الاتصال', en: 'Contacts' },
+      { href: '/dashboard/crm', icon: Network, ar: 'CRM وجهات الاتصال', en: 'CRM & contacts' },
       { href: '/dashboard/providers', icon: Store, ar: 'دليل الموردين', en: 'Supplier directory' },
       { href: '/dashboard/partners', icon: Handshake, ar: 'الشركاء والتنفيذ', en: 'Partners & fulfilment', count: 'partner_orders' },
     ],

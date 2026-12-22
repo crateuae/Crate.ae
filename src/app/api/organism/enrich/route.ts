@@ -12,7 +12,7 @@
  *   - No-ops unless GOOGLE_PLACES_API_KEY is set (so it stays inactive until you
  *     activate the key — nothing is charged meanwhile).
  *   - status='pending': scraped emails are NOT auto-used; you bulk-verify batches
- *     in /dashboard/contacts before any campaign can send to them.
+ *     in /dashboard/crm?tab=contacts before any campaign can send to them.
  *   - Small batch/run to stay under the 60s function limit + be rate-friendly.
  *   - Protected by CRON_SECRET.
  */

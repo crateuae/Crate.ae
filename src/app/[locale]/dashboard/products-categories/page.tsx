@@ -1,5 +1,6 @@
 'use client'
 import { useState, useEffect, useTransition } from 'react'
+import { useParams } from 'next/navigation'
 import { Plus, Edit2, ChevronDown, ChevronRight, Eye, EyeOff, X, Trash2, Loader2 } from 'lucide-react'
 import { getCategories, upsertCategory, toggleCategoryActive, upsertSubcategory, deleteSubcategory } from '@/lib/supabase/actions'
 
@@ -8,6 +9,7 @@ type MainCat = { id: string; name_ar: string; name_en: string; icon: string; sor
 type ModalMode = 'add-main' | 'edit-main' | 'add-sub' | 'edit-sub' | null
 
 export default function DashboardCategories() {
+  const isAr = ((useParams().locale as string) || 'ar') === 'ar'
   const [categories, setCategories] = useState<MainCat[]>([])
   const [loading, setLoading] = useState(true)
   const [expanded, setExpanded] = useState<Set<string>>(new Set())
@@ -72,7 +74,7 @@ export default function DashboardCategories() {
         setCategories(prev => [...prev, { ...saved, product_subcategories: [] }])
       }
       setModalMode(null)
-    } catch { alert('خطأ في الحفظ') }
+    } catch { alert(isAr ? 'خطأ في الحفظ' : 'Could not save') }
     setSaving(false)
   }
 
@@ -90,12 +92,12 @@ export default function DashboardCategories() {
         return { ...c, product_subcategories: subs.map(s => s.id === saved.id ? saved : s) }
       }))
       setModalMode(null)
-    } catch { alert('خطأ في الحفظ') }
+    } catch { alert(isAr ? 'خطأ في الحفظ' : 'Could not save') }
     setSaving(false)
   }
 
   async function handleDeleteSub(catId: string, subId: string) {
-    if (!confirm('حذف التصنيف الفرعي؟')) return
+    if (!confirm(isAr ? 'حذف التصنيف الفرعي؟' : 'Delete this subcategory?')) return
     startTransition(async () => {
       await deleteSubcategory(subId)
       setCategories(prev => prev.map(c => c.id === catId ? { ...c, product_subcategories: c.product_subcategories.filter(s => s.id !== subId) } : c))
@@ -109,14 +111,14 @@ export default function DashboardCategories() {
   )
 
   return (
-    <div className="px-8 py-8">
+    <div className="px-8 py-8" dir={isAr ? 'rtl' : 'ltr'}>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-black text-gray-900 tracking-tight">تصنيفات المنتجات</h1>
-          <p className="text-gray-400 text-sm mt-0.5">{categories.length} تصنيف رئيسي · {categories.reduce((a, c) => a + c.product_subcategories.length, 0)} فرعي</p>
+          <h1 className="text-2xl font-black text-gray-900 tracking-tight">{isAr ? 'تصنيفات المنتجات' : 'Product categories'}</h1>
+          <p className="text-gray-400 text-sm mt-0.5">{categories.length} {isAr ? 'تصنيف رئيسي' : 'main categories'} · {categories.reduce((a, c) => a + c.product_subcategories.length, 0)} {isAr ? 'فرعي' : 'subcategories'}</p>
         </div>
         <button onClick={openAddMain} className="flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white font-bold px-4 py-2.5 rounded-xl transition-colors shadow-sm text-sm">
-          <Plus className="w-4 h-4" /> تصنيف جديد
+          <Plus className="w-4 h-4" /> {isAr ? 'تصنيف جديد' : 'New category'}
         </button>
       </div>
 
@@ -129,17 +131,17 @@ export default function DashboardCategories() {
               </button>
               <span className="text-xl">{cat.icon}</span>
               <div className="flex-1">
-                <div className="font-bold text-gray-900">{cat.name_ar}</div>
-                <div className="text-xs text-gray-400">{cat.name_en} · {cat.product_subcategories.length} تصنيف فرعي</div>
+                <div className="font-bold text-gray-900">{isAr ? cat.name_ar : (cat.name_en || cat.name_ar)}</div>
+                <div className="text-xs text-gray-400">{isAr ? cat.name_en : cat.name_ar} · {cat.product_subcategories.length} {isAr ? 'تصنيف فرعي' : 'subcategories'}</div>
               </div>
               <div className="flex items-center gap-2">
                 <button onClick={() => handleToggle(cat.id, cat.is_active)}
                   className={`flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full ${cat.is_active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
                   {cat.is_active ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
-                  {cat.is_active ? 'نشط' : 'مخفي'}
+                  {cat.is_active ? (isAr ? 'نشط' : 'Active') : (isAr ? 'مخفي' : 'Hidden')}
                 </button>
                 <button onClick={() => openEditMain(cat)} className="flex items-center gap-1 text-xs text-gray-500 hover:text-orange-600 hover:bg-orange-50 px-2.5 py-1.5 rounded-lg border border-gray-200 hover:border-orange-200 transition-colors font-semibold">
-                  <Edit2 className="w-3.5 h-3.5" /> تعديل
+                  <Edit2 className="w-3.5 h-3.5" /> {isAr ? 'تعديل' : 'Edit'}
                 </button>
               </div>
             </div>
@@ -151,9 +153,9 @@ export default function DashboardCategories() {
                     <div key={sub.id} className="flex items-center gap-3 bg-white border border-gray-100 rounded-xl px-4 py-2.5">
                       <span className="w-1.5 h-1.5 rounded-full bg-orange-400" />
                       <div className="flex-1">
-                        <span className="text-sm font-medium text-gray-800">{sub.name_ar}</span>
+                        <span className="text-sm font-medium text-gray-800">{isAr ? sub.name_ar : (sub.name_en || sub.name_ar)}</span>
                         <span className="text-xs text-gray-400 mx-2">·</span>
-                        <span className="text-xs text-gray-400">{sub.name_en}</span>
+                        <span className="text-xs text-gray-400">{isAr ? sub.name_en : sub.name_ar}</span>
                       </div>
                       <div className="flex gap-1">
                         <button onClick={() => openEditSub(cat.id, sub)} className="text-gray-400 hover:text-orange-500 p-1 rounded-lg hover:bg-orange-50">
@@ -165,10 +167,10 @@ export default function DashboardCategories() {
                       </div>
                     </div>
                   ))}
-                  {cat.product_subcategories.length === 0 && <p className="text-sm text-gray-400 text-center py-2">لا توجد تصنيفات فرعية</p>}
+                  {cat.product_subcategories.length === 0 && <p className="text-sm text-gray-400 text-center py-2">{isAr ? 'لا توجد تصنيفات فرعية' : 'No subcategories'}</p>}
                 </div>
                 <button onClick={() => openAddSub(cat.id)} className="flex items-center gap-2 text-sm text-orange-600 font-semibold px-3 py-2 rounded-lg hover:bg-orange-50 border border-dashed border-orange-200 w-full justify-center">
-                  <Plus className="w-3.5 h-3.5" /> إضافة تصنيف فرعي
+                  <Plus className="w-3.5 h-3.5" /> {isAr ? 'إضافة تصنيف فرعي' : 'Add subcategory'}
                 </button>
               </div>
             )}
@@ -176,7 +178,7 @@ export default function DashboardCategories() {
         ))}
         {categories.length === 0 && (
           <div className="bg-white border border-dashed border-gray-200 rounded-2xl p-12 text-center">
-            <p className="text-gray-400">لا توجد تصنيفات — اضغط "تصنيف جديد"</p>
+            <p className="text-gray-400">{isAr ? 'لا توجد تصنيفات — اضغط "تصنيف جديد"' : 'No categories yet — click "New category"'}</p>
           </div>
         )}
       </div>
@@ -187,10 +189,10 @@ export default function DashboardCategories() {
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md">
             <div className="border-b border-gray-100 px-6 py-4 flex items-center justify-between">
               <h2 className="text-lg font-black text-gray-900">
-                {modalMode === 'add-main' && 'تصنيف رئيسي جديد'}
-                {modalMode === 'edit-main' && 'تعديل التصنيف'}
-                {modalMode === 'add-sub' && 'تصنيف فرعي جديد'}
-                {modalMode === 'edit-sub' && 'تعديل الفرعي'}
+                {modalMode === 'add-main' && (isAr ? 'تصنيف رئيسي جديد' : 'New main category')}
+                {modalMode === 'edit-main' && (isAr ? 'تعديل التصنيف' : 'Edit category')}
+                {modalMode === 'add-sub' && (isAr ? 'تصنيف فرعي جديد' : 'New subcategory')}
+                {modalMode === 'edit-sub' && (isAr ? 'تعديل الفرعي' : 'Edit subcategory')}
               </h2>
               <button onClick={() => setModalMode(null)}><X className="w-5 h-5 text-gray-400" /></button>
             </div>
@@ -200,52 +202,52 @@ export default function DashboardCategories() {
                   <div className="flex items-center gap-3">
                     <div className="w-12 h-12 bg-orange-50 rounded-xl flex items-center justify-center text-2xl">{form.icon}</div>
                     <div className="flex-1">
-                      <label className="block text-xs font-bold text-gray-500 mb-1.5">الأيقونة (Emoji)</label>
+                      <label className="block text-xs font-bold text-gray-500 mb-1.5">{isAr ? 'الأيقونة (Emoji)' : 'Icon (emoji)'}</label>
                       <input value={form.icon} onChange={e => setForm(p => ({ ...p, icon: e.target.value }))} className={`w-20 ${inputCls}`} />
                     </div>
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-gray-500 mb-1.5">الاسم بالعربية *</label>
-                    <input value={form.name_ar} onChange={e => setForm(p => ({ ...p, name_ar: e.target.value }))} placeholder="مثال: مشروبات" className={inputCls} />
+                    <label className="block text-xs font-bold text-gray-500 mb-1.5">{isAr ? 'الاسم بالعربية *' : 'Name in Arabic *'}</label>
+                    <input value={form.name_ar} onChange={e => setForm(p => ({ ...p, name_ar: e.target.value }))} placeholder={isAr ? 'مثال: مشروبات' : 'e.g. مشروبات'} className={inputCls} />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-gray-500 mb-1.5">الاسم بالإنجليزية *</label>
+                    <label className="block text-xs font-bold text-gray-500 mb-1.5">{isAr ? 'الاسم بالإنجليزية *' : 'Name in English *'}</label>
                     <input value={form.name_en} onChange={e => setForm(p => ({ ...p, name_en: e.target.value }))} dir="ltr" placeholder="e.g. Beverages" className={inputCls} />
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-bold text-gray-500 mb-1.5">الترتيب</label>
+                      <label className="block text-xs font-bold text-gray-500 mb-1.5">{isAr ? 'الترتيب' : 'Sort order'}</label>
                       <input type="number" value={form.sort_order} onChange={e => setForm(p => ({ ...p, sort_order: +e.target.value }))} className={inputCls} dir="ltr" />
                     </div>
                     <div className="flex items-end pb-1">
                       <label className="flex items-center gap-2 cursor-pointer py-2.5">
                         <input type="checkbox" checked={form.is_active} onChange={e => setForm(p => ({ ...p, is_active: e.target.checked }))} className="w-4 h-4 accent-orange-500" />
-                        <span className="text-sm text-gray-700">نشط</span>
+                        <span className="text-sm text-gray-700">{isAr ? 'نشط' : 'Active'}</span>
                       </label>
                     </div>
                   </div>
                   <div className="flex gap-3 pt-2">
                     <button onClick={saveMain} disabled={saving} className="flex-1 bg-orange-500 hover:bg-orange-600 text-white font-bold py-2.5 rounded-xl transition-colors flex items-center justify-center gap-2 disabled:opacity-60">
-                      {saving && <Loader2 className="w-4 h-4 animate-spin" />} حفظ
+                      {saving && <Loader2 className="w-4 h-4 animate-spin" />} {isAr ? 'حفظ' : 'Save'}
                     </button>
-                    <button onClick={() => setModalMode(null)} className="px-5 border border-gray-200 text-gray-600 rounded-xl hover:bg-gray-50 font-medium">إلغاء</button>
+                    <button onClick={() => setModalMode(null)} className="px-5 border border-gray-200 text-gray-600 rounded-xl hover:bg-gray-50 font-medium">{isAr ? 'إلغاء' : 'Cancel'}</button>
                   </div>
                 </>
               ) : (
                 <>
                   <div>
-                    <label className="block text-xs font-bold text-gray-500 mb-1.5">الاسم بالعربية *</label>
-                    <input value={subForm.name_ar} onChange={e => setSubForm(p => ({ ...p, name_ar: e.target.value }))} placeholder="مثال: مياه معبأة" className={inputCls} />
+                    <label className="block text-xs font-bold text-gray-500 mb-1.5">{isAr ? 'الاسم بالعربية *' : 'Name in Arabic *'}</label>
+                    <input value={subForm.name_ar} onChange={e => setSubForm(p => ({ ...p, name_ar: e.target.value }))} placeholder={isAr ? 'مثال: مياه معبأة' : 'e.g. مياه معبأة'} className={inputCls} />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-gray-500 mb-1.5">الاسم بالإنجليزية *</label>
+                    <label className="block text-xs font-bold text-gray-500 mb-1.5">{isAr ? 'الاسم بالإنجليزية *' : 'Name in English *'}</label>
                     <input value={subForm.name_en} onChange={e => setSubForm(p => ({ ...p, name_en: e.target.value }))} dir="ltr" placeholder="e.g. Bottled Water" className={inputCls} />
                   </div>
                   <div className="flex gap-3 pt-2">
                     <button onClick={saveSub} disabled={saving} className="flex-1 bg-orange-500 hover:bg-orange-600 text-white font-bold py-2.5 rounded-xl transition-colors flex items-center justify-center gap-2 disabled:opacity-60">
-                      {saving && <Loader2 className="w-4 h-4 animate-spin" />} حفظ
+                      {saving && <Loader2 className="w-4 h-4 animate-spin" />} {isAr ? 'حفظ' : 'Save'}
                     </button>
-                    <button onClick={() => setModalMode(null)} className="px-5 border border-gray-200 text-gray-600 rounded-xl hover:bg-gray-50 font-medium">إلغاء</button>
+                    <button onClick={() => setModalMode(null)} className="px-5 border border-gray-200 text-gray-600 rounded-xl hover:bg-gray-50 font-medium">{isAr ? 'إلغاء' : 'Cancel'}</button>
                   </div>
                 </>
               )}

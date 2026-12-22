@@ -86,10 +86,10 @@ function ProviderForm({ item, onSave, onClose, isAr }: {
   }
 
   async function submit() {
-    if (!form.name_en.trim()) { setErr('الاسم بالإنجليزية مطلوب'); return }
-    if (!form.slug.trim()) { setErr('الـ Slug مطلوب'); return }
+    if (!form.name_en.trim()) { setErr(isAr ? 'الاسم بالإنجليزية مطلوب' : 'English name is required'); return }
+    if (!form.slug.trim()) { setErr(isAr ? 'الـ Slug مطلوب' : 'Slug is required'); return }
     setSaving(true); setErr(null)
-    try { await onSave(form) } catch (e: unknown) { setErr(e instanceof Error ? e.message : 'خطأ') }
+    try { await onSave(form) } catch (e: unknown) { setErr(e instanceof Error ? e.message : (isAr ? 'خطأ' : 'Error')) }
     finally { setSaving(false) }
   }
 
@@ -104,7 +104,7 @@ function ProviderForm({ item, onSave, onClose, isAr }: {
   const sel = "w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-orange-400 bg-white"
 
   return (
-    <div className="fixed inset-0 bg-black/50 z-50 flex items-start justify-center p-4 overflow-y-auto">
+    <div className="fixed inset-0 bg-black/50 z-50 flex items-start justify-center p-4 overflow-y-auto" dir={isAr ? 'rtl' : 'ltr'}>
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl my-6">
         <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
           <h2 className="font-black text-slate-800">{item.id ? (isAr ? 'تعديل مورد' : 'Edit Provider') : (isAr ? 'إضافة مورد' : 'Add Provider')}</h2>
@@ -116,13 +116,13 @@ function ProviderForm({ item, onSave, onClose, isAr }: {
 
           {/* Names */}
           <div className="grid grid-cols-2 gap-3">
-            <Field label="الاسم بالإنجليزية *">
+            <Field label={isAr ? 'الاسم بالإنجليزية *' : 'English name *'}>
               <input value={form.name_en} onChange={e => { upd('name_en', e.target.value); if (!form.id) upd('slug', autoSlug(e.target.value)) }}
                 placeholder="e.g. Gulf Food Trading LLC" className={inp}/>
             </Field>
-            <Field label="الاسم بالعربية">
+            <Field label={isAr ? 'الاسم بالعربية' : 'Arabic name'}>
               <input value={form.name_ar} onChange={e => upd('name_ar', e.target.value)}
-                placeholder="مثال: خليج للتجارة الغذائية" className={inp} dir="rtl"/>
+                placeholder={isAr ? 'مثال: خليج للتجارة الغذائية' : 'Name in Arabic'} className={inp} dir="rtl"/>
             </Field>
           </div>
 
@@ -132,24 +132,24 @@ function ProviderForm({ item, onSave, onClose, isAr }: {
               <input value={form.slug} onChange={e => upd('slug', e.target.value.toLowerCase().replace(/[^a-z0-9-]/g,''))}
                 placeholder="gulf-food-trading" className={inp} dir="ltr"/>
             </Field>
-            <Field label="النوع">
+            <Field label={isAr ? 'النوع' : 'Type'}>
               <select value={form.type} onChange={e => upd('type', e.target.value as 'trader'|'repackager')} className={sel}>
-                <option value="trader">تاجر (Trader)</option>
-                <option value="repackager">معبأ (Repackager)</option>
+                <option value="trader">{isAr ? 'تاجر (Trader)' : 'Trader'}</option>
+                <option value="repackager">{isAr ? 'معبأ (Repackager)' : 'Repackager'}</option>
               </select>
             </Field>
           </div>
 
           {/* Category + Emirate */}
           <div className="grid grid-cols-2 gap-3">
-            <Field label="التصنيف">
+            <Field label={isAr ? 'التصنيف' : 'Category'}>
               <select value={form.category} onChange={e => upd('category', e.target.value)} className={sel}>
                 {CAT_OPTIONS.map(c => <option key={c} value={c}>{c}</option>)}
               </select>
             </Field>
-            <Field label="الإمارة">
+            <Field label={isAr ? 'الإمارة' : 'Emirate'}>
               <select value={form.emirate ?? ''} onChange={e => upd('emirate', e.target.value || null)} className={sel}>
-                <option value="">— غير محدد —</option>
+                <option value="">{isAr ? '— غير محدد —' : '— Not set —'}</option>
                 {EMIRATES.map(e => <option key={e} value={e}>{e}</option>)}
               </select>
             </Field>
@@ -157,39 +157,39 @@ function ProviderForm({ item, onSave, onClose, isAr }: {
 
           {/* License */}
           <div className="grid grid-cols-3 gap-3">
-            <Field label="رقم الرخصة">
+            <Field label={isAr ? 'رقم الرخصة' : 'License no.'}>
               <input value={form.license_no ?? ''} onChange={e => upd('license_no', e.target.value || null)}
                 placeholder="CN-1234567" className={inp} dir="ltr"/>
             </Field>
-            <Field label="نوع الرخصة">
+            <Field label={isAr ? 'نوع الرخصة' : 'License type'}>
               <input value={form.license_type ?? ''} onChange={e => upd('license_type', e.target.value || null)}
                 placeholder="Commercial / Industrial" className={inp}/>
             </Field>
-            <Field label="تاريخ الإصدار">
+            <Field label={isAr ? 'تاريخ الإصدار' : 'Issue date'}>
               <input type="date" value={form.issue_date ?? ''} onChange={e => upd('issue_date', e.target.value || null)} className={inp}/>
             </Field>
           </div>
 
           {/* Contact */}
           <div className="grid grid-cols-3 gap-3">
-            <Field label="الهاتف">
+            <Field label={isAr ? 'الهاتف' : 'Phone'}>
               <input value={form.phone ?? ''} onChange={e => upd('phone', e.target.value || null)}
                 placeholder="+971 4 123 4567" className={inp} dir="ltr"/>
             </Field>
-            <Field label="البريد الإلكتروني">
+            <Field label={isAr ? 'البريد الإلكتروني' : 'Email'}>
               <input type="email" value={form.email ?? ''} onChange={e => upd('email', e.target.value || null)}
                 placeholder="info@company.ae" className={inp} dir="ltr"/>
             </Field>
-            <Field label="الموقع الإلكتروني">
+            <Field label={isAr ? 'الموقع الإلكتروني' : 'Website'}>
               <input value={form.website ?? ''} onChange={e => upd('website', e.target.value || null)}
                 placeholder="https://company.ae" className={inp} dir="ltr"/>
             </Field>
           </div>
 
           {/* City */}
-          <Field label="المدينة">
+          <Field label={isAr ? 'المدينة' : 'City'}>
             <input value={form.city ?? ''} onChange={e => upd('city', e.target.value || null)}
-              placeholder="Dubai / دبي" className={inp}/>
+              placeholder={isAr ? 'Dubai / دبي' : 'Dubai'} className={inp}/>
           </Field>
 
           {/* Toggles */}
@@ -233,6 +233,10 @@ interface PRfq { id: string; product_name: string; status: string; contact_name:
 const EVENT_AR: Record<string, string> = {
   page_view: 'مشاهدة صفحة', rfq_received: 'طلب وارد', rfq_submitted: 'طلب صادر',
   email_sent: 'إيميل مُرسل', email_opened: 'إيميل مفتوح', note: 'ملاحظة', verified: 'توثيق',
+}
+const EVENT_EN: Record<string, string> = {
+  page_view: 'Page view', rfq_received: 'Request received', rfq_submitted: 'Request sent',
+  email_sent: 'Email sent', email_opened: 'Email opened', note: 'Note', verified: 'Verified',
 }
 
 function ActivityLog({ provider, isAr, onClose }: { provider: Provider; isAr: boolean; onClose: () => void }) {
@@ -307,7 +311,7 @@ function ActivityLog({ provider, isAr, onClose }: { provider: Provider; isAr: bo
                 <div className="space-y-1">
                   {events.map(e => (
                     <div key={e.id} className="flex items-center justify-between gap-2 text-xs py-1.5 border-b border-slate-50 last:border-0">
-                      <span className="text-slate-600">{isAr ? (EVENT_AR[e.event_type] ?? e.event_type) : e.event_type}</span>
+                      <span className="text-slate-600">{(isAr ? EVENT_AR : EVENT_EN)[e.event_type] ?? e.event_type}</span>
                       <span className="text-[10px] text-slate-400">{new Date(e.created_at).toLocaleString(isAr ? 'ar-AE' : 'en-AE')}</span>
                     </div>
                   ))}
@@ -326,10 +330,10 @@ function ActivityLog({ provider, isAr, onClose }: { provider: Provider; isAr: bo
 interface Stats { total: number; active: number; verified: number; traders: number; repack: number; pending: number }
 
 export default function ProvidersAdminPage() {
-  const [isAr] = useState(true)
   const router = useRouter()
   const pathname = usePathname()
   const locale = pathname?.split('/')[1] || 'ar'
+  const isAr = locale === 'ar'
   const [converting, setConverting] = useState<string | null>(null)
   const [providers, setProviders]   = useState<Provider[]>([])
   const [loading, setLoading]       = useState(true)
@@ -414,7 +418,7 @@ export default function ProvidersAdminPage() {
   const filtered = providers
 
   return (
-    <div className="p-6 space-y-5">
+    <div className="p-6 space-y-5" dir={isAr ? 'rtl' : 'ltr'}>
 
       {/* Header */}
       <div className="flex items-center justify-between">
