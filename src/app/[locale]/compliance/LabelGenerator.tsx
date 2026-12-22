@@ -7,7 +7,21 @@
 import { useMemo, useState } from 'react'
 import { FileText, Download, ImageDown, X } from 'lucide-react'
 import { buildLabelSVG, buildArabicStickerSVG, type LabelData } from '@/lib/label/compliant-label'
+import { answersToQuery, type Answers } from '@/lib/portal-router/rules'
 import { useLeadGate } from '@/components/leadgate/LeadGateProvider'
+
+// Product class (compliance checker) -> the Portal Router's answers, so the link opens pre-filled.
+// Emirate is not known here, so it starts at Dubai and the visitor changes it in one tap.
+function routerQuery(productClass?: string): string {
+  const supplement = productClass === 'dietary_supplement'
+  const a: Answers = {
+    category: supplement ? 'supplement' : 'food', emirate: 'dubai', imported: true,
+    animal: productClass === 'meat',
+    ecasWatch: ['beverage_general', 'beverage_energy', 'dairy'].includes(productClass ?? ''),
+    claims: false,
+  }
+  return answersToQuery(a)
+}
 
 export default function LabelGenerator({ isAr, data }: { isAr: boolean; data: LabelData }) {
   const [open, setOpen] = useState(false)
@@ -103,7 +117,7 @@ function LabelModal({ isAr, t, data, onClose }: { isAr: boolean; t: Record<strin
               <ul className="mt-1.5 list-disc space-y-1 ps-5">
                 <li>{t.cond1}</li><li>{t.cond2}</li><li>{t.cond3}</li>
               </ul>
-              <a href={`/${isAr ? 'ar' : 'en'}/tools/product-registration-uae`} className="mt-2.5 inline-block font-semibold text-orange-700 underline underline-offset-2 hover:text-orange-800">{t.route}</a>
+              <a href={`/${isAr ? 'ar' : 'en'}/tools/product-registration-uae?${routerQuery(data.product_class)}`} className="mt-2.5 inline-block font-semibold text-orange-700 underline underline-offset-2 hover:text-orange-800">{t.route}</a>
             </div>
           )}
           {/* A print file is a fixed drawing: on a phone it scrolls sideways at a readable size
