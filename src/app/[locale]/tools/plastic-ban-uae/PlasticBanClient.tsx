@@ -16,16 +16,16 @@ export default function PlasticBanClient({ locale }: { locale: 'ar' | 'en' }) {
 
   const t = isAr ? {
     h: 'هل هذا المنتج مقيَّد في الإمارات؟', sub: 'اختيارين فقط.', q1: '١. ما المنتج؟', q2: '٢. ما مادته؟',
-    restricted: 'مقيَّد', restrictedD: 'استيراد هذا المنتج وتصنيعه والاتجار به ممنوع منذ 1 يناير 2026 حسب المصادر. اختر بديلاً غير بلاستيكي.',
-    check: 'مشروط — تحقّق قبل الشحن', checkD: 'تُذكر هذه المادة بديلاً مقبولاً بشروط (اعتماد أو إثبات المحتوى)، والمصادر تختلف. اطلب شهادة المورّد وراجع النص الرسمي.',
+    restricted: 'مقيَّد', restrictedD: 'هذا المنتج من البلاستيك محظور بحسب إعلان بلدية دبي الرسمي (المرحلة الأخيرة من 1 يناير 2026، منسجمة مع القرار الاتحادي 380 لسنة 2022). اختر بديلاً معتمداً.',
+    check: 'مشروط — تحقّق قبل الشحن', checkD: 'يشير الإعلان الرسمي إلى «مواد بديلة معتمدة» دون سردها، ولم أتمكن من فتح نص القرار. اطلب من المورّد ما يثبت اعتماد المادة، وراجع دليل التوعية لدى بلدية دبي. الأكياس: دبي تحظر كل أكياس الاستعمال الواحد منذ يونيو 2024.',
     notcovered: 'غير مشمول بقيود البلاستيك', notcoveredD: 'هذه المادة ليست بلاستيكاً. قد تنطبق قواعد أخرى (مثل رسوم الأكياس غير البلاستيكية في دبي).',
-    note: 'المعلومات من مصادر ثانوية وقد تتغيّر. الاستثناءات (كالتصدير) لم أتأكد منها. راجع النص الرسمي:',
+    note: 'الحظر على البلاستيك مؤكَّد من إعلان رسمي؛ المواد البديلة والاستثناءات (كالتصدير) لم تُؤكَّد من النص. راجع:',
   } : {
     h: 'Is this product restricted in the UAE?', sub: 'Just two choices.', q1: '1. What is the product?', q2: '2. What is it made of?',
-    restricted: 'Restricted', restrictedD: 'Importing, manufacturing and trading this item has been restricted since 1 Jan 2026 per the sources. Choose a non-plastic alternative.',
-    check: 'Conditional — check before shipping', checkD: 'This material is cited as an acceptable alternative with conditions (approval or proof of content), and sources differ. Ask the supplier for certification and read the official text.',
+    restricted: 'Restricted', restrictedD: "This plastic item is banned per Dubai Municipality's official notice (final phase from 1 Jan 2026, aligned with federal Cabinet Resolution 380 of 2022). Choose an approved alternative.",
+    check: 'Conditional — check before shipping', checkD: 'The official notice refers to "approved alternative materials" without listing them, and I could not open the resolution text. Ask the supplier for proof the material is approved, and read Dubai Municipality\'s awareness guide. Bags: Dubai bans all single-use bags since June 2024.',
     notcovered: 'Not covered by the plastics restrictions', notcoveredD: 'This is not a plastic. Other rules may apply (for example Dubai fees on non-plastic bags).',
-    note: 'Information comes from secondary sources and may change. Exemptions (such as export) are unconfirmed. Read the official text:',
+    note: 'The plastic ban is confirmed by an official notice; alternative materials and exemptions (such as export) are not confirmed from the text. See:',
   }
   const tone = { restricted: 'border-red-200 bg-red-50 text-red-800', check: 'border-amber-200 bg-amber-50 text-amber-800', notcovered: 'border-emerald-200 bg-emerald-50 text-emerald-800' }
   const pill = (on: boolean) => `rounded-xl border px-3 py-2.5 text-sm text-start transition-colors ${on ? 'border-orange-400 bg-orange-50 text-orange-700' : 'border-stone-200 bg-white text-stone-700 hover:border-orange-200'}`
