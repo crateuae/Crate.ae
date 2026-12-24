@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { createClient } from '@supabase/supabase-js'
-import { TrendingUp, TrendingDown, Minus, ArrowUpRight } from 'lucide-react'
+import { TrendingUp, TrendingDown, ArrowUpRight } from 'lucide-react'
 
 export const revalidate = 1800
 
@@ -27,6 +27,9 @@ async function getBoard(): Promise<{ rows: Opp[]; livePaths: Set<string> }> {
       sb.from('opportunities')
         .select('id, title, title_ar, category_guess, trend_direction, composite_score, published_url, updated_at')
         .eq('stage', 'published')
+        // 'stable' is also what the trend engine stores when Google Trends returned nothing, so those
+        // scores may rest on defaults. Rising/falling only comes from measured data.
+        .in('trend_direction', ['rising', 'falling'])
         .order('composite_score', { ascending: false })
         .limit(100),
       sb.from('products').select('id, slug').eq('is_published', true),
@@ -52,8 +55,7 @@ export default async function MarketPage({ params }: { params: Promise<{ locale:
 
   const trend = (t: string | null) =>
     t === 'rising' ? { icon: <TrendingUp className="w-3.5 h-3.5 text-emerald-500" />, label: isAr ? 'صاعد' : 'Rising' }
-    : t === 'falling' ? { icon: <TrendingDown className="w-3.5 h-3.5 text-rose-400" />, label: isAr ? 'هابط' : 'Falling' }
-    : { icon: <Minus className="w-3.5 h-3.5 text-gray-400" />, label: isAr ? 'مستقر' : 'Stable' }
+    : { icon: <TrendingDown className="w-3.5 h-3.5 text-rose-400" />, label: isAr ? 'هابط' : 'Falling' }
 
   return (
     <div className="min-h-screen bg-gray-50 px-5 py-12" dir={isAr ? 'rtl' : 'ltr'}>
