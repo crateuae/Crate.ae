@@ -1,8 +1,8 @@
-import { Building2, ShieldCheck, Clock, Globe2 } from 'lucide-react'
+import { Building2, ShieldCheck, FileText, Globe2 } from 'lucide-react'
 
 /**
  * Trust strip — bilingual credibility row. Independent-of-domain-authority
- * signals for a new site: real registry size, official standards, human SLA.
+ * signals for a new site: real registry size, official standards, free quotes.
  */
 export default function TrustStrip({ locale, providers }: { locale: string; providers?: number }) {
   const isAr = locale === 'ar'
@@ -10,7 +10,7 @@ export default function TrustStrip({ locale, providers }: { locale: string; prov
   const items = [
     { icon: Building2,   ar: `${providers ? fmt(providers) + '+' : '47,000+'} شركة مرخّصة في السجل`, en: `${providers ? fmt(providers) + '+' : '47,000+'} licensed companies on file` },
     { icon: ShieldCheck, ar: 'وفق معايير ESMA · UAE.S · ADAFSA',                                     en: 'Aligned to ESMA · UAE.S · ADAFSA' },
-    { icon: Clock,       ar: 'ردّ خلال ٢٤ ساعة — بدون التزام',                                        en: 'Reply within 24h — no obligation' },
+    { icon: FileText,    ar: 'طلب عرض السعر مجاني — بدون التزام',                                  en: 'Free quote request — no obligation' },
     { icon: Globe2,      ar: 'ثنائي اللغة · مقرّه الإمارات',                                           en: 'Bilingual · UAE-based' },
   ]
   return (

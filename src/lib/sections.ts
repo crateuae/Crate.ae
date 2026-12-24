@@ -44,7 +44,7 @@ export const SECTIONS: Section[] = [
     label: { en: 'Trade', ar: 'التجارة' },
     tagline: { en: 'Find market opportunities, browse products and reach licensed trading companies.', ar: 'اكتشف فرص السوق، وتصفّح المنتجات، وتواصل مع شركات التجارة المرخّصة.' },
     links: [
-      { href: '/market', label: { en: 'Market opportunities', ar: 'فرص السوق' }, hint: { en: 'Scored daily from Noon, Amazon.ae, Carrefour, Lulu and Google Trends', ar: 'مقيَّمة يومياً من نون وأمازون.ae وكارفور ولولو وGoogle Trends' } },
+      { href: '/market', label: { en: 'Market opportunities', ar: 'فرص السوق' }, hint: { en: 'Products ranked by Google search interest in the UAE', ar: 'منتجات مرتّبة حسب اهتمام البحث في Google داخل الإمارات' } },
       { href: '/products', label: { en: 'Products', ar: 'المنتجات' }, hint: { en: 'A signal page for every tracked product', ar: 'صفحة إشارات لكل منتج مُتابَع' } },
       { href: '/providers', label: { en: 'Suppliers (trading companies)', ar: 'الموردون (شركات التجارة)' }, hint: { en: 'Companies licensed in the Dubai commercial registry', ar: 'شركات مرخّصة في السجل التجاري بدبي' } },
       { href: '/source', label: { en: 'Request supplier offers', ar: 'اطلب عروض الموردين' }, hint: { en: 'Buyers: tell us what you need — free', ar: 'للمشترين: أخبرنا بما تحتاجه — مجاناً' } },

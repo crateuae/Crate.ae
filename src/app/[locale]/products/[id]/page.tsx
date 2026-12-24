@@ -390,7 +390,7 @@ export default async function ProductDetailPage({
               <div>
                 <h2 className="font-black text-lg">{isAr ? 'مهتم بهذا المنتج؟' : 'Interested in this product?'}</h2>
                 <p className="text-white/85 text-sm mt-0.5 max-w-md">
-                  {isAr ? 'اطلب عرض سعر أو استشارة استيراد — نتواصل معك خلال ٢٤ ساعة.' : 'Request a quote or import consultation — we reply within 24 hours.'}
+                  {isAr ? 'اطلب عرض سعر أو استشارة استيراد — سنراجع طلبك ونتواصل معك.' : 'Request a quote or import consultation — we will review it and contact you.'}
                 </p>
               </div>
             </div>

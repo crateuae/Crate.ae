@@ -25,8 +25,8 @@ export default function RfqPageForm({ product, type, isAr, locale }: Props) {
   const T = {
     title: isAr ? 'اطلب عرض سعر' : 'Request a Quote',
     subtitle: isAr
-      ? 'أرسل تفاصيل طلبك وسنتواصل معك خلال ٢٤ ساعة بأفضل عرض من مورّد موثّق.'
-      : "Send your request details and we'll get back to you within 24 hours with the best offer from a verified supplier.",
+      ? 'أرسل تفاصيل طلبك وسنراجعه ونتواصل معك بأفضل عرض من مورّد موثّق.'
+      : "Send your request details and we'll review them and contact you with the best offer from a verified supplier.",
     product: isAr ? 'المنتج المطلوب' : 'Requested product',
     name: isAr ? 'الاسم' : 'Full name',
     company: isAr ? 'اسم الشركة' : 'Company name',
@@ -41,7 +41,7 @@ export default function RfqPageForm({ product, type, isAr, locale }: Props) {
     notesPh: isAr ? 'أي تفاصيل تساعدنا في تجهيز العرض…' : 'Any details that help us prepare the offer…',
     send: isAr ? 'إرسال الطلب' : 'Send request',
     thanks: isAr ? 'تم استلام طلبك بنجاح!' : 'Your request has been received!',
-    thanksSub: isAr ? 'سنتواصل معك خلال ٢٤ ساعة على بيانات التواصل التي أدخلتها.' : "We'll contact you within 24 hours using the details you provided.",
+    thanksSub: isAr ? 'سنراجع طلبك ونتواصل معك على بيانات التواصل التي أدخلتها.' : "We'll review it and contact you using the details you provided.",
     backProducts: isAr ? 'تصفّح منتجات أخرى' : 'Browse more products',
     reqName: isAr ? 'الرجاء إدخال الاسم' : 'Please enter your name',
     reqProduct: isAr ? 'الرجاء إدخال اسم المنتج' : 'Please enter the product name',

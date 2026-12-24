@@ -8,8 +8,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return {
     title: isAr ? 'اطلب عرض سعر' : 'Request a Quote',
     description: isAr
-      ? 'أرسل طلب عرض سعر لأي منتج ونتواصل معك خلال ٢٤ ساعة بأفضل عرض من مورّد موثّق.'
-      : "Request a quote for any product — we'll reply within 24 hours with the best offer from a verified supplier.",
+      ? 'أرسل طلب عرض سعر لأي منتج وسنراجعه ونتواصل معك بأفضل عرض من مورّد موثّق.'
+      : "Request a quote for any product — we'll review it and contact you with the best offer from a verified supplier.",
     robots: { index: false }, // form page, not for indexing
   }
 }

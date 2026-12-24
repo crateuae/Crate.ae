@@ -162,8 +162,8 @@ export default function OrganismProductView({
               <h2 className="font-black text-lg">{isAr ? 'مهتم بهذه الفرصة؟' : 'Interested in this opportunity?'}</h2>
               <p className="text-white/80 text-sm mt-0.5">
                 {isAr
-                  ? 'اطلب عرض سعر أو استشارة استيراد — سنتواصل معك خلال 24 ساعة.'
-                  : 'Request a quote or import consultation — we will reach out within 24 hours.'}
+                  ? 'اطلب عرض سعر أو استشارة استيراد — سنراجع طلبك ونتواصل معك.'
+                  : 'Request a quote or import consultation — we will review it and contact you.'}
               </p>
             </div>
           </div>

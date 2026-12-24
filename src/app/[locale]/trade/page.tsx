@@ -12,8 +12,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const isAr = locale === 'ar'
   const title = isAr ? 'التجارة — فرص السوق والمنتجات والموردون في الإمارات' : 'Trade — market opportunities, products and suppliers in the UAE'
   const description = isAr
-    ? 'قسم التجارة في Crate: فرص سوق مقيَّمة يومياً، ومنتجات مُتابَعة بصفحة إشارات لكل منها، ودليل شركات التجارة المرخّصة في دبي، وبحث ذكي عن الموردين.'
-    : "Crate's trade section: market opportunities scored daily, tracked products with a signal page each, a directory of licensed trading companies in Dubai, and smart supplier search."
+    ? 'قسم التجارة في Crate: فرص سوق مرتّبة بالدرجات، ومنتجات مُتابَعة بصفحة إشارات لكل منها، ودليل شركات التجارة المرخّصة في دبي، وبحث ذكي عن الموردين.'
+    : "Crate's trade section: scored market opportunities, tracked products with a signal page each, a directory of licensed trading companies in Dubai, and smart supplier search."
   return {
     title, description,
     alternates: { canonical: `https://www.crate.ae/${locale}/trade`, languages: { ar: '/ar/trade', en: '/en/trade', 'x-default': '/ar/trade' } },

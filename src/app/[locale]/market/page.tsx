@@ -1,244 +1,119 @@
-'use client'
-
-import { useState, useEffect } from 'react'
-import { useParams } from 'next/navigation'
-import { TrendingUp, TrendingDown, AlertTriangle, Zap, ArrowUpRight, Activity } from 'lucide-react'
 import Link from 'next/link'
+import { createClient } from '@supabase/supabase-js'
+import { TrendingUp, TrendingDown, Minus, ArrowUpRight } from 'lucide-react'
 
-const ALERT_CONFIG = {
-  shortage:     { icon: AlertTriangle, color: 'text-red-600',   bg: 'bg-red-50 border-red-200',   topBar: 'border-t-red-500',   label_ar: 'نقص في العرض',    label_en: 'Supply Shortage' },
-  arbitrage:    { icon: Zap,           color: 'text-amber-600', bg: 'bg-amber-50 border-amber-200', topBar: 'border-t-amber-500', label_ar: 'فرصة مراجحة',    label_en: 'Price Opportunity' },
-  trend_rising: { icon: TrendingUp,    color: 'text-green-600', bg: 'bg-white border-gray-200',    topBar: 'border-t-green-500', label_ar: 'طلب متصاعد',     label_en: 'Rising Demand' },
-  trend_falling:{ icon: TrendingDown,  color: 'text-blue-600',  bg: 'bg-white border-gray-200',    topBar: 'border-t-blue-500',  label_ar: 'تراجع في الطلب', label_en: 'Demand Cooling' },
-  balanced:     { icon: Activity,      color: 'text-gray-500',  bg: 'bg-white border-gray-200',    topBar: 'border-t-gray-400',  label_ar: 'سوق متوازن',     label_en: 'Stable Market' },
-}
+export const revalidate = 1800
 
-const URGENCY = {
-  high:   { label_ar: 'فرصة عاجلة', label_en: 'Urgent',  cls: 'bg-red-100 text-red-700' },
-  medium: { label_ar: 'مراقبة',     label_en: 'Watch',   cls: 'bg-amber-100 text-amber-700' },
-  low:    { label_ar: 'استثمار',    label_en: 'Consider', cls: 'bg-gray-100 text-gray-500' },
-}
-
-type AlertType = keyof typeof ALERT_CONFIG
-type UrgencyType = keyof typeof URGENCY
-
-interface MarketAlert {
+/**
+ * Full opportunity board. Shows only rows the pipeline has already published, i.e. the same
+ * `opportunities` data as the homepage and /trade. When there is nothing to show it says so:
+ * never fall back to sample rows here, visitors read them as real market data.
+ */
+interface Opp {
   id: string
-  alert_type: AlertType
-  urgency: UrgencyType
-  demand_score: number
-  supply_score: number
-  gap_score: number
-  details_ar: string
-  details_en: string
-  recommended_action_ar: string
-  recommended_action_en: string
-  detected_at: string
-  category_ar?: string
-  products: { name_ar: string; name_en: string; slug: string; images: string[] }
+  title: string
+  title_ar: string | null
+  category_guess: string | null
+  trend_direction: string | null
+  composite_score: number | null
+  published_url: string | null
+  updated_at: string | null
 }
 
-// Demo signals shown when no live data is available yet (gap_alerts needs products in catalog).
-// These represent real market opportunities in the UAE FMCG sector.
-const DEMO_SIGNALS: MarketAlert[] = [
-  { id: 'd1', alert_type: 'shortage', urgency: 'high', demand_score: 82, supply_score: 31, gap_score: 88,
-    details_ar: 'طلب قوي على مشروبات الترطيب الرياضية المتميزة في الإمارات — العرض المحلي منخفض مقارنة بحجم الطلب',
-    details_en: 'Strong demand for premium sports hydration drinks in UAE — local supply below demand levels',
-    recommended_action_ar: 'ابحث عن موردين معتمدين وتقدّم بطلب تسجيل لدى MOIAT',
-    recommended_action_en: 'Source certified suppliers and apply for MOIAT product registration',
-    detected_at: new Date().toISOString(), category_ar: 'مشروبات رياضية',
-    products: { name_ar: 'مشروبات الترطيب الرياضية', name_en: 'Sports Hydration Drinks', slug: '', images: [] } },
-  { id: 'd2', alert_type: 'trend_rising', urgency: 'medium', demand_score: 76, supply_score: 55, gap_score: 62,
-    details_ar: 'مشروبات الطاقة الصحية تشهد نمواً متسارعاً — مستهلكو الجيل Z يفضّلون البدائل الطبيعية',
-    details_en: 'Healthy energy drinks growing fast — Gen Z consumers prefer natural alternatives',
-    recommended_action_ar: 'استهدف موزّعي مستلزمات اللياقة واللايف ستايل في دبي وأبوظبي',
-    recommended_action_en: 'Target fitness & lifestyle distributors in Dubai and Abu Dhabi',
-    detected_at: new Date().toISOString(), category_ar: 'مشروبات طاقة',
-    products: { name_ar: 'مشروبات طاقة صحية', name_en: 'Healthy Energy Drinks', slug: '', images: [] } },
-  { id: 'd3', alert_type: 'arbitrage', urgency: 'medium', demand_score: 69, supply_score: 71, gap_score: 55,
-    details_ar: 'فجوة سعرية بين أسعار الاستيراد وأسعار التجزئة تفوق 40٪ في فئة الأغذية العضوية',
-    details_en: 'Price gap between import cost and retail price exceeds 40% in the organic food category',
-    recommended_action_ar: 'استيراد مباشر من المصدر يتيح هامشاً تنافسياً قوياً',
-    recommended_action_en: 'Direct sourcing from origin allows strong competitive margin',
-    detected_at: new Date().toISOString(), category_ar: 'أغذية عضوية',
-    products: { name_ar: 'أغذية عضوية مستوردة', name_en: 'Organic Imported Foods', slug: '', images: [] } },
-  { id: 'd4', alert_type: 'shortage', urgency: 'high', demand_score: 79, supply_score: 28, gap_score: 84,
-    details_ar: 'حليب الشوفان يشهد نمواً استثنائياً في الإمارات — الطلب يتجاوز المعروض بشكل ملحوظ',
-    details_en: 'Oat milk experiencing exceptional growth in UAE — demand significantly exceeds supply',
-    recommended_action_ar: 'فرصة لدخول السوق قبل زيادة المنافسة — تحقق من اشتراطات التسجيل الحلال',
-    recommended_action_en: 'Market entry opportunity before competition increases — verify halal certification',
-    detected_at: new Date().toISOString(), category_ar: 'بدائل الألبان',
-    products: { name_ar: 'حليب الشوفان', name_en: 'Oat Milk', slug: '', images: [] } },
-  { id: 'd5', alert_type: 'trend_rising', urgency: 'low', demand_score: 65, supply_score: 60, gap_score: 48,
-    details_ar: 'المشروبات الغازية الصحية (البروبيوتيك) تدخل السوق الإماراتي بشكل متسارع',
-    details_en: 'Probiotic sparkling drinks entering UAE market at accelerated pace',
-    recommended_action_ar: 'راقب حركة الاستيراد وتتبّع الموردين الدوليين الرائدين',
-    recommended_action_en: 'Monitor import activity and track leading international suppliers',
-    detected_at: new Date().toISOString(), category_ar: 'مشروبات غازية صحية',
-    products: { name_ar: 'مشروبات البروبيوتيك الغازية', name_en: 'Probiotic Sparkling Drinks', slug: '', images: [] } },
-  { id: 'd6', alert_type: 'arbitrage', urgency: 'high', demand_score: 88, supply_score: 40, gap_score: 91,
-    details_ar: 'زيت الزيتون الإيطالي الفاخر: طلب متصاعد من قطاع الفنادق والمطاعم مع شح في الموردين المعتمدين',
-    details_en: 'Premium Italian olive oil: rising hotel/restaurant demand with scarce certified suppliers',
-    recommended_action_ar: 'دخول السوق عبر قناة HORECA يوفر هامشاً أعلى واستقراراً في الطلب',
-    recommended_action_en: 'HORECA channel entry provides higher margin and demand stability',
-    detected_at: new Date().toISOString(), category_ar: 'زيوت فاخرة',
-    products: { name_ar: 'زيت زيتون إيطالي فاخر', name_en: 'Premium Italian Olive Oil', slug: '', images: [] } },
-]
+async function getBoard(): Promise<{ rows: Opp[]; livePaths: Set<string> }> {
+  try {
+    const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false, autoRefreshToken: false } })
+    const [opps, products] = await Promise.all([
+      sb.from('opportunities')
+        .select('id, title, title_ar, category_guess, trend_direction, composite_score, published_url, updated_at')
+        .eq('stage', 'published')
+        .order('composite_score', { ascending: false })
+        .limit(100),
+      sb.from('products').select('id, slug').eq('is_published', true),
+    ])
+    if (opps.error) console.error('[market]', opps.error.message)
+    // A product can be unpublished after its opportunity was, and its page then 404s: link only to live pages.
+    const livePaths = new Set((products.data ?? []).map(p => `/products/${p.slug ?? p.id}`))
+    return { rows: (opps.data ?? []) as Opp[], livePaths }
+  } catch {
+    return { rows: [], livePaths: new Set() }
+  }
+}
 
-type FilterKey = 'all' | 'shortage' | 'trend_rising' | 'arbitrage' | 'urgent'
-
-const FILTERS: { key: FilterKey; ar: string; en: string }[] = [
-  { key: 'all',          ar: 'كل الإشارات',   en: 'All Signals' },
-  { key: 'shortage',     ar: '🔴 نقص العرض',  en: '🔴 Shortage' },
-  { key: 'trend_rising', ar: '🟢 طلب صاعد',   en: '🟢 Rising Demand' },
-  { key: 'arbitrage',    ar: '🟡 مراجحة',      en: '🟡 Price Gap' },
-  { key: 'urgent',       ar: '⚡ عاجل فقط',   en: '⚡ Urgent Only' },
-]
-
-export default function MarketPage() {
-  const { locale } = useParams()
+export default async function MarketPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params
   const isAr = locale === 'ar'
-  const [alerts, setAlerts] = useState<MarketAlert[]>([])
-  const [loading, setLoading] = useState(true)
-  const [activeFilter, setActiveFilter] = useState<FilterKey>('all')
+  const { rows, livePaths } = await getBoard()
 
-  useEffect(() => {
-    fetch('/api/market/signals?limit=50').then(r => r.json()).then(data => {
-      const live = Array.isArray(data) ? data : []
-      setAlerts(live.length > 0 ? live : DEMO_SIGNALS)
-    }).catch(() => setAlerts(DEMO_SIGNALS)).finally(() => setLoading(false))
-  }, [])
+  const latest = rows.reduce<string | null>((m, r) => (r.updated_at && (!m || r.updated_at > m) ? r.updated_at : m), null)
+  const updated = latest
+    ? new Date(latest).toLocaleDateString(isAr ? 'ar-AE' : 'en-AE', { day: 'numeric', month: 'long', year: 'numeric' })
+    : null
 
-  const filtered = alerts.filter(a => {
-    if (activeFilter === 'all') return true
-    if (activeFilter === 'urgent') return a.urgency === 'high'
-    return a.alert_type === activeFilter
-  })
+  const trend = (t: string | null) =>
+    t === 'rising' ? { icon: <TrendingUp className="w-3.5 h-3.5 text-emerald-500" />, label: isAr ? 'صاعد' : 'Rising' }
+    : t === 'falling' ? { icon: <TrendingDown className="w-3.5 h-3.5 text-rose-400" />, label: isAr ? 'هابط' : 'Falling' }
+    : { icon: <Minus className="w-3.5 h-3.5 text-gray-400" />, label: isAr ? 'مستقر' : 'Stable' }
 
   return (
-    <div className="min-h-screen bg-gray-50 px-6 py-12">
-      <div className="max-w-6xl mx-auto">
+    <div className="min-h-screen bg-gray-50 px-5 py-12" dir={isAr ? 'rtl' : 'ltr'}>
+      <div className="max-w-5xl mx-auto">
+        <h1 className="text-3xl font-black text-gray-900 mb-3 tracking-tight">
+          {isAr ? 'فرص السوق الإماراتي' : 'UAE market opportunities'}
+        </h1>
+        <p className="text-gray-500 text-sm max-w-2xl leading-relaxed mb-8">
+          {isAr
+            ? 'منتجات يرصدها نظامنا من اهتمام البحث في Google داخل الإمارات، مرتّبة بدرجة مركّبة من 100. استخدمها كنقطة بداية للبحث، لا كدليل على حجم المبيعات.'
+            : 'Products our system picks up from Google search interest in the UAE, ranked by a composite score out of 100. Use them as a starting point for research, not as proof of sales volume.'}
+        </p>
 
-        {/* Header — marketing copy */}
-        <div className="mb-8 flex items-start justify-between flex-wrap gap-4">
-          <div>
-            <h1 className="text-3xl font-black text-gray-900 mb-2 tracking-tight">
-              {isAr
-                ? 'اكتشف منتجات يبحث عنها السوق الآن'
-                : 'Products the UAE Market is Looking For — Right Now'}
-            </h1>
-            <p className="text-gray-500 text-sm max-w-xl leading-relaxed">
-              {isAr
-                ? 'إشارات حيّة من البيانات الميدانية: منتجات تشهد طلباً متصاعداً، فجوات عرض حقيقية، وفرص استيراد لم يدخلها أحد بعد في السوق الإماراتي.'
-                : 'Live signals from field data: products with rising demand, real supply gaps, and import opportunities not yet tapped in the UAE market.'}
+        {rows.length === 0 ? (
+          <div className="bg-white border border-gray-200 rounded-2xl px-6 py-16 text-center">
+            <p className="text-gray-700 font-semibold mb-2">{isAr ? 'لا توجد فرص منشورة حالياً' : 'No published opportunities right now'}</p>
+            <p className="text-gray-500 text-sm mb-5">
+              {isAr ? 'إن كنت تبحث عن منتج محدد، أخبرنا به.' : 'If you are looking for a specific product, tell us about it.'}
             </p>
-          </div>
-          <div className="flex items-center gap-2 bg-orange-50 border border-orange-200 rounded-full px-4 py-2 flex-shrink-0">
-            <span className="w-2 h-2 bg-orange-500 rounded-full animate-pulse" />
-            <span className="text-orange-600 text-sm font-semibold">
-              {alerts.length} {isAr ? 'إشارة نشطة' : 'live signals'}
-            </span>
-          </div>
-        </div>
-
-        {/* Filter chips — now interactive */}
-        <div className="flex gap-2 flex-wrap mb-6">
-          {FILTERS.map(f => {
-            const count = f.key === 'all' ? alerts.length
-              : f.key === 'urgent' ? alerts.filter(a => a.urgency === 'high').length
-              : alerts.filter(a => a.alert_type === f.key).length
-            const isActive = activeFilter === f.key
-            return (
-              <button key={f.key} onClick={() => setActiveFilter(f.key)}
-                className={`px-4 py-1.5 rounded-full text-sm border transition-all ${
-                  isActive
-                    ? 'bg-orange-500 text-white border-orange-500'
-                    : 'bg-white text-gray-500 border-gray-200 hover:border-orange-300 hover:text-orange-600 hover:bg-orange-50'
-                }`}>
-                {isAr ? f.ar : f.en} ({count})
-              </button>
-            )
-          })}
-        </div>
-
-        {loading ? (
-          <div className="flex justify-center py-24 text-gray-300">
-            <Activity className="w-8 h-8 animate-pulse" />
-          </div>
-        ) : filtered.length === 0 ? (
-          <div className="text-center py-20 text-gray-400 text-sm">
-            {isAr ? 'لا إشارات تطابق هذا الفلتر' : 'No signals match this filter'}
+            <Link href={`/${locale}/source`} className="text-sm font-semibold text-orange-600 hover:underline">
+              {isAr ? 'اطلب عروض الموردين' : 'Request supplier offers'}
+            </Link>
           </div>
         ) : (
-          <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
-            {filtered.map(alert => {
-              const cfg = ALERT_CONFIG[alert.alert_type] || ALERT_CONFIG.balanced
-              const urg = URGENCY[alert.urgency] || URGENCY.low
+          <ol className="bg-white border border-gray-200 rounded-2xl divide-y divide-gray-100">
+            {rows.map((o, i) => {
+              const t = trend(o.trend_direction)
+              const name = (isAr ? o.title_ar : o.title) || o.title
+              const href = o.published_url && livePaths.has(o.published_url) ? `/${locale}${o.published_url}` : null
               return (
-                <div key={alert.id} className={`border-2 border-t-4 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all ${cfg.bg} ${cfg.topBar}`}>
-                  <div className="flex items-start justify-between mb-3">
-                    <div className="flex items-center gap-1.5">
-                      <cfg.icon className={`w-4 h-4 ${cfg.color}`} />
-                      <span className={`text-xs font-bold ${cfg.color}`}>
-                        {isAr ? cfg.label_ar : cfg.label_en}
-                      </span>
-                    </div>
-                    <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${urg.cls}`}>
-                      {isAr ? urg.label_ar : urg.label_en}
-                    </span>
+                <li key={o.id} className="flex items-center gap-3 px-5 py-4">
+                  <span className="font-mono text-[11px] text-gray-400 w-6">{String(i + 1).padStart(2, '0')}</span>
+                  <div className="flex-1 min-w-0">
+                    {href ? (
+                      <Link href={href} className="inline-flex items-center gap-1 text-sm font-semibold text-gray-900 hover:text-orange-600">
+                        <span dir="auto">{name}</span><ArrowUpRight className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" />
+                      </Link>
+                    ) : (
+                      <span dir="auto" className="text-sm font-semibold text-gray-900">{name}</span>
+                    )}
+                    {o.category_guess && <div className="text-[11px] text-gray-500 mt-0.5">{o.category_guess}</div>}
                   </div>
-
-                  <h3 className="font-bold text-gray-900 mb-1 text-[15px]">
-                    {isAr ? alert.products?.name_ar : alert.products?.name_en}
-                  </h3>
-                  {alert.category_ar && (
-                    <span className="inline-block text-[10px] bg-gray-100 text-gray-500 rounded-md px-2 py-0.5 mb-2">
-                      {alert.category_ar}
-                    </span>
-                  )}
-                  <p className="text-gray-500 text-xs mb-3 leading-relaxed">
-                    {isAr ? alert.details_ar : alert.details_en}
-                  </p>
-
-                  <div className="grid grid-cols-3 gap-2 mb-3">
-                    {[
-                      { label: isAr ? 'الطلب' : 'Demand', val: alert.demand_score, color: 'text-green-600' },
-                      { label: isAr ? 'العرض' : 'Supply', val: alert.supply_score, color: 'text-blue-600' },
-                      { label: isAr ? 'الفجوة' : 'Gap',    val: alert.gap_score,    color: 'text-orange-500' },
-                    ].map(m => (
-                      <div key={m.label} className="bg-white/70 border border-white rounded-xl p-2.5 text-center">
-                        <div className={`text-xl font-black ${m.color}`}>{Math.round(m.val)}</div>
-                        <div className="text-gray-400 text-[10px] mt-0.5">{m.label}</div>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="bg-white/70 border border-white rounded-xl p-3 text-xs text-gray-600 leading-relaxed">
-                    <span className="text-gray-400 font-semibold block mb-0.5">
-                      {isAr ? 'التوصية' : 'Recommendation'}
-                    </span>
-                    {isAr ? alert.recommended_action_ar : alert.recommended_action_en}
-                  </div>
-
-                  {alert.products?.slug && (
-                    <Link href={`/${locale}/products/${alert.products.slug}`}
-                      className={`mt-3 flex items-center gap-1 text-xs font-semibold ${cfg.color} hover:underline`}>
-                      {isAr ? 'تفاصيل المنتج' : 'View Product'} <ArrowUpRight className="w-3 h-3" />
-                    </Link>
-                  )}
-                </div>
+                  <span className="inline-flex items-center gap-1.5 text-xs text-gray-600">{t.icon}{t.label}</span>
+                  <span className="font-mono text-sm font-bold text-orange-500 tabular-nums w-14 text-end" dir="ltr">
+                    {o.composite_score ?? '—'}<span className="text-[10px] font-normal text-gray-400">/100</span>
+                  </span>
+                </li>
               )
             })}
-          </div>
+          </ol>
         )}
 
-        {!loading && filtered.length > 0 && (
-          <p className="text-center text-xs text-gray-400 mt-8">
+        <div className="mt-6 text-xs text-gray-500 leading-relaxed max-w-2xl">
+          <p>
             {isAr
-              ? 'تُحدَّث الإشارات تلقائياً من بيانات ميدانية متعددة — آخر تحديث اليوم'
-              : 'Signals updated automatically from multiple market data sources'}
+              ? 'تجمع الدرجة أربعة مؤشرات: اتجاه البحث، والفجوة، والمراجحة، وقابلية التسجيل. بعض مدخلاتها تقديرات مبنية على فئة المنتج، فتحقّق من السعر والتوفر واشتراطات التسجيل قبل أي التزام.'
+              : 'The score combines four indicators: search trend, gap, arbitrage and registrability. Some inputs are estimates based on the product category, so check price, availability and registration requirements before you commit.'}
           </p>
-        )}
+          {updated && <p className="mt-2">{isAr ? `آخر تحديث للقائمة: ${updated}` : `List last updated: ${updated}`}</p>}
+        </div>
       </div>
     </div>
   )
