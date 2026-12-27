@@ -14,6 +14,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 export interface ComplianceInput {
   product_class: string
   product_name: string
+  product_name_ar?: string // the scanner returns the Arabic name separately
   ingredients?: string
   label_text?: string
   caffeine_mg_per_100ml?: number
@@ -33,6 +34,7 @@ export interface RuleResult {
 
 export interface ComplianceResult {
   standard: string
+  product_class: string // the class whose rules were applied
   verdict: 'registerable' | 'not_registerable' | 'needs_review'
   passed: RuleResult[]
   failed: RuleResult[]
@@ -96,7 +98,8 @@ const EVALUATORS: Record<string, (i: ComplianceInput) => { status: RuleResult['s
   label_product_name: (i) => {
     const t = norm(i.label_text)
     if (!t) return { status: 'review', note_en: 'No label text provided — confirm the product name appears on the label.', note_ar: 'لم يُدخل نص البطاقة — تأكد من ظهور اسم المنتج على البطاقة.' }
-    return t.includes(norm(i.product_name).split(' ')[0])
+    const names = [i.product_name, i.product_name_ar].map(n => norm(n).trim().split(/\s+/)[0]).filter(Boolean)
+    return names.some(n => t.includes(n))
       ? { status: 'pass' }
       : { status: 'review', note_en: 'Product name not detected in the label text.', note_ar: 'لم يُكتشف اسم المنتج في نص البطاقة.' }
   },
@@ -193,8 +196,16 @@ function warnKeyword(label: string | undefined, kw: RegExp, note_en: string, not
   return kw.test(t) ? { status: 'pass' } : { status: 'fail', note_en, note_ar }
 }
 
+// A drink that calls itself an energy drink gets the energy-drink rules, whatever class was picked
+// or guessed: under the general class its missing health warnings would go unnoticed.
+function resolveProductClass(i: ComplianceInput): string {
+  const names = norm([i.product_name, i.product_name_ar, i.label_text].join(' '))
+  return i.product_class === 'beverage_general' && /مشروب\s+(?:ال)?طاق[ةه]|energy\s+drink/.test(names) ? 'beverage_energy' : i.product_class
+}
+
 export async function checkComplianceDeterministic(db: SupabaseClient, input: ComplianceInput): Promise<ComplianceResult> {
-  const classes = CLASS_CHAIN[input.product_class] ?? ['food_general']
+  const product_class = resolveProductClass(input)
+  const classes = CLASS_CHAIN[product_class] ?? ['food_general']
   const { data, error } = await db
     .from('compliance_rules')
     .select('product_class, clause, field_to_check, requirement_en, requirement_ar, is_mandatory')
@@ -238,5 +249,5 @@ export async function checkComplianceDeterministic(db: SupabaseClient, input: Co
     ? `لا إخفاقات. ${review.length} بند يحتاج تحققاً يدوياً على التصميم. ${passed.length} مستوفٍ.`
     : `جميع الاشتراطات المنطبقة (${passed.length}) مستوفاة — قابل للتسجيل.`
 
-  return { standard: 'UAE.S 9:2019', verdict, passed, failed, review, na, missing_count: failed.length, summary_ar, summary_en, deterministic: true }
+  return { standard: 'UAE.S 9:2019', product_class, verdict, passed, failed, review, na, missing_count: failed.length, summary_ar, summary_en, deterministic: true }
 }

@@ -35,6 +35,7 @@ interface CheckItem {
 
 interface ComplianceResult {
   standard: string
+  product_class: string
   verdict: 'registerable' | 'not_registerable' | 'needs_review'
   passed: CheckItem[]
   failed: CheckItem[]
@@ -123,7 +124,8 @@ export default function CompliancePage() {
   // Builds a FLEXIBLE table from whatever nutrition structure the label had.
   function applyScan(r: ScanResult) {
     const ex = r.extracted
-    if (ex.product_name) setProductName(ex.product_name)
+    const name = (isAr && ex.product_name_ar) || ex.product_name
+    if (name) setProductName(name)
     if (ex.product_class) setProductClass(ex.product_class)
     if (Array.isArray(ex.ingredients)) setIngredients(ex.ingredients.map(String).filter(Boolean))
 
@@ -209,7 +211,9 @@ export default function CompliancePage() {
         }),
       })
       if (!res.ok) throw new Error('Check failed')
-      setResult(await res.json())
+      const checked: ComplianceResult = await res.json()
+      if (checked.product_class !== productClass) handleClassChange(checked.product_class) // show the class that was applied
+      setResult(checked)
     } catch {
       setError(t.errMsg)
     } finally {

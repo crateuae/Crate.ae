@@ -125,11 +125,14 @@ export async function POST(req: NextRequest) {
     const compliance = await checkComplianceDeterministic(supabase, {
       product_class: extracted.product_class,
       product_name: extracted.product_name,
+      product_name_ar: extracted.product_name_ar ?? undefined,
       ingredients: extracted.ingredients.join(', '),
       label_text: extracted.label_text,
       caffeine_mg_per_100ml: extracted.caffeine_mg_per_100ml ?? undefined,
       has_sulfites: extracted.has_sulfites,
     })
+
+    extracted.product_class = compliance.product_class
 
     // Record the scan (best-effort, non-blocking)
     supabase.from('compliance_checks').insert({

@@ -52,6 +52,10 @@ const cases = [
   ['low caffeine needs no statement', E(energy, { caffeine_mg_per_100ml: 10 }), []],
   ['"تحذير" without "صحي"', E(energy.replace('تحذير صحي', 'تحذير') + HIGH), ['health_warning_prefix']],
   ['fat percentage before the word, Arabic digits', D(dairy + '٣٪ دسم'), []],
+  ['English name, Arabic name on the label', E(energy + HIGH, { product_name: 'Star Energy', product_name_ar: 'نجم' }), []],
+  ['neither name is on the label', E(energy + HIGH, { product_name: 'Star', product_name_ar: 'قمر' }), [], ['label_product_name']],
+  ['energy drink filed as a general beverage', E(energy.replace(/لا ينصح.*?الكافيين\./, '') + HIGH, { product_class: 'beverage_general' }), ['health_warnings_groups']],
+  ['plain beverage stays a general beverage', E(energy.replace('مشروب طاقة نجم', 'نجم').replace(/تحذير صحي.*/, ''), { product_class: 'beverage_general' }), []],
   ['fat in grams is not a percentage', D(dairy + 'الدهون 3 جم'), ['fat_content']],
 ]
 
