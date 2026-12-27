@@ -47,6 +47,10 @@ const cases = [
   ['bare quantity goes to a person', F(food + '200 جم'), [], ['net_weight']],
   ['one warning group missing', E(energy.replace('ومرضى القلب ', '') + HIGH), ['health_warnings_groups']],
   ['no high-caffeine statement', E(energy), ['high_caffeine_label']],
+  ['caffeine amount not entered', E(energy, { caffeine_mg_per_100ml: undefined }), [], ['high_caffeine_label']],
+  ['caffeine not entered but the statement is there', E(energy + HIGH, { caffeine_mg_per_100ml: undefined }), []],
+  ['low caffeine needs no statement', E(energy, { caffeine_mg_per_100ml: 10 }), []],
+  ['"تحذير" without "صحي"', E(energy.replace('تحذير صحي', 'تحذير') + HIGH), ['health_warning_prefix']],
   ['fat percentage before the word, Arabic digits', D(dairy + '٣٪ دسم'), []],
   ['fat in grams is not a percentage', D(dairy + 'الدهون 3 جم'), ['fat_content']],
 ]

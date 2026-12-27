@@ -19,7 +19,9 @@ export async function POST(req: NextRequest) {
   const product_class = clipText(body.product_class, 60)
   const ingredients = clipText(body.ingredients, 5000)
   const label_text = clipText(body.label_text, 10000)
-  const caffeineNum = Number(body.caffeine_mg_per_100ml)
+  // Number('') and Number(null) are 0, so an empty field must be kept apart from a real zero.
+  const caffeineRaw = body.caffeine_mg_per_100ml
+  const caffeineNum = caffeineRaw == null || String(caffeineRaw).trim() === '' ? NaN : Number(caffeineRaw)
   const caffeine_mg_per_100ml = Number.isFinite(caffeineNum) && caffeineNum >= 0 && caffeineNum <= 10000 ? caffeineNum : undefined
   const has_sulfites = body.has_sulfites === true
   const product_id = typeof body.product_id === 'string' && /^[0-9a-f-]{36}$/i.test(body.product_id) ? body.product_id : null

@@ -135,7 +135,7 @@ const EVALUATORS: Record<string, (i: ComplianceInput) => { status: RuleResult['s
       : { status: 'fail', note_en: 'Product contains sulfites but the E-number (E220–E228) is not declared on the label.', note_ar: 'المنتج يحتوي على سلفايت لكن رقم E (E220–E228) غير مُعلن على البطاقة.' }
   },
   // Energy-drink specific
-  health_warning_prefix: (i) => warnKeyword(i.label_text, /تحذير|warning/, 'Warnings must be prefixed with "Warning".', 'يجب أن تُسبق التحذيرات بكلمة «تحذير».'),
+  health_warning_prefix: (i) => warnKeyword(i.label_text, /تحذير\s+صحي/, 'Warnings must be preceded by "تحذير صحي" (Health warning).', 'يجب أن تسبق التحذيرات عبارة «تحذير صحي».'),
   health_warnings_groups: (i) => {
     const t = norm(i.label_text)
     if (!t.trim()) return { status: 'review', note_en: 'No label text provided — Must include the mandatory health-warning groups.', note_ar: 'لم يُدخل نص البطاقة — يجب تضمين فئات التحذير الصحي الإلزامية.' }
@@ -146,9 +146,12 @@ const EVALUATORS: Record<string, (i: ComplianceInput) => { status: RuleResult['s
   },
   sleep_warning: (i) => warnKeyword(i.label_text, /النوم|قدرة على النوم|sleep/, 'Must warn that excessive consumption may reduce sleep ability.', 'يجب التحذير من أن الإفراط قد يقلل القدرة على النوم.'),
   high_caffeine_label: (i) => {
-    const highByValue = (i.caffeine_mg_per_100ml ?? 0) * 10 > 150 // mg/L
+    const stated = /كافيين\s+(?:مرتفع|عالي?)|محتوى\s+(?:مرتفع|عالي?)\s+من\s+الكافيين|عالي\s+الكافيين|high caffeine/
+    // An amount nobody entered is unknown, not low.
+    if (i.caffeine_mg_per_100ml == null && !stated.test(norm(i.label_text))) return { status: 'review', note_en: 'Caffeine amount not entered — above 150 mg/L the label must state "High caffeine content".', note_ar: 'لم تُدخل كمية الكافيين — إذا زادت عن ١٥٠ ملغم/لتر يجب ذكر «محتوى كافيين مرتفع».' }
+    const highByValue = (i.caffeine_mg_per_100ml ?? Infinity) * 10 > 150 // mg/L
     if (!highByValue) return { status: 'na', note_en: 'Caffeine ≤ 150 mg/L — high-caffeine statement not required.', note_ar: 'الكافيين ≤ ١٥٠ ملغم/لتر — بيان الكافيين العالي غير مطلوب.' }
-    return warnKeyword(i.label_text, /كافيين\s+(?:مرتفع|عالي?)|محتوى\s+(?:مرتفع|عالي?)\s+من\s+الكافيين|عالي\s+الكافيين|high caffeine/, 'Caffeine > 150 mg/L: must state "High caffeine content".', 'الكافيين > ١٥٠ ملغم/لتر: يجب ذكر «محتوى كافيين مرتفع».')
+    return warnKeyword(i.label_text, stated, 'Caffeine > 150 mg/L: must state "High caffeine content".', 'الكافيين > ١٥٠ ملغم/لتر: يجب ذكر «محتوى كافيين مرتفع».')
   },
   max_daily_consumption: (i) => warnKeyword(i.label_text, /الحد الأقصى|الاستهلاك اليومي|maximum daily|per day/, 'Must state maximum daily consumption (cans or ml).', 'يجب ذكر الحد الأقصى للاستهلاك اليومي (عبوات أو مل).'),
   // Dairy

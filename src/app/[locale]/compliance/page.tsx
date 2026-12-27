@@ -86,7 +86,7 @@ export default function CompliancePage() {
     colItem: 'العنصر', colIngredient: 'المكوّن', rowNamePh: 'اسم العنصر',
     emptyTable: 'أضف صفاً أو امسح البطاقة لتعبئة الجدول تلقائياً',
     labelText: 'نص البطاقة الحالي', labelTextPh: 'الصق البطاقة كما هو مكتوب على المنتج...',
-    caffeine: 'الكافيين (mg/100ml)', caffeinePh: 'اتركه فارغاً إذا لا يوجد',
+    caffeine: 'الكافيين (mg/100ml)', caffeinePh: 'اكتب 0 إذا لا يوجد',
     sulfites: 'يحتوي على سلفايت (E220, E221, E222...)',
     checkBtn: 'افحص المطابقة الآن', checking: 'جاري الفحص...',
     errMsg: 'حدث خطأ أثناء الفحص. حاول مرة أخرى.',
@@ -107,7 +107,7 @@ export default function CompliancePage() {
     colItem: 'Item', colIngredient: 'Ingredient', rowNamePh: 'Item name',
     emptyTable: 'Add a row or scan the label to auto-fill the table',
     labelText: 'Current label text', labelTextPh: 'Paste the label exactly as printed on the product...',
-    caffeine: 'Caffeine (mg/100ml)', caffeinePh: 'Leave empty if none',
+    caffeine: 'Caffeine (mg/100ml)', caffeinePh: 'Enter 0 if none',
     sulfites: 'Contains sulfites (E220, E221, E222...)',
     checkBtn: 'Check compliance now', checking: 'Checking...',
     errMsg: 'An error occurred during the check. Please try again.',
@@ -143,7 +143,7 @@ export default function CompliancePage() {
     }
 
     if (ex.label_text) setLabelText(ex.label_text)
-    if (ex.caffeine_mg_per_100ml != null) setCaffeine(String(ex.caffeine_mg_per_100ml))
+    setCaffeine(ex.caffeine_mg_per_100ml != null ? String(ex.caffeine_mg_per_100ml) : '') // not on the label: unknown, never the sample value
     setHasSulfites(!!ex.has_sulfites)
     setResult(r.compliance)
     setShowScanner(false)
