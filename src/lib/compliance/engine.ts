@@ -62,7 +62,33 @@ const CLASS_CHAIN: Record<string, string[]> = {
 }
 
 const hasArabic = (s: string) => /[؀-ۿ]/.test(s)
-const norm = (s?: string) => (s ?? '').toLowerCase()
+// One spelling for matching: lower case, no tashkeel or tatweel, Arabic-Indic and Persian digits
+// as 0-9, Arabic percent and decimal signs as % and '.'.
+const norm = (s?: string) => (s ?? '')
+  .toLowerCase()
+  .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+  .replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x0660))
+  .replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0) - 0x06F0))
+  .replace(/\u066A/g, '%')
+  .replace(/\u066B/g, '.')
+
+// A metric quantity such as "330 ml" or "200 جم". The unit must end there: "5 g" yes, "5 grapes" no.
+const QTY = String.raw`\d+(?:[.,]\d+)?\s*(?:(?:ml|cl|l|kg|g|gr|gm|gms|grams?|lit(?:er|re)s?)(?![a-z])|(?:ملليلتر|مليلتر|مللي|ملل|مل|لتر|كيلوغرام|كيلوجرام|كجم|كغم|كغ|جرام|غرام|جم|غم|غ|سم3)(?![\u0621-\u064A]))`
+const NET_WORD = String.raw`(?:الوزن|المحتوى|الحجم|الكمية|صافي|الصافي|(?<![a-z])net)`
+const IMPERIAL = String.raw`(?:\d+(?:[.,]\d+)?\s*(?:fl\.?\s*)?(?:oz|lbs?)[^\d]{0,15})?` // "Net Wt. 7 oz (200 g)"
+const QTY_RE = new RegExp(QTY)
+const NET_RE = new RegExp(`${NET_WORD}[^\\d]{0,30}${IMPERIAL}${QTY}|${QTY}\\s*\\(?(?:net(?![a-z])|صافي)`)
+// "per 100 g" is the basis of the nutrition table and a serving size is not the pack size.
+const BASIS_RE = new RegExp(`(?:لكل|في كل|كل|per|حجم الحصة|serving size)\\s*:?\\s*${QTY}`, 'g')
+
+// UAE.S 1926:2015 clause 8.1.1: every group must be named, not just one of them.
+const WARNING_GROUPS: { ar: string; en: string; re: RegExp }[] = [
+  { ar: 'الحوامل', en: 'pregnant women', re: /حامل|حوامل|pregnan/ },
+  { ar: 'المرضعات', en: 'nursing mothers', re: /مرضع|رضاعة|nursing|breast-?\s?feeding|lactating/ },
+  { ar: 'من هم دون 16 سنة', en: 'under-16s', re: /(?:دون|تحت|[أا]قل من)[^.]{0,15}16|16\s*(?:سنة|عام)|(?:under|below)[^.]{0,15}16/ },
+  { ar: 'ذوو الحساسية للكافيين', en: 'caffeine-sensitive people', re: /حساس[^.]{0,30}كاف(?:يين|ين)|sensitiv[^.]{0,15}caffeine|caffeine[ -]sensitiv/ },
+  { ar: 'مرضى القلب', en: 'people with heart conditions', re: /قلب|heart|cardiac/ },
+]
 
 // ── Deterministic evaluators, keyed by field_to_check ──────────────────────────
 // Each returns 'pass' | 'fail' | 'review' | 'na' from the input alone.
@@ -87,40 +113,63 @@ const EVALUATORS: Record<string, (i: ComplianceInput) => { status: RuleResult['s
   ingredients_in_arabic: (i) => arabicSection(i.label_text, /المكونات|المحتويات|مكونات/,
     'Ingredients list must appear in Arabic.', 'يجب أن تظهر قائمة المكونات باللغة العربية.'),
   net_weight: (i) => {
-    const t = norm(i.label_text)
-    return /\d+\s*(ml|l|g|kg|cl|مل|لتر|جم|كجم|جرام|غرام|سم3)/.test(t)
-      ? { status: 'pass' }
-      : { status: 'fail', note_en: 'Net content in metric units (e.g. 330 ml) not detected.', note_ar: 'لم يُكتشف المحتوى الصافي بالوحدات المترية (مثال: ٣٣٠ مل).' }
+    const t = norm(i.label_text).replace(BASIS_RE, ' ')
+    if (NET_RE.test(t)) return { status: 'pass' }
+    // A bare quantity may be the pack size or a nutrition value, so a person confirms it.
+    if (QTY_RE.test(t)) return { status: 'review', note_en: 'A quantity was found but not marked as net content — confirm it is the pack size.', note_ar: 'وُجدت كمية دون عبارة «الوزن الصافي» أو «المحتوى الصافي» — تأكد أنها حجم العبوة.' }
+    return { status: 'fail', note_en: 'Net content in metric units (e.g. 330 ml) not detected.', note_ar: 'لم يُكتشف المحتوى الصافي بالوحدات المترية (مثال: ٣٣٠ مل).' }
   },
   country_of_origin: (i) => {
     const t = norm(i.label_text)
-    return /بلد المنشأ|المنشأ|صنع في|منشأ|made in|product of|country of origin|origin:/.test(t)
+    // The whole word "منشأ" followed by a name; "منشأة" (facility) is a different word.
+    return /(?:(?<![\u0621-\u064A])(?:ال)?منش[أاء](?![\u0621-\u064A])|صنعت? في|made in|product of|country of origin|origin\s*:)\s*[:：\-–]?\s*\p{L}{2,}/u.test(t)
       ? { status: 'pass' }
       : { status: 'fail', note_en: 'Country of origin statement not detected.', note_ar: 'لم يُكتشف بيان بلد المنشأ.' }
   },
   sulfites_declared: (i) => {
     if (!i.has_sulfites) return { status: 'na', note_en: 'Product declared free of sulfites.', note_ar: 'المنتج مُعلن خالٍ من السلفايت.' }
     const t = norm(i.label_text) + ' ' + norm(i.ingredients)
-    return /e2(2[0-8])|sul(f|ph)ite|سلفايت|سلفيت|كبريتيت|ثاني أكسيد الكبريت/.test(t)
+    // The clause asks for the E-number, so the name alone is not enough.
+    return /(?<![a-z])e\s?-?\s?22[0-8](?!\d)/.test(t)
       ? { status: 'pass' }
       : { status: 'fail', note_en: 'Product contains sulfites but the E-number (E220–E228) is not declared on the label.', note_ar: 'المنتج يحتوي على سلفايت لكن رقم E (E220–E228) غير مُعلن على البطاقة.' }
   },
   // Energy-drink specific
   health_warning_prefix: (i) => warnKeyword(i.label_text, /تحذير|warning/, 'Warnings must be prefixed with "Warning".', 'يجب أن تُسبق التحذيرات بكلمة «تحذير».'),
-  health_warnings_groups: (i) => warnKeyword(i.label_text, /حامل|الحوامل|مرضع|الأطفال|القلب|الكافيين|pregnan|nursing|children|heart/, 'Must include the mandatory health-warning groups.', 'يجب تضمين فئات التحذير الصحي الإلزامية.'),
+  health_warnings_groups: (i) => {
+    const t = norm(i.label_text)
+    if (!t.trim()) return { status: 'review', note_en: 'No label text provided — Must include the mandatory health-warning groups.', note_ar: 'لم يُدخل نص البطاقة — يجب تضمين فئات التحذير الصحي الإلزامية.' }
+    const missing = WARNING_GROUPS.filter(g => !g.re.test(t))
+    return missing.length === 0
+      ? { status: 'pass' }
+      : { status: 'fail', note_en: `Health warning does not name: ${missing.map(g => g.en).join(', ')}.`, note_ar: `التحذير الصحي لا يذكر: ${missing.map(g => g.ar).join('، ')}.` }
+  },
   sleep_warning: (i) => warnKeyword(i.label_text, /النوم|قدرة على النوم|sleep/, 'Must warn that excessive consumption may reduce sleep ability.', 'يجب التحذير من أن الإفراط قد يقلل القدرة على النوم.'),
   high_caffeine_label: (i) => {
     const highByValue = (i.caffeine_mg_per_100ml ?? 0) * 10 > 150 // mg/L
     if (!highByValue) return { status: 'na', note_en: 'Caffeine ≤ 150 mg/L — high-caffeine statement not required.', note_ar: 'الكافيين ≤ ١٥٠ ملغم/لتر — بيان الكافيين العالي غير مطلوب.' }
-    return warnKeyword(i.label_text, /كافيين عالي|high caffeine|محتوى عالٍ من الكافيين/, 'Caffeine > 150 mg/L: must state "High caffeine content".', 'الكافيين > ١٥٠ ملغم/لتر: يجب ذكر «محتوى عالٍ من الكافيين».')
+    return warnKeyword(i.label_text, /كافيين\s+(?:مرتفع|عالي?)|محتوى\s+(?:مرتفع|عالي?)\s+من\s+الكافيين|عالي\s+الكافيين|high caffeine/, 'Caffeine > 150 mg/L: must state "High caffeine content".', 'الكافيين > ١٥٠ ملغم/لتر: يجب ذكر «محتوى كافيين مرتفع».')
   },
   max_daily_consumption: (i) => warnKeyword(i.label_text, /الحد الأقصى|الاستهلاك اليومي|maximum daily|per day/, 'Must state maximum daily consumption (cans or ml).', 'يجب ذكر الحد الأقصى للاستهلاك اليومي (عبوات أو مل).'),
   // Dairy
   fat_content: (i) => {
     const t = norm(i.label_text)
-    return /\d+\s*%|دسم|نسبة الدهون|fat/.test(t)
+    // The percentage must belong to the fat statement; any other "100%" on the pack does not count.
+    const fat = String.raw`(?:دسم|دهن|دهون|fat)`, pct = String.raw`(?:\d+(?:[.,]\d+)?\s*%|%\s*\d+)`
+    return new RegExp(`${fat}[^\\d%.]{0,15}${pct}|${pct}\\s*(?:من\\s+)?(?:ال)?(?:milk\\s*)?${fat}`).test(t)
       ? { status: 'pass' }
       : { status: 'fail', note_en: 'Fat content percentage not declared.', note_ar: 'لم تُعلن نسبة الدهون.' }
+  },
+}
+
+/** Checks that differ by class although the field has the same name; they run beside the general one. */
+const CLASS_EVALUATORS: typeof EVALUATORS = {
+  'beverage_energy:label_product_name': (i) => {
+    const t = norm(i.label_text)
+    if (!t.trim()) return { status: 'review', note_en: 'No label text provided — the name must read "مشروب طاقة" (Energy Drink).', note_ar: 'لم يُدخل نص البطاقة — يجب أن يكون اسم المنتج «مشروب طاقة».' }
+    return /مشروب\s+(?:ال|لل)?طاقة/.test(t)
+      ? { status: 'pass' }
+      : { status: 'fail', note_en: 'The label does not name the product "مشروب طاقة" (Energy Drink).', note_ar: 'البطاقة لا تسمّي المنتج «مشروب طاقة».' }
   },
 }
 
@@ -153,13 +202,15 @@ export async function checkComplianceDeterministic(db: SupabaseClient, input: Co
       classes.indexOf(a.product_class) - classes.indexOf(b.product_class) ||
       a.clause.localeCompare(b.clause) || a.field_to_check.localeCompare(b.field_to_check))
 
-  // de-dup identical field_to_check across inherited classes (keep first)
+  // de-dup identical field_to_check across inherited classes (keep first, unless the class has its own check)
   const seen = new Set<string>()
   const results: RuleResult[] = []
   for (const r of rules) {
-    if (seen.has(r.field_to_check)) continue
-    seen.add(r.field_to_check)
-    const ev = EVALUATORS[r.field_to_check]?.(input) ?? { status: 'review' as const, note_en: 'Manual review required.', note_ar: 'يتطلب مراجعة يدوية.' }
+    const classKey = `${r.product_class}:${r.field_to_check}`
+    const key = classKey in CLASS_EVALUATORS ? classKey : r.field_to_check
+    if (seen.has(key)) continue
+    seen.add(key)
+    const ev = (CLASS_EVALUATORS[key] ?? EVALUATORS[key])?.(input) ?? { status: 'review' as const, note_en: 'Manual review required.', note_ar: 'يتطلب مراجعة يدوية.' }
     results.push({ clause: r.clause, field: r.field_to_check, requirement_en: r.requirement_en, requirement_ar: r.requirement_ar, ...ev, note: ev.note_ar })
   }
 
