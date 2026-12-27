@@ -65,3 +65,13 @@ for (const [name, input, failed, review = []] of cases) {
     assert.equal(r.verdict, failed.length ? 'not_registerable' : review.length ? 'needs_review' : 'registerable')
   })
 }
+
+for (const [name, reply] of [
+  ['the rules query fails', { data: null, error: { message: 'timeout' } }],
+  ['the rules table is empty', { data: [], error: null }],
+]) {
+  test(`${name}: no verdict is given`, () => {
+    const broken = { from: () => ({ select: () => ({ in: async () => reply }) }) }
+    return assert.rejects(checkComplianceDeterministic(broken, F(food + NET)), /rules unavailable/)
+  })
+}

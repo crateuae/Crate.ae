@@ -171,6 +171,8 @@ export default function SmartScanner({ isAr, onClose, onApply }: Props) {
       if (!res.ok) {
         setErr(d.service_down
           ? (isAr ? 'خدمة قراءة البطاقة غير متاحة مؤقتاً — حاول لاحقاً' : 'Label reader temporarily unavailable — try again later')
+          : d.stage === 'engine'
+          ? (isAr ? 'تعذّر الفحص، ولم تصدر أي نتيجة لهذا الملصق. حاول مرة أخرى.' : 'The check could not run, so there is no result for this label. Please try again.')
           : (d.error || (isAr ? 'خطأ' : 'error')))
         setStage('preview'); return
       }

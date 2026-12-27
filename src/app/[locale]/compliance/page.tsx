@@ -89,7 +89,7 @@ export default function CompliancePage() {
     caffeine: 'الكافيين (mg/100ml)', caffeinePh: 'اكتب 0 إذا لا يوجد',
     sulfites: 'يحتوي على سلفايت (E220, E221, E222...)',
     checkBtn: 'افحص المطابقة الآن', checking: 'جاري الفحص...',
-    errMsg: 'حدث خطأ أثناء الفحص. حاول مرة أخرى.',
+    errMsg: 'تعذّر الفحص، ولم تصدر أي نتيجة لهذا الملصق. حاول مرة أخرى.',
     emptyResult1: 'ستظهر نتائج الفحص هنا', emptyResult2: 'يغطي الفحص جميع متطلبات UAE.S دفعة واحدة',
     missing: 'نقص', failed: 'النواقص', review: 'تحقّق يدوياً على التصميم', passed: 'المستوفى',
   } : {
@@ -110,7 +110,7 @@ export default function CompliancePage() {
     caffeine: 'Caffeine (mg/100ml)', caffeinePh: 'Enter 0 if none',
     sulfites: 'Contains sulfites (E220, E221, E222...)',
     checkBtn: 'Check compliance now', checking: 'Checking...',
-    errMsg: 'An error occurred during the check. Please try again.',
+    errMsg: 'The check could not run, so there is no result for this label. Please try again.',
     emptyResult1: 'Check results will appear here', emptyResult2: 'The check covers all UAE.S requirements at once',
     missing: 'missing', failed: 'Issues', review: 'Verify manually on the artwork', passed: 'Met',
   }

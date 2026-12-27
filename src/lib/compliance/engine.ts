@@ -195,11 +195,13 @@ function warnKeyword(label: string | undefined, kw: RegExp, note_en: string, not
 
 export async function checkComplianceDeterministic(db: SupabaseClient, input: ComplianceInput): Promise<ComplianceResult> {
   const classes = CLASS_CHAIN[input.product_class] ?? ['food_general']
-  const { data } = await db
+  const { data, error } = await db
     .from('compliance_rules')
     .select('product_class, clause, field_to_check, requirement_en, requirement_ar, is_mandatory')
     .in('product_class', classes)
-  const rules = ((data ?? []) as Rule[])
+  // No rules means nothing was checked, and that must never read as "registerable".
+  if (error || !data?.length) throw new Error(`compliance rules unavailable: ${error?.message ?? 'no rows'}`)
+  const rules = (data as Rule[])
     // stable order: class chain, then clause, then field — so output order never shifts
     .sort((a, b) =>
       classes.indexOf(a.product_class) - classes.indexOf(b.product_class) ||

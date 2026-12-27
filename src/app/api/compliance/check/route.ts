@@ -34,9 +34,15 @@ export async function POST(req: NextRequest) {
 
   // Deterministic rule-engine check — same input ALWAYS yields the same complete
   // result (no AI randomness). Replaces the old temperature-1.0 AI improvisation.
-  const result = await checkComplianceDeterministic(supabase, {
-    product_class, product_name, ingredients, label_text, caffeine_mg_per_100ml, has_sulfites,
-  })
+  let result: Awaited<ReturnType<typeof checkComplianceDeterministic>>
+  try {
+    result = await checkComplianceDeterministic(supabase, {
+      product_class, product_name, ingredients, label_text, caffeine_mg_per_100ml, has_sulfites,
+    })
+  } catch (e) {
+    console.error('[compliance check]', e)
+    return NextResponse.json({ error: 'check_unavailable' }, { status: 503 })
+  }
 
   // Save check history
   await supabase.from('compliance_checks').insert({
