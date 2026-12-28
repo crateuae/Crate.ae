@@ -179,7 +179,7 @@ export default async function ProductDetailPage({
                 )}
                 <span className="text-xs font-medium px-3 py-1 rounded-full bg-gray-100 text-gray-500">{isAr ? product.subcategory_ar : product.subcategory_en}</span>
               </div>
-              <h1 className="text-2xl font-black text-gray-900 tracking-tight mb-1">{isAr ? product.name_ar : product.name_en}</h1>
+              <h1 data-wa-product={isAr ? product.name_ar : product.name_en} className="text-2xl font-black text-gray-900 tracking-tight mb-1">{isAr ? product.name_ar : product.name_en}</h1>
               <p className="text-gray-400 text-sm mb-1">{product.brand}</p>
               <div className="flex items-center gap-1.5 text-sm text-gray-500 mb-4">
                 <Globe className="w-4 h-4" />{isAr ? product.country_origin_ar : product.country_origin}

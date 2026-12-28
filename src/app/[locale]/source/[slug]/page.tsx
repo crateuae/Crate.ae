@@ -66,7 +66,7 @@ export default async function SourceProductPage({ params }: { params: Promise<{ 
           <nav aria-label="breadcrumb" className="text-xs text-gray-400 mb-4">
             <Link href={L('')} className="hover:text-orange-600">Crate</Link> / <Link href={L('/source')} className="hover:text-orange-600">{isAr ? 'اطلب عروض الموردين' : 'Request supplier offers'}</Link> / <span className="text-gray-600">{t(p.name)}</span>
           </nav>
-          <h1 className="text-3xl md:text-4xl font-bold text-gray-900 leading-tight mb-3 max-w-3xl" style={{ textWrap: 'balance' }}>{t(p.h1)}</h1>
+          <h1 data-wa-product={t(p.name)} className="text-3xl md:text-4xl font-bold text-gray-900 leading-tight mb-3 max-w-3xl" style={{ textWrap: 'balance' }}>{t(p.h1)}</h1>
           <p className="text-gray-600 leading-relaxed max-w-3xl">{t(p.lead)}</p>
           {stock.count > 0 && (
             <p className="mt-4 inline-flex items-center gap-2 text-sm bg-white border border-orange-200 rounded-xl px-4 py-2 text-gray-700">

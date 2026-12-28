@@ -1,29 +1,25 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import type { MouseEvent } from 'react'
+import { usePathname } from 'next/navigation'
+import { whatsappHref } from '@/lib/contact/whatsapp'
 
 /**
  * Floating WhatsApp button — the #1 first-contact channel for UAE B2B.
  * Appears on every page; hidden inside the admin dashboard.
+ * The message names the current page, and the product when the page has one (`data-wa-product`).
  */
 export default function FloatingContact({ locale }: { locale: string }) {
   const isAr = locale === 'ar'
-  // Visible by default (renders server-side, no flash); hide only on admin/auth screens.
-  const [hidden, setHidden] = useState(false)
+  const pathname = usePathname()
 
-  useEffect(() => {
-    const p = window.location.pathname
-    setHidden(/\/(dashboard|admin|login|auth)(\/|$)/.test(p))
-  }, [])
+  // Hidden only on admin/auth screens.
+  if (/\/(dashboard|admin|login|auth)(\/|$)/.test(pathname)) return null
 
-  if (hidden) return null
-
-  const msg = isAr
-    ? 'مرحباً Crate، أرغب في الاستفسار عن فرص الاستيراد والتوريد.'
-    : "Hello Crate, I'd like to ask about import & supply opportunities."
-  const href = `https://wa.me/971543000415?text=${encodeURIComponent(msg)}`
-
-  function track() {
+  function onClick(e: MouseEvent<HTMLAnchorElement>) {
+    // The product is read from the page at the click: this button lives in the layout, above the page.
+    const product = document.querySelector<HTMLElement>('[data-wa-product]')?.dataset.waProduct
+    e.currentTarget.href = whatsappHref(isAr, pathname, product)
     try {
       ;(window as unknown as { gtag?: (...a: unknown[]) => void }).gtag?.('event', 'contact', { method: 'whatsapp' })
     } catch { /* no-op */ }
@@ -31,7 +27,7 @@ export default function FloatingContact({ locale }: { locale: string }) {
 
   return (
     <a
-      href={href} target="_blank" rel="noopener noreferrer" onClick={track}
+      href={whatsappHref(isAr, pathname)} target="_blank" rel="noopener noreferrer" onClick={onClick}
       aria-label={isAr ? 'تواصل عبر واتساب' : 'Chat on WhatsApp'}
       className="fixed bottom-5 z-50 inline-flex items-center gap-2 rounded-full bg-[#25D366] text-white shadow-lg shadow-emerald-500/30 hover:shadow-emerald-500/40 hover:-translate-y-0.5 transition-all ps-3 pe-4 py-3"
       style={{ [isAr ? 'left' : 'right']: '1.25rem' } as React.CSSProperties}

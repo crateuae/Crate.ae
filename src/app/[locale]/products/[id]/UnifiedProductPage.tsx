@@ -202,7 +202,7 @@ export default function UnifiedProductPage({
                 )}
               </div>
 
-              <h1 className="text-2xl font-black text-gray-900 tracking-tight mb-1">{name}</h1>
+              <h1 data-wa-product={name} className="text-2xl font-black text-gray-900 tracking-tight mb-1">{name}</h1>
               {product.brand && <p className="text-gray-400 text-sm mb-1">{product.brand}</p>}
               {(product.country_origin || product.country_origin_ar) && (
                 <div className="flex items-center gap-1.5 text-sm text-gray-500 mb-4">

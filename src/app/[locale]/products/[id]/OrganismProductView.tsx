@@ -120,7 +120,7 @@ export default function OrganismProductView({
             )}
           </div>
 
-          <h1 className="text-2xl md:text-3xl font-black text-gray-900 tracking-tight mb-3">{name}</h1>
+          <h1 data-wa-product={name} className="text-2xl md:text-3xl font-black text-gray-900 tracking-tight mb-3">{name}</h1>
 
           {product.tags && product.tags.length > 0 && (
             <div className="flex flex-wrap gap-1.5 mb-2">
